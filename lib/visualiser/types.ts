@@ -25,6 +25,25 @@ export interface Frame {
   /** Optional rows drawn under the array (hash buckets, seen-hash index...). `hot` highlights the row being touched. */
   table?: TableRow[];
   tableTitle?: string;
+  /** Optional linked-list pointer diagram; when present the player draws it instead of the array. */
+  chain?: ChainView;
+}
+
+export interface ChainNode {
+  id: number;
+  value: number | string;
+  /** Grid position in the diagram. */
+  row: number;
+  col: number;
+  /** id of the node this one points to, or null. */
+  next: number | null;
+  kind?: MarkKind;
+}
+
+export interface ChainView {
+  nodes: ChainNode[];
+  /** Named pointer variables; id null means the variable holds nullptr. */
+  pointers: { label: string; id: number | null }[];
 }
 
 export interface TableRow {

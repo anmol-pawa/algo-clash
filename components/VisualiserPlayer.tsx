@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Frame, MarkKind, Trace } from "@/lib/visualiser/types";
+import type { ChainView, Frame, MarkKind, Trace } from "@/lib/visualiser/types";
 
 const MARK_STYLE: Record<MarkKind, string> = {
   compare: "border-amber-300 bg-amber-400/30",
@@ -26,6 +26,82 @@ function Cells({ frame }: { frame: Frame }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+const MARK_FILL: Record<MarkKind, [string, string]> = {
+  compare: ["#fcd34d", "rgba(251,191,36,0.3)"],
+  swap: ["#fda4af", "rgba(244,63,94,0.4)"],
+  sorted: ["#34d399", "rgba(16,185,129,0.25)"],
+  found: ["#6ee7b7", "rgba(52,211,153,0.5)"],
+  inWindow: ["#7dd3fc", "rgba(14,165,233,0.3)"],
+  key: ["#c4b5fd", "rgba(139,92,246,0.35)"],
+};
+const CW = 60; // column pitch
+const BW = 40; // box: value part 28 + next part 12
+const BH = 26;
+const RH = 74; // row pitch: label band, box, curve room
+
+/** Pointer diagram: two-part boxes [value | next], arrows for every next, labels for the named pointers. */
+function Chain({ chain }: { chain: ChainView }) {
+  const byId = new Map(chain.nodes.map((n) => [n.id, n]));
+  const cols = Math.max(1, ...chain.nodes.map((n) => n.col + 1));
+  const rows = Math.max(1, ...chain.nodes.map((n) => n.row + 1));
+  const W = cols * CW + 32; // right padding so labels on the last box are not clipped
+  const H = rows * RH;
+  const bx = (col: number) => 6 + col * CW;
+  const by = (r: number) => r * RH + 22;
+  const nulls = chain.pointers.filter((p) => p.id === null).map((p) => p.label);
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div className="w-full overflow-x-auto" data-testid="vis-chain">
+        {/* Scales to the panel (up to 1.5x on wide screens); never below 0.7x, past that the panel scrolls sideways. */}
+        <svg className="mx-auto block" width="100%" style={{ maxWidth: W * 1.5, minWidth: W * 0.7 }} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Linked list: ${chain.nodes.map((n) => `${n.value} points to ${n.next === null ? "null" : byId.get(n.next)?.value}`).join(", ")}`}>
+          <defs>
+            <marker id="vis-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L8,4 L0,8 z" fill="#e5e7eb" />
+            </marker>
+          </defs>
+          {chain.nodes.map((n) => {
+            if (n.next === null) return null;
+            const t = byId.get(n.next);
+            if (!t) return null;
+            const sx = bx(n.col) + BW - 6;
+            const sy = by(n.row) + BH / 2;
+            const tx = bx(t.col);
+            const ty = by(t.row) + BH / 2;
+            let d: string;
+            if (t.row === n.row && t.col === n.col + 1) d = `M${sx},${sy} L${tx - 1},${ty}`;
+            else if (t.row === n.row) {
+              // Same row, not the right-hand neighbour: loop under the boxes so the arrow never crosses one.
+              const ex = bx(t.col) + BW / 2;
+              const dip = by(n.row) + BH + 14 + Math.min(14, Math.abs(t.col - n.col) * 3);
+              d = `M${sx},${by(n.row) + BH} C${sx},${dip} ${ex},${dip} ${ex},${by(t.row) + BH + 1}`;
+            } else d = `M${sx},${sy} C${sx + 26},${sy} ${tx - 26},${ty} ${tx - 1},${ty}`;
+            return <path key={`e${n.id}`} d={d} fill="none" stroke="#e5e7eb" strokeWidth={1.6} markerEnd="url(#vis-arrow)" />;
+          })}
+          {chain.nodes.map((n) => {
+            const [stroke, fill] = n.kind ? MARK_FILL[n.kind] : ["rgba(255,255,255,0.45)", "rgba(0,0,0,0.35)"];
+            const x = bx(n.col);
+            const y = by(n.row);
+            const labels = chain.pointers.filter((p) => p.id === n.id).map((p) => p.label).join("·");
+            return (
+              <g key={`n${n.id}`} data-node={n.id} data-mark={n.kind ?? ""}>
+                <rect x={x} y={y} width={BW} height={BH} fill={fill} stroke={stroke} strokeWidth={2} />
+                <line x1={x + BW - 12} y1={y} x2={x + BW - 12} y2={y + BH} stroke={stroke} strokeWidth={1.5} />
+                <text x={x + (BW - 12) / 2} y={y + BH / 2 + 5} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize={14} fill="#f9fafb">{n.value}</text>
+                {n.next === null
+                  ? <line x1={x + BW - 11} y1={y + BH - 1} x2={x + BW - 1} y2={y + 1} stroke="#f87171" strokeWidth={1.6} />
+                  : <circle cx={x + BW - 6} cy={y + BH / 2} r={2.2} fill="#e5e7eb" />}
+                {labels && <text x={x + BW / 2} y={y - 7} textAnchor="middle" fontSize={11} fill="var(--gold)" fontFamily="var(--font-display, monospace)">{labels}</text>}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      {nulls.length > 0 && <p className="text-xs opacity-80" data-testid="vis-null">{nulls.join(", ")} = null</p>}
+      <p className="text-[10px] opacity-60">Each box is [value | next]. A red slash is a null next.</p>
     </div>
   );
 }
@@ -61,7 +137,7 @@ export default function VisualiserPlayer({ trace }: { trace: Trace }) {
   const frame = trace.frames[at]!;
   return (
     <section className="panel flex flex-col gap-3 p-3" data-testid="vis-player" aria-label="Visualiser">
-      <Cells frame={frame} />
+      {frame.chain ? <Chain chain={frame.chain} /> : <Cells frame={frame} />}
       <Table frame={frame} />
       {frame.state && (
         <p className="text-center font-mono text-xs" data-testid="vis-state">

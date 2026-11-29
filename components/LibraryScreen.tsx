@@ -10,9 +10,10 @@ import { traceKadane, tracePrefixCount, traceTwoSumMap } from "@/lib/visualiser/
 import { traceChainedTable, traceRollingRepeats } from "@/lib/visualiser/hashtable";
 import { traceDequeMax, traceShortestAtLeast } from "@/lib/visualiser/deque";
 import { traceContainer, traceNextGreater } from "@/lib/visualiser/stack";
+import { traceFastSlow, traceMerge, traceReverse } from "@/lib/visualiser/linked";
 import { traceLongestDistinct, tracePairSum, traceWindowMax } from "@/lib/visualiser/window";
 
-type VisId = SortKind | "pair" | "window" | "distinct" | "hashpair" | "prefix" | "kadane" | "shortest" | "deque" | "chain" | "rolling" | "stack" | "queue" | "nextgreater";
+type VisId = SortKind | "pair" | "window" | "distinct" | "hashpair" | "prefix" | "kadane" | "shortest" | "deque" | "chain" | "rolling" | "stack" | "queue" | "nextgreater" | "reverse" | "fastslow" | "merge";
 
 interface VisDef {
   id: VisId;
@@ -55,6 +56,12 @@ const DEFS: VisDef[] = [
     blurb: "Same operations as the stack, different order: items leave from the front, the one who waited longest (FIFO). Compare the two on identical input.", cost: "push, pop, front: O(1) each · space O(n)" },
   { id: "nextgreater", title: "Monotonic stack: wait for a greater value", group: "Stackspire", sample: "73 74 75 71 69 72 76 73",
     blurb: "The stack holds indices still waiting for something bigger, with values that never increase going up. A new value pops every smaller index and answers it with the distance. This is the Heat Wave pattern.", cost: "Time O(n) · space O(n)" },
+  { id: "reverse", title: "Linked list: reverse in place", group: "Chainlink Caves", sample: "1 2 3 4 5",
+    blurb: "Three pointers walk the chain once. Save curr->next, flip curr->next back to prev, then step both forward. Watch each arrow turn around while nothing is copied. This is the Flip Chain pattern.", cost: "Time O(n) · space O(1)" },
+  { id: "fastslow", title: "Fast and slow: middle or cycle entry", group: "Chainlink Caves", sample: "3 8 1 6 4 9 2", hasParam: { label: "Tail links to index (-1 for no cycle)", sample: 2 },
+    blurb: "slow takes one step, fast takes two. With no cycle fast hits null and slow is at the middle. With a cycle they must meet; then one walker restarts from head and both step once until they meet again, at the cycle entry (Floyd).", cost: "Time O(n) · space O(1)" },
+  { id: "merge", title: "Merge two sorted lists (dummy node)", group: "Chainlink Caves", sample: "1 4 7 9 2 3 8", hasParam: { label: "How many numbers go to list A", sample: 4 },
+    blurb: "Each list is sorted for you. tail starts at a dummy node and always links the smaller front, so the merged chain is built by rewiring existing nodes. When one list runs out, the rest of the other is attached in one step.", cost: "Time O(n + m) · space O(1)" },
 ];
 
 function build(def: VisDef, values: number[], param: number): Trace {
@@ -72,6 +79,9 @@ function build(def: VisDef, values: number[], param: number): Trace {
     case "stack": return traceContainer("stack", values);
     case "queue": return traceContainer("queue", values);
     case "nextgreater": return traceNextGreater(values);
+    case "reverse": return traceReverse(values);
+    case "fastslow": return traceFastSlow(values, param);
+    case "merge": return traceMerge(values, param);
     default: return traceSort(def.id, values);
   }
 }

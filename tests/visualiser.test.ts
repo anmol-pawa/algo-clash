@@ -247,3 +247,48 @@ describe("stack, queue and monotonic stack traces", () => {
     expect(traceNextGreater([73, 74, 75, 71, 69, 72, 76, 73]).result).toEqual([1, 1, 4, 2, 1, 1, 0, 0]);
   });
 });
+
+import { traceFastSlow, traceMerge, traceReverse, walk } from "@/lib/visualiser/linked";
+
+describe("linked-list pointer diagrams", () => {
+  it("reverse really rewires next and matches an array reverse", () => {
+    const r = rng(201);
+    for (let t = 0; t < 300; t++) {
+      const a = randArr(r, Math.floor(r() * 14), 20);
+      const tr = traceReverse(a);
+      expect(tr.result).toEqual([...a].reverse());
+      const last = tr.frames[tr.frames.length - 1].chain!;
+      const head = last.pointers.find((p) => p.label === "head")!.id;
+      expect(walk(last.nodes, head)).toEqual([...a].reverse());
+      for (const f of tr.frames) {
+        expect(f.chain).toBeDefined();
+        for (const p of f.chain!.pointers) if (p.id !== null) expect(p.id >= 0 && p.id < a.length).toBe(true);
+      }
+    }
+  });
+  it("fast/slow finds the middle without a cycle and the entry with one", () => {
+    const r = rng(202);
+    for (let t = 0; t < 400; t++) {
+      const n = Math.floor(r() * 14);
+      const a = randArr(r, n, 20);
+      const pos = n && r() < 0.6 ? Math.floor(r() * n) : -1;
+      const tr = traceFastSlow(a, pos);
+      expect(tr.result).toEqual(n === 0 ? null : pos >= 0 ? pos : Math.floor(n / 2));
+      if (pos >= 0) expect(tr.frames[0].chain!.nodes[n - 1].next).toBe(pos);
+    }
+    expect(traceFastSlow([1, 2, 3], 7).result).toBe(1);
+  });
+  it("merge is stable, uses every node once and matches a sort", () => {
+    const r = rng(203);
+    for (let t = 0; t < 400; t++) {
+      const a = randArr(r, Math.floor(r() * 15), 10);
+      const k = Math.floor(r() * (a.length + 3)) - 1;
+      const tr = traceMerge(a, k);
+      expect(tr.result).toEqual([...a].sort((x, y) => x - y));
+      const last = tr.frames[tr.frames.length - 1].chain!;
+      const head = last.pointers.find((p) => p.label === "head")!.id;
+      expect(walk(last.nodes, head, last.nodes.length + 1)).toHaveLength(a.length);
+    }
+    expect(traceMerge([1, 4, 7, 9, 2, 3, 8], 4).result).toEqual([1, 2, 3, 4, 7, 8, 9]);
+  });
+});
