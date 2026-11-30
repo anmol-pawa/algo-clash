@@ -89,6 +89,21 @@ export const SCRIBE: CharacterLook = {
   glasses: true,
 };
 
+/** Chainlink Caves delver: amber hard hat over a violet work coat. */
+export const DELVER: CharacterLook = {
+  name: "delver",
+  colors: ["#d9a67c", "#b88258", "#e8a838", "#b07a1c", "#6a5a8a", "#4a3e68", "#c8c2b4", "#9a9486",
+    "#4a3e3a", "#33282a", "#2a2a3a", "#ffffff", "#141018", "#f0e070", "#e8a090", "#7a2c2c"],
+};
+
+/** Chainlink Caves link keeper: silver hair, teal coat, spectacles. */
+export const KEEPER: CharacterLook = {
+  name: "keeper",
+  colors: ["#f0c8a0", "#c89a72", "#c8ccd8", "#9aa0b4", "#2a6a7a", "#1c4a58", "#b8b8c8", "#8a8a9c",
+    "#3a3a52", "#26263a", "#3a2a2a", "#ffffff", "#141018", "#9ad0e0", "#f0a090", "#7a2c2c"],
+  glasses: true,
+};
+
 export function lookPalette(l: CharacterLook): string[] {
   // index 0 transparent, 1 outline, 2..17 from look
   return ["", "#1a1420", ...l.colors];

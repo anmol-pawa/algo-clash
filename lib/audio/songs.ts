@@ -246,5 +246,49 @@ export const SPIRE_THEME: Song = {
   ],
 };
 
-export const SONGS = { mainville: MAINVILLE_THEME, atoll: ATOLL_THEME, woods: WOODS_THEME, harbor: HARBOR_THEME, spire: SPIRE_THEME, battle: BATTLE_THEME } as const;
+/** Chainlink Caves: a slow, echoing D-minor theme; arpeggios drip like water down the chain (4 bars, 64 steps). */
+export const CAVES_THEME: Song = {
+  id: "caves",
+  bpm: 92,
+  stepsPerBeat: 2,
+  channels: [
+    {
+      wave: "square",
+      gain: 0.16,
+      pattern: [
+        "D5 _ _ _ A4 _ _ _  F5 _ E5 _ D5 _ _ _",
+        "C5 _ _ _ A4 _ _ _  Bb4 _ A4 _ G4 _ _ _",
+        "D5 _ F5 _ A5 _ _ _  G5 _ F5 _ E5 _ _ _",
+        "F5 _ E5 _ D5 _ _ _  E5 _ _ _ - - - -",
+      ].join(" "),
+    },
+    {
+      wave: "triangle",
+      gain: 0.35,
+      pattern: [
+        "D4 - A4 - F4 - A4 -   D4 - A4 - F4 - A4 -",
+        "C4 - G4 - E4 - G4 -   Bb3 - F4 - D4 - F4 -",
+        "D4 - A4 - F4 - A4 -   C4 - G4 - E4 - G4 -",
+        "Bb3 - F4 - D4 - F4 -   A3 - E4 - A3 - E4 -",
+      ].join(" "),
+    },
+    {
+      wave: "triangle",
+      gain: 0.8,
+      pattern: [
+        "D2 _ _ _ _ _ _ _   D2 _ _ _ A1 _ _ _",
+        "C2 _ _ _ _ _ _ _   Bb1 _ _ _ _ _ _ _",
+        "D2 _ _ _ _ _ _ _   C2 _ _ _ _ _ _ _",
+        "Bb1 _ _ _ _ _ _ _   A1 _ _ _ A1 _ _ _",
+      ].join(" "),
+    },
+    {
+      wave: "noise",
+      gain: 0.04,
+      pattern: Array.from({ length: 4 }, () => "- - - - - - A5 - - - - - - - - A5").join(" "),
+    },
+  ],
+};
+
+export const SONGS = { mainville: MAINVILLE_THEME, atoll: ATOLL_THEME, woods: WOODS_THEME, harbor: HARBOR_THEME, spire: SPIRE_THEME, caves: CAVES_THEME, battle: BATTLE_THEME } as const;
 export type SongId = keyof typeof SONGS;
