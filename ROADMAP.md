@@ -232,7 +232,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D5f-4. Register the caves map in `WorldCanvas`, warp from Stackspire, encounters, NPC dialogue, story beat, music.
 - [ ] D6. Recursion Ruins (R7), split by the region recipe (Sort List already exists as Chain Sort, R5):
   - [x] D6a-1. Problems batch 1 (M): Rune Surge (fast modular power, Pow(x, n) variant), Relic Rank (Kth Largest, quickselect with 3-way partition), Shard Order (Sort an Array, merge sort; adversarial inputs kill naive quicksort).
-  - [ ] D6a-2. Problems batch 2 (M): Different Ways to Add Parentheses variant and Count Inversions (original).
+  - [x] D6a-2. Problems batch 2 (M): Glyph Brackets (Different Ways to Add Parentheses variant: min and max over every bracketing, interval DP) and Toppled Pillars (Count Inversions, merge sort).
   - [ ] D6b. Problems batch 3 (H): Reverse Pairs variant and Count of Smaller Numbers After Self (merge-sort version).
   - [ ] D6c. Art: Mirror Wraith 96x96 sprite, Ruins tileset, battle/gym backdrop and overworld map (one sub-box each).
   - [ ] D6d. Lessons (recursion as induction and recursion trees, divide and conquer with merge sort/quickselect, fast power and the Master theorem) and ~36 cards (one sub-box per lesson).
