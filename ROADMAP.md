@@ -230,7 +230,13 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D5f-2. Visualiser: linked-list pointer diagram stepper (reversal, fast/slow, merge).
     - [x] D5f-3. Chainwyrm Matriarch gym (data + signature mechanic per GDD §5.5) wired to the caves gate door.
     - [x] D5f-4. Register the caves map in `WorldCanvas`, warp from Stackspire, encounters, NPC dialogue, story beat, music.
-- [ ] D6. Recursion Ruins (R7)
+- [ ] D6. Recursion Ruins (R7), split by the region recipe (Sort List already exists as Chain Sort, R5):
+  - [ ] D6a-1. Problems batch 1 (M): Rune Surge (fast modular power, Pow(x, n) variant), Relic Rank (Kth Largest, quickselect with 3-way partition), Shard Order (Sort an Array, merge sort; adversarial inputs kill naive quicksort).
+  - [ ] D6a-2. Problems batch 2 (M): Different Ways to Add Parentheses variant and Count Inversions (original).
+  - [ ] D6b. Problems batch 3 (H): Reverse Pairs variant and Count of Smaller Numbers After Self (merge-sort version).
+  - [ ] D6c. Art: Mirror Wraith 96x96 sprite, Ruins tileset, battle/gym backdrop and overworld map (one sub-box each).
+  - [ ] D6d. Lessons (recursion as induction and recursion trees, divide and conquer with merge sort/quickselect, fast power and the Master theorem) and ~36 cards (one sub-box per lesson).
+  - [ ] D6e. Forge scrolls, recursion-tree visualiser, Mirror Wraith gym, map registration/warp/dialogue/music (one sub-box each).
 - [ ] D7. Bisect Bay (R8), with the interactive-judge mode for the Bisect Sage
 - [ ] D8. Sorting Steppes (R9)
 - [ ] D9. Treetop Grove (R10)
