@@ -14,6 +14,7 @@ import { buildPaneWarden } from "@/game/sprites/paneWarden";
 import { buildHydra } from "@/game/sprites/hydra";
 import { buildSentinel } from "@/game/sprites/sentinel";
 import { buildMatriarch } from "@/game/sprites/matriarch";
+import { buildWraith } from "@/game/sprites/wraith";
 import { TILE_NAMES, buildTileset } from "@/game/sprites/tiles";
 import { ATOLL_TILE_NAMES, buildAtollTileset } from "@/game/sprites/atollTiles";
 import { WINDOW_WOODS } from "@/lib/overworld/woods";
@@ -101,6 +102,7 @@ export default function SpritesDev() {
   const hydra = useMemo(() => buildHydra(), []);
   const sentinel = useMemo(() => buildSentinel(), []);
   const matriarch = useMemo(() => buildMatriarch(), []);
+  const wraith = useMemo(() => buildWraith(), []);
   const tiles = useMemo(() => buildTileset(), []);
   const atoll = useMemo(() => buildAtollTileset(), []);
   const woods = useMemo(() => buildWoodsTileset(), []);
@@ -207,6 +209,17 @@ export default function SpritesDev() {
           {["idle", "attack", "hurt", "faint"].map((a) => (
             <figure key={a} className="min-w-0 rounded bg-[#bfe0cc] p-2 text-center">
               <SpriteCanvas sheet={matriarch} anim={a} scale={3} />
+              <figcaption className="text-xs text-black">{a}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section className="mb-6">
+        <h2 className="mb-2 font-semibold">Mirror Wraith (96x96 gym boss, Recursion Ruins)</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {["idle", "attack", "hurt", "faint"].map((a) => (
+            <figure key={a} className="min-w-0 rounded bg-[#d6d0e6] p-2 text-center">
+              <SpriteCanvas sheet={wraith} anim={a} scale={3} />
               <figcaption className="text-xs text-black">{a}</figcaption>
             </figure>
           ))}

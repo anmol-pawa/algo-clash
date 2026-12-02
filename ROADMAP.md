@@ -234,7 +234,10 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
   - [x] D6a-1. Problems batch 1 (M): Rune Surge (fast modular power, Pow(x, n) variant), Relic Rank (Kth Largest, quickselect with 3-way partition), Shard Order (Sort an Array, merge sort; adversarial inputs kill naive quicksort).
   - [x] D6a-2. Problems batch 2 (M): Glyph Brackets (Different Ways to Add Parentheses variant: min and max over every bracketing, interval DP) and Toppled Pillars (Count Inversions, merge sort).
   - [x] D6b. Problems batch 3 (H): Shattered Mirrors (Reverse Pairs variant with a multiplier k) and Shadow Census (Count of Smaller Numbers After Self, merge-sort version).
-  - [ ] D6c. Art: Mirror Wraith 96x96 sprite, Ruins tileset, battle/gym backdrop and overworld map (one sub-box each).
+  - [ ] D6c. Art: Mirror Wraith sprite, Ruins tileset, backdrop and map, split:
+    - [x] D6c-1. Mirror Wraith 96x96 sprite (idle/attack/hurt/faint) on `/dev/sprites`.
+    - [ ] D6c-2. Recursion Ruins tileset on `/dev/sprites`.
+    - [ ] D6c-3. Recursion Ruins battle/gym backdrop and overworld map.
   - [ ] D6d. Lessons (recursion as induction and recursion trees, divide and conquer with merge sort/quickselect, fast power and the Master theorem) and ~36 cards (one sub-box per lesson).
   - [ ] D6e. Forge scrolls, recursion-tree visualiser, Mirror Wraith gym, map registration/warp/dialogue/music (one sub-box each).
 - [ ] D7. Bisect Bay (R8), with the interactive-judge mode for the Bisect Sage
