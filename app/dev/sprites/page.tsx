@@ -21,6 +21,7 @@ import { WINDOW_WOODS } from "@/lib/overworld/woods";
 import { WOODS_TILE_NAMES, buildWoodsTileset } from "@/game/sprites/woodsTiles";
 import { STACKSPIRE } from "@/lib/overworld/spire";
 import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
+import { RECURSION_RUINS } from "@/lib/overworld/ruins";
 import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
 import { HARBOR_TILE_NAMES, buildHarborTileset } from "@/game/sprites/harborTiles";
 import { SPIRE_TILE_NAMES, buildSpireTileset } from "@/game/sprites/spireTiles";
@@ -360,6 +361,12 @@ export default function SpritesDev() {
         </div>
         <h3 className="mb-1 mt-3 text-sm font-semibold">Sample Recursion Ruins scene</h3>
         <TileScene sheet={ruins} scale={2} rows={RUINS_SAMPLE} legend={RUINS_LEGEND} />
+        <h3 className="mb-1 mt-3 text-sm font-semibold">Recursion Ruins map (24x14) and gym backdrop</h3>
+        <TileScene sheet={ruins} scale={2} rows={RECURSION_RUINS.rows} legend={RECURSION_RUINS.legend} />
+        <div className="mt-3 flex flex-wrap gap-3">
+          <GymScene sheet={wraith} anim="idle" scale={3} region="recursion-ruins" />
+          <GymScene sheet={wraith} anim="attack" scale={3} region="recursion-ruins" />
+        </div>
       </section>
       {chars.map(({ l, sheet, portrait }) => (
         <section key={l.name} className="mb-6">
