@@ -236,7 +236,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
   - [x] D6b. Problems batch 3 (H): Shattered Mirrors (Reverse Pairs variant with a multiplier k) and Shadow Census (Count of Smaller Numbers After Self, merge-sort version).
   - [ ] D6c. Art: Mirror Wraith sprite, Ruins tileset, backdrop and map, split:
     - [x] D6c-1. Mirror Wraith 96x96 sprite (idle/attack/hurt/faint) on `/dev/sprites`.
-    - [ ] D6c-2. Recursion Ruins tileset on `/dev/sprites`.
+    - [x] D6c-2. Recursion Ruins tileset on `/dev/sprites`.
     - [ ] D6c-3. Recursion Ruins battle/gym backdrop and overworld map.
   - [ ] D6d. Lessons (recursion as induction and recursion trees, divide and conquer with merge sort/quickselect, fast power and the Master theorem) and ~36 cards (one sub-box per lesson).
   - [ ] D6e. Forge scrolls, recursion-tree visualiser, Mirror Wraith gym, map registration/warp/dialogue/music (one sub-box each).
