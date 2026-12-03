@@ -449,3 +449,170 @@ export function drawChainBackdrop(c: CanvasRenderingContext2D, time: number, gym
     ellipseFill(c, pulse > 0.5 ? "#2fb59b" : "#1f6f62", p.cx, p.cy - 1, p.rx - 24, Math.max(1, p.ry - 6));
   }
 }
+
+/** Depth of the nested archway in the Recursion Ruins backdrop (calls before the base case). */
+export const RUINS_ARCH_DEPTH = 3;
+
+/**
+ * Draws an archway that holds a smaller copy of itself, `depth` levels deep, with a violet light as the base
+ * case. Returns how many archways it drew (depth + 1), so a test can check that the recursion terminates.
+ */
+export function ruinsArch(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, depth: number, glow: number): number {
+  const stone = ["#aaa2b0", "#c4a272", "#9a7a52", "#80788a"][depth % 4];
+  const t = Math.max(2, Math.round(w / 8));
+  // stone frame: lit top/left, shadowed right
+  rect(c, stone, x, y, w, h);
+  rect(c, "#e6cc98", x, y, w, 1);
+  rect(c, "#e6cc98", x, y, 1, h);
+  rect(c, "#5a5260", x + w - 1, y, 1, h);
+  // keystone
+  rect(c, "#b07c34", x + (w >> 1) - 1, y, 3, Math.max(2, t - 1));
+  // opening with a round head: each row of the head is a chord of a half-circle
+  const ox = x + t, ow = w - 2 * t, oy = y + t, oh = h - t;
+  const r = ow / 2;
+  const inner = ["#221a32", "#2e2448", "#3a2e5c", "#4a3488"][Math.min(3, RUINS_ARCH_DEPTH - depth)];
+  for (let dy = 0; dy < oh; dy++) {
+    const half = dy < r ? Math.round(Math.sqrt(r * r - (r - dy) * (r - dy))) : Math.ceil(r);
+    if (half > 0) rect(c, inner, Math.round(ox + r - half), oy + dy, half * 2, 1);
+  }
+  if (depth === 0 || ow < 8) {
+    // base case: a single violet light in the innermost doorway
+    const gw = Math.max(2, Math.round(ow / 3));
+    rect(c, glow > 0.5 ? "#b8a2f0" : "#7a5cc4", Math.round(ox + r - gw / 2), oy + Math.round(oh / 2) - 1, gw, Math.max(3, Math.round(oh / 3)));
+    rect(c, "#ffffff", Math.round(ox + r) - 1, oy + Math.round(oh / 2), 1, 2);
+    return 1;
+  }
+  // recursive case: a smaller archway standing in the doorway, sharing its threshold
+  const cw = Math.round(ow * 0.66), ch = Math.round(oh * 0.72);
+  return 1 + ruinsArch(c, Math.round(ox + r - cw / 2), oy + oh - ch, cw, ch, depth - 1, glow);
+}
+
+/** A Sierpinski triangle `w` wide and `h` high (pointing up), drawn as three half-size copies down to `depth` 0. */
+function sierpinski(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, depth: number, color: string): void {
+  if (depth === 0) {
+    for (let dy = 0; dy < h; dy++) {
+      const half = Math.max(1, Math.round(((dy + 1) / h) * (w / 2)));
+      rect(c, color, Math.round(x + w / 2 - half), Math.round(y + dy), half * 2, 1);
+    }
+    return;
+  }
+  const sw = w / 2, sh = h / 2;
+  sierpinski(c, x + sw / 2, y, sw, sh, depth - 1, color);
+  sierpinski(c, x, y + sh, sw, sh, depth - 1, color);
+  sierpinski(c, x + sw, y + sh, sw, sh, depth - 1, color);
+}
+
+/**
+ * Recursion Ruins battle scene: a violet dusk over a sunken sandstone temple. A great archway holds a smaller
+ * archway that holds a smaller one again, down to a violet light (the base case), under a pediment inlaid
+ * with a Sierpinski mosaic; stone shards float around it, a fluted column stands at the left and a broken
+ * one at the right, and braziers flicker. `gym` uses the lower gym ledges (the Mirror Wraith) and hangs the
+ * Wraith's violet mirror banners.
+ */
+export function drawRuinsBackdrop(c: CanvasRenderingContext2D, time: number, gym = false): void {
+  const sky = ["#221a3e", "#33264f", "#4a3466", "#6a4a7c", "#946486", "#c4847e", "#e6a87a", "#f0c88a"];
+  sky.forEach((b, i) => rect(c, b, 0, i * 9, LW, 9));
+  for (let i = 0; i < 24; i++) {
+    const x = (i * 47) % LW, y = (i * 13) % 28;
+    if ((Math.floor(time / 700) + i) % 5 !== 0) rect(c, i % 6 === 0 ? "#ffe9a8" : "#d8d0ff", x, y, 1, 1);
+  }
+  // low sun behind the far ruins
+  ellipseFill(c, "#f7d89a", 196, 66, 12, 10);
+  ellipseFill(c, "#fff0c4", 196, 66, 8, 7);
+  // far mesas and a broken colonnade on the horizon
+  rect(c, "#8a5a6a", 0, 66, LW, 16);
+  for (const [x, w, h] of [[0, 46, 10], [58, 30, 6], [150, 52, 12], [214, 26, 7]] as const) {
+    rect(c, "#73485e", x, 66 - h, w, h);
+    rect(c, "#9a6a72", x, 66 - h, w, 1);
+  }
+  for (let x = 160; x < 200; x += 7) {
+    const h = 8 + ((x * 3) % 7);
+    rect(c, "#5e3a52", x, 54 - h + 12, 3, h);
+  }
+  rect(c, "#5e3a52", 158, 52, 26, 2);
+  // the back wall of the temple court
+  rect(c, "#6e5238", 0, 72, LW, 10);
+  for (let x = 0; x < LW; x += 12) {
+    rect(c, "#9a7a52", x, 72, 11, 4);
+    rect(c, "#9a7a52", x + 6, 77, 11, 4);
+    rect(c, "#c4a272", x, 72, 11, 1);
+  }
+  for (const vx of [36, 64, 166, 190] as const) {
+    for (let i = 0; i < 8; i++) rect(c, i % 2 ? "#4f7a3a" : "#2e4a2a", vx + ((i * 5) % 3), 72 + i, 2, 1);
+  }
+  // the great nested archway (the recursion), clear of both ledges
+  const glow = 0.5 + 0.5 * Math.sin(time / 380);
+  // a triangular pediment over the arch, inlaid with a Sierpinski mosaic (three half-size copies of itself)
+  sierpinski(c, 70, 6, 82, 26, 0, "#9a7a52");
+  sierpinski(c, 72, 8, 78, 24, 0, "#c4a272");
+  rect(c, "#e6cc98", 72, 31, 78, 1);
+  sierpinski(c, 81, 12, 60, 18, 2, glow > 0.5 ? "#7a5cc4" : "#6a4cb0");
+  rect(c, "#6e5238", 70, 32, 82, 2);
+  ruinsArch(c, 76, 34, 70, 48, RUINS_ARCH_DEPTH, glow);
+  // stone shards orbiting the arch
+  for (let i = 0; i < 6; i++) {
+    const a = time / 1800 + (i * Math.PI) / 3;
+    const sx = Math.round(111 + Math.cos(a) * 50), sy = Math.round(46 + Math.sin(a) * 12);
+    const s = 2 + (i % 3);
+    rect(c, "#7a5cc4", sx - 1, sy + s, s + 2, 1);
+    rect(c, "#80788a", sx, sy, s, s);
+    rect(c, "#aaa2b0", sx, sy, s, 1);
+  }
+  // fluted column (left) and broken column (right)
+  for (const [cx, top, broken] of [[16, 20, false], [216, 38, true]] as const) {
+    rect(c, "#9a7a52", cx - 1, top + 6, 12, 82 - top - 6);
+    rect(c, "#c4a272", cx, top + 6, 10, 82 - top - 6);
+    for (const fx of [2, 5, 8]) rect(c, "#9a7a52", cx + fx, top + 8, 1, 82 - top - 10);
+    rect(c, "#e6cc98", cx, top + 6, 1, 82 - top - 6);
+    if (broken) {
+      for (let i = 0; i < 10; i++) rect(c, "#c4a272", cx + i, top + 6 - ((i * 7) % 5), 1, (i * 7) % 5);
+    } else {
+      rect(c, "#b07c34", cx - 3, top, 16, 3);
+      rect(c, "#c4a272", cx - 2, top + 3, 14, 3);
+      rect(c, "#f0cc72", cx - 3, top, 16, 1);
+    }
+    rect(c, "#6e5238", cx - 3, 79, 16, 3);
+  }
+  if (gym) {
+    // the Mirror Wraith's banners hang from the arch: violet cloth, a bronze mirror on each
+    for (const bx of [54, 158] as const) {
+      const sway = Math.round(Math.sin(time / 700 + bx) * 1);
+      rect(c, "#4a3488", bx + sway, 22, 10, 36);
+      rect(c, "#7a5cc4", bx + 1 + sway, 22, 8, 34);
+      rect(c, "#4a3488", bx + 2 + sway, 56, 6, 4);
+      ellipseFill(c, "#b07c34", bx + 5 + sway, 36, 4, 4);
+      ellipseFill(c, "#b8eeff", bx + 5 + sway, 36, 2, 2);
+      rect(c, "#f0cc72", bx - 1, 20, 12, 2);
+    }
+  }
+  // sandstone flagstones in staggered courses
+  rect(c, "#160f1c", 0, 82, LW, 2);
+  rect(c, "#9a7a52", 0, 84, LW, LH - 84);
+  for (let y = 84, row = 0; y < LH; y += 9, row++) {
+    for (let x = row % 2 ? -10 : 0; x < LW; x += 20) {
+      rect(c, "#c4a272", x + 1, y + 1, 18, 7);
+      rect(c, "#e6cc98", x + 1, y + 1, 18, 1);
+      rect(c, "#6e5238", x + 1, y + 7, 18, 1);
+    }
+  }
+  // moss in the joints
+  for (let i = 0; i < 30; i++) rect(c, i % 2 ? "#4f7a3a" : "#6e5238", (i * 67) % LW, 90 + ((i * 41) % 44), 2, 1);
+  // braziers at both edges
+  for (const bx of [4, 230] as const) {
+    rect(c, "#5c3d1c", bx, 70, 6, 14);
+    rect(c, "#b07c34", bx - 1, 68, 8, 3);
+    rect(c, "#f0cc72", bx - 1, 68, 8, 1);
+    const f = Math.floor(time / 130 + bx) % 3;
+    rect(c, "#b23a2a", bx, 60 - f, 6, 8 + f);
+    rect(c, "#e8782e", bx + 1, 62 - f, 4, 6 + f);
+    rect(c, "#ffd25a", bx + 2, 64 - f, 2, 3);
+  }
+  const plats = gym ? GYM_PLATFORMS : PLATFORMS;
+  for (const p of [plats.foe, plats.player]) {
+    ellipseFill(c, "#5c3d1c", p.cx, p.cy + 3, p.rx, p.ry);
+    ellipseFill(c, "#c4a272", p.cx, p.cy, p.rx, p.ry);
+    ellipseFill(c, "#e6cc98", p.cx, p.cy - 1, p.rx - 6, p.ry - 3);
+    ellipseFill(c, glow > 0.5 ? "#7a5cc4" : "#4a3488", p.cx, p.cy - 1, p.rx - 22, Math.max(1, p.ry - 5));
+    ellipseFill(c, "#e6cc98", p.cx, p.cy - 1, p.rx - 28, Math.max(1, p.ry - 6));
+  }
+}
