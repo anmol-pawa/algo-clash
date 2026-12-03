@@ -25,6 +25,7 @@ import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
 import { HARBOR_TILE_NAMES, buildHarborTileset } from "@/game/sprites/harborTiles";
 import { SPIRE_TILE_NAMES, buildSpireTileset } from "@/game/sprites/spireTiles";
 import { CHAIN_TILE_NAMES, buildChainTileset } from "@/game/sprites/chainTiles";
+import { RUINS_TILE_NAMES, buildRuinsTileset } from "@/game/sprites/ruinsTiles";
 import { IOTA, TRAINER, buildCharacter, buildPortrait } from "@/game/sprites/character";
 
 const HARBOR_LEGEND: Record<string, string> = {
@@ -55,6 +56,21 @@ const SPIRE_SAMPLE = [
   "TfufffFpppfFfifffufT",
   "TfFfFfaaaaaffFfsfFfT",
   "TwwwwwwwwwwwwwwwwwwT",
+];
+
+const RUINS_LEGEND: Record<string, string> = {
+  f: "floor", F: "floor2", p: "path", n: "runepad", m: "mosaic", w: "wall", v: "void", P: "pillar",
+  t: "toppled", A: "arch", b: "brazier", o: "pool", h: "vines", s: "shards", a: "stairs", D: "door",
+};
+const RUINS_SAMPLE = [
+  "vvvvvvvvvvvvvvvvvvvv",
+  "wwhwwAwwwDwwAwwhwwww",
+  "wfPfbfFfpppFfbfPfsfw",
+  "wFffffftpnpffFfffffw",
+  "wfPfmmffpppffoofPftw",
+  "wffFmmfnppppfoofffFw",
+  "wfPffffFpnpFffffPfaw",
+  "wwwwwwwwwwwwwwwwwwww",
 ];
 
 const CHAIN_LEGEND: Record<string, string> = {
@@ -109,6 +125,7 @@ export default function SpritesDev() {
   const harbor = useMemo(() => buildHarborTileset(), []);
   const spire = useMemo(() => buildSpireTileset(), []);
   const chain = useMemo(() => buildChainTileset(), []);
+  const ruins = useMemo(() => buildRuinsTileset(), []);
   return (
     <main className="mx-auto max-w-5xl p-4">
       <h1 className="mb-1 text-xl font-bold">Sprites</h1>
@@ -330,6 +347,19 @@ export default function SpritesDev() {
           <GymScene sheet={matriarch} anim="idle" scale={3} region="chainlink-caves" />
           <GymScene sheet={matriarch} anim="attack" scale={3} region="chainlink-caves" />
         </div>
+      </section>
+      <section className="mb-6">
+        <h2 className="mb-2 font-semibold">Recursion Ruins tileset (16x16)</h2>
+        <div className="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8">
+          {RUINS_TILE_NAMES.map((n) => (
+            <figure key={n} className="min-w-0 rounded bg-[#cfc9c0] p-2 text-center">
+              <SpriteCanvas sheet={ruins} anim={n} scale={4} />
+              <figcaption className="truncate text-xs text-black">{n}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <h3 className="mb-1 mt-3 text-sm font-semibold">Sample Recursion Ruins scene</h3>
+        <TileScene sheet={ruins} scale={2} rows={RUINS_SAMPLE} legend={RUINS_LEGEND} />
       </section>
       {chars.map(({ l, sheet, portrait }) => (
         <section key={l.name} className="mb-6">
