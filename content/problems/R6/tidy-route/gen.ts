@@ -54,6 +54,9 @@ export const gen: GenModule = {
       (r) => [q(route(r, 20000, 0.4))],
       (r) => [q(route(r, 20000, 0.3))],
       [q(rep("/.", 33000))],
+      // 33,333 leading ".." tokens: each one erased from the front of a token vector shifts all the rest (quadratic).
+      [q(rep("/..", 33333))],
+      [q("/" + rep("../", 33333))],
     ],
   },
 };
