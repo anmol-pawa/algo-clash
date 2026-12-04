@@ -706,5 +706,31 @@
   },
   "forge-sentinel-sweep-trace-big": {
     "output": "6000000000\n"
-  }
+  },
+  "r7-rec-signal": {},
+  "r7-rec-order-predict": {
+    "output": "3 2 1 10 20 30 \n"
+  },
+  "r7-rec-missing-base": {},
+  "r7-rec-calls-trace": {
+    "output": "41\n"
+  },
+  "r7-rec-two-calls-predict": {
+    "output": "1213121\n"
+  },
+  "r7-rec-memo-trace": {
+    "output": "102334155 79\n"
+  },
+  "r7-rec-sum-parsons": {
+    "output": "20\n"
+  },
+  "r7-rec-sum-cloze": {
+    "output": "9\n"
+  },
+  "r7-rec-lambda-error": {
+    "diagnostic": "line 5: use of 'fact' before deduction of 'auto'"
+  },
+  "r7-rec-depth": {},
+  "r7-rec-tail": {},
+  "r7-rec-glyph-state": {}
 }

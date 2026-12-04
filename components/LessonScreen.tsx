@@ -60,7 +60,7 @@ export default function LessonScreen({ lesson, cards, computed, outputs, onCompl
 
   if (practising) {
     return (
-      <div className="mx-auto flex max-w-2xl flex-col gap-3" data-testid="lesson-practice">
+      <div className="mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-3" data-testid="lesson-practice">
         <CardBattle cards={practice} computed={computed} size={Math.min(5, practice.length)} seed={11} />
         <div className="panel p-3 text-sm">
           <h3 className="font-display text-xs uppercase tracking-wider text-[var(--gold)]">Exercises that use this</h3>
@@ -75,7 +75,7 @@ export default function LessonScreen({ lesson, cards, computed, outputs, onCompl
 
   const pg = lesson.pages[page];
   return (
-    <section className="panel mx-auto flex max-w-2xl flex-col gap-3 p-4" aria-label="Lesson">
+    <section className="panel mx-auto flex w-full min-w-0 max-w-2xl flex-col gap-3 p-4" aria-label="Lesson">
       <header className="flex flex-col gap-1">
         <span className="font-display text-[10px] uppercase tracking-wider opacity-60">{lesson.section} · {lesson.title}</span>
         <h2 className="font-display text-lg text-[var(--gold)]">{pg.title}</h2>

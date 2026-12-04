@@ -70,5 +70,10 @@
   "r6-monotonic-stack:2:1": "10\n",
   "r6-expressions:0:1": "30\n",
   "r6-expressions:1:1": "12\n",
-  "r6-expressions:2:1": "accaccacc\n"
+  "r6-expressions:2:1": "accaccacc\n",
+  "r7-recursion-induction:0:1": "108 5\n",
+  "r7-recursion-induction:0:3": "down 3\ndown 2\ndown 1\nup 1\nup 2\nup 3\n",
+  "r7-recursion-induction:1:1": "fib(10) = 55  calls = 177  depth = 10\nfib(20) = 6765  calls = 21891  depth = 20\nfib(30) = 832040  calls = 2692537  depth = 30\n",
+  "r7-recursion-induction:2:1": "fib(10) = 55  calls = 19\nfib(30) = 832040  calls = 59\nfib(90) = 2880067194370816120  calls = 179\n",
+  "r7-recursion-induction:2:4": "21 21\n"
 }
