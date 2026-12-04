@@ -1106,7 +1106,7 @@ Append a dated entry after every run: what changed, how it was verified (command
   - `lint`: 0 errors, 23 existing warnings.
   - `typecheck` passed.
   - `npm test` without content-problems: 1023 pass, 76 files.
-  - `content:verify`: see the commit.
+  - `content:verify`: 116 pass, about 25 min.
   - `build` and `build:pages`: both exit 0, 365 files precached.
   - Playwright on the static export `/algo-clash/learn/` at desktop and iPhone 14, all 3 pages plus the practice screen: no console errors and no horizontal overflow. Screenshots reviewed: code scrolls inside its box on the phone, and the output panels, callouts and Back/Next footer are readable. The practice screen shows the g++ diagnostic and the six linked exercises.
 - Known gaps: the six linked problems are still not reachable from the Ruins map or gym (D6e).
