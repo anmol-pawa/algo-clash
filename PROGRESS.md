@@ -1082,3 +1082,32 @@ Append a dated entry after every run: what changed, how it was verified (command
 - Verified: `lint` (0 errors, 23 existing warnings), `typecheck`, `npm test` excluding content-problems (1007 pass, 75 files), `content:verify` (see below), `build` and `build:pages` (both exit 0, 365 files precached). Note: `next build` 16.4.3 now prints a "known security vulnerability" upgrade notice and exits 1 on alternate runs when it detects an agent; an immediate retry builds normally. I did not run the upgrade it suggests (see owner item below). Playwright on the static export `/algo-clash/learn/` at desktop and iPhone 14, all 3 pages of the new lesson: no console errors, no horizontal overflow. In the screenshots the code blocks, outputs, idiom, pitfall and interview callouts are readable, and the Back/Next footer is reachable on the phone.
 - Owner note: Next.js 16.4.3 reports a known security advisory at build time. Upgrading Next is a dependency change worth a dedicated box (read `node_modules/next/dist/docs/` first); not done this run.
 - Next: D6d-2 (divide-and-conquer lesson: merge sort, inversion counting, quickselect).
+
+## 2026-12-04 (evening run): D6d-2 Divide-and-conquer lesson and 12 cards
+- Start of run: no lock held. No unmerged `claude/*` branches (only `gh-pages`, the deploy branch). Lock taken on main. Coverage check: R7 has 7 problems, all its art and one lesson, and the six merge/select problems have no lesson yet, so the region recipe continues in order.
+- `content/lessons/R7/ruins.ts`: lesson `r7-divide-conquer`, "Divide and conquer: split, solve, combine", in 3 pages:
+  1. Merge sort on half-open ranges with one shared buffer. An instrumented listing prints the elements merged at each depth (8, 8, 8 for n = 8), which shows that each level merges all n elements over log n levels, for O(n log n). Covers stability from `<=` and the leftovers pitfall.
+  2. Counting crossing pairs during the merge: inversions via `mid - i`, checked against an all-pairs count (12 12). Explains why Shattered Mirrors needs a separate counting pass, how Shadow Census credits indices, and the pitfall of counting inside the merge.
+  3. Quickselect with a random pivot and a three-way partition. A listing checks it against `std::nth_element`. Covers the expected-O(n) geometric-series argument, the O(n^2) worst case, duplicates and two-way partitions, and the interview trade-off (sort, heap of size k, quickselect).
+
+  The lesson links shard-order, chain-sort, toppled-pillars, shattered-mirrors, shadow-census and relic-rank.
+- `content/cards/R7/ruins.ts`: 12 `r7-dc-*` cards:
+  - mcq: signal, merge-sort cost, ties bug, Reverse Pairs counting pass, Shadow Census index credit
+  - multi: quickselect facts
+  - predict: a stable merge with side tags
+  - trace: inversion count (9) and a three-way partition (`1 2 4 4 4 7 6 9 | 2 4`)
+  - parsons: the merge
+  - cloze: `mid - i`; my first draft said the program prints 5, the native run printed 6, and I fixed the prompt and explanation to match
+  - compilerError: `std::sort(v)` with the real g++ diagnostic
+
+  All outputs were computed by g++ into `generated.json`.
+- New `tests/r7-content.test.ts`: every R7 card is used by exactly one R7 lesson, the lesson links its 6 problems, MCQ choices are distinct, and the computed outputs are pinned.
+- Verified:
+  - `lint`: 0 errors, 23 existing warnings.
+  - `typecheck` passed.
+  - `npm test` without content-problems: 1023 pass, 76 files.
+  - `content:verify`: see the commit.
+  - `build` and `build:pages`: both exit 0, 365 files precached.
+  - Playwright on the static export `/algo-clash/learn/` at desktop and iPhone 14, all 3 pages plus the practice screen: no console errors and no horizontal overflow. Screenshots reviewed: code scrolls inside its box on the phone, and the output panels, callouts and Back/Next footer are readable. The practice screen shows the g++ diagnostic and the six linked exercises.
+- Known gaps: the six linked problems are still not reachable from the Ruins map or gym (D6e).
+- Next: D6d-3 (fast power, modular arithmetic and the Master theorem lesson; links rune-surge).

@@ -75,5 +75,8 @@
   "r7-recursion-induction:0:3": "down 3\ndown 2\ndown 1\nup 1\nup 2\nup 3\n",
   "r7-recursion-induction:1:1": "fib(10) = 55  calls = 177  depth = 10\nfib(20) = 6765  calls = 21891  depth = 20\nfib(30) = 832040  calls = 2692537  depth = 30\n",
   "r7-recursion-induction:2:1": "fib(10) = 55  calls = 19\nfib(30) = 832040  calls = 59\nfib(90) = 2880067194370816120  calls = 179\n",
-  "r7-recursion-induction:2:4": "21 21\n"
+  "r7-recursion-induction:2:4": "21 21\n",
+  "r7-divide-conquer:0:1": "3 3 9 10 27 38 43 82 \ndepth 0: 8 merged\ndepth 1: 8 merged\ndepth 2: 8 merged\n",
+  "r7-divide-conquer:1:2": "12 12\n",
+  "r7-divide-conquer:2:1": "k = 1: 9 9\nk = 3: 7 7\nk = 6: 7 7\n"
 }
