@@ -268,4 +268,154 @@ int main() {
       },
     ],
   },
+  {
+    id: "r7-fast-power-master", region: "R7", section: "R7",
+    title: "Fast power and the Master theorem",
+    summary: "Halve the exponent instead of counting it down: one recursive call per level gives b^e in O(log e) multiplications. Keep every value reduced modulo a prime, divide with Fermat inverses, and widen to long long before you multiply or negate. Then read the cost of any halving recursion off one rule: compare the combine work n^d with the number of leaves n^(log_b a).",
+    cardIds: ["r7-fp-signal", "r7-fp-two-calls", "r7-fp-calls-trace", "r7-fp-mod-predict", "r7-fp-int-min", "r7-fp-overflow", "r7-fp-inverse", "r7-fp-iter-parsons", "r7-fp-half-cloze", "r7-fp-narrow-error", "r7-fp-master-case", "r7-fp-master-limits"],
+    problemIds: ["rune-surge"],
+    pages: [
+      {
+        title: "Fast power: halve the exponent",
+        blocks: [
+          { kind: "text", text: "Multiplying b by itself e times costs e - 1 multiplications, which is hopeless when e is a billion. Use the shape of the exponent instead. If e is even, b^e = (b^(e/2))^2. If e is odd, b^e = (b^(e/2))^2 * b, with e/2 rounded down. The promise is 'power(b, e) returns b^e'; the base case is e == 0, which returns 1; the step calls power on e/2, which is strictly smaller. Each level halves e, so there are about log2 e + 1 levels." },
+          { kind: "code", run: true, caption: "The same recursion written two ways. One computes the half once and squares it; the other calls itself twice for the same half. Both count their calls.", code: `#include <iostream>
+
+long long calls = 0;
+
+// Promise: b^e for e >= 0 (small values here, so no modulus yet).
+long long powFast(long long b, long long e) {
+    ++calls;
+    if (e == 0) return 1;                      // base case: b^0 = 1
+    const long long half = powFast(b, e / 2);  // one call, its result used twice
+    return e % 2 == 1 ? half * half * b : half * half;
+}
+
+// Same maths, but the half is computed twice, so the tree doubles at every level.
+long long powSlow(long long b, long long e) {
+    ++calls;
+    if (e == 0) return 1;
+    if (e % 2 == 1) return powSlow(b, e / 2) * powSlow(b, e / 2) * b;
+    return powSlow(b, e / 2) * powSlow(b, e / 2);
+}
+
+int main() {
+    std::cout << powFast(3, 13) << ' ' << powFast(2, 30) << '\\n';
+    for (const long long e : {10LL, 1000LL, 1000000LL}) {
+        calls = 0;
+        powFast(1, e);
+        const long long fast = calls;
+        calls = 0;
+        powSlow(1, e);
+        std::cout << "e = " << e << ": " << fast << " calls vs " << calls << " calls\\n";
+    }
+}
+` },
+          { kind: "text", text: "The one-call version makes floor(log2 e) + 2 calls: the recursion tree is a path. The two-call version computes the same answer, but its tree is a full binary tree floor(log2 e) + 2 levels deep, so it has 2^(floor(log2 e) + 2) - 1 nodes: between 2e and 4e. Halving the input did not help at all, because the doubled branching undid it. The difference is one local variable." },
+          { kind: "text", text: "The loop version reads the exponent's bits from lowest to highest. Keep `base` equal to b^(2^k) at bit k by squaring it every round, and multiply it into the result exactly when bit k of e is set. For 13 = 1101 in binary that is b^1 * b^4 * b^8. It uses O(1) extra space instead of O(log e) stack frames." },
+          { kind: "code", run: true, caption: "Iterative binary exponentiation modulo a prime, printing the state after each bit of 13.", code: `#include <iostream>
+
+constexpr long long MOD = 1'000'000'007LL;
+
+int main() {
+    long long base = 3, e = 13, result = 1;
+    while (e > 0) {
+        if (e & 1) result = result * base % MOD;  // bit set: include base = 3^(2^k)
+        base = base * base % MOD;                 // move to the next bit: 3^(2^(k+1))
+        std::cout << "bit " << (e & 1) << ": result = " << result << ", base = " << base << '\\n';
+        e >>= 1;
+    }
+    std::cout << result << '\\n';
+}
+` },
+          { kind: "idiom", title: "Recursive or iterative?", text: "Both are O(log e) time. The recursive form is easier to derive and explain at the whiteboard; the loop uses O(1) space and is the one to memorise for contest-style speed. In an interview, write whichever you can get right first, then mention the other." },
+          { kind: "pitfall", title: "Calling yourself twice for the same half", text: "`power(b, e / 2) * power(b, e / 2)` looks like it halves the problem, but it solves the same half twice at every level, and the call count grows back to O(e). Store the half in a variable and square it. This is the most common way a 'log n' power function times out." },
+        ],
+      },
+      {
+        title: "Modular arithmetic without surprises",
+        blocks: [
+          { kind: "text", text: "Problems that ask for an answer 'modulo 1,000,000,007' (a prime just above 10^9) want you to reduce after every addition and multiplication. That is allowed because (a + b) mod m and (a * b) mod m depend only on a mod m and b mod m. Three C++ details decide whether the reduced values are right." },
+          { kind: "text", text: "First, `%` keeps the sign of its left operand, so `-7 % 3` is -1, not 2. Normalise with `(x % m + m) % m`. Second, two values below m multiply to nearly 10^18, far past `int`'s limit of about 2.1 * 10^9 but below `long long`'s 9.2 * 10^18, so do every product in `long long` and reduce straight away. Third, there is no `/` modulo m. For a prime p and a value a that p does not divide, Fermat's little theorem says a^(p-1) = 1 (mod p), so a^(p-2) is the inverse of a: multiplying by it is how you divide. A negative exponent then works too: b^(-n) = (b^(-1))^n." },
+          { kind: "code", run: true, caption: "Sign of %, a product that only fits in long long, a Fermat inverse, division by multiplying, and a negative exponent.", code: `#include <iostream>
+
+constexpr long long MOD = 1'000'000'007LL;
+
+// b^e mod MOD for e >= 0.
+long long powMod(long long b, long long e) {
+    long long result = 1;
+    b %= MOD;
+    while (e > 0) {
+        if (e & 1) result = result * b % MOD;
+        b = b * b % MOD;
+        e >>= 1;
+    }
+    return result;
+}
+
+long long normalise(long long x) { return (x % MOD + MOD) % MOD; }
+
+long long inverse(long long a) { return powMod(a, MOD - 2); }  // MOD is prime, a % MOD != 0
+
+int main() {
+    std::cout << -7 % 3 << ' ' << (-7 % 3 + 3) % 3 << ' ' << normalise(-5) << '\\n';
+    const long long big = MOD - 1;
+    std::cout << big * big << ' ' << big * big % MOD << '\\n';  // (-1)^2 = 1 (mod p)
+    const long long inv3 = inverse(3);
+    std::cout << inv3 << ' ' << 3 * inv3 % MOD << '\\n';
+    std::cout << 12 * inverse(4) % MOD << '\\n';               // 12 / 4, done modulo p
+    std::cout << powMod(inverse(2), 3) * 8 % MOD << '\\n';     // 2^-3 times 2^3
+}
+` },
+          { kind: "pitfall", title: "Negating INT_MIN", text: "Rune Surge allows n = -2^31. In `int`, `-n` is then 2^31, one more than `INT_MAX`: signed overflow, which is undefined behaviour. Widen first (`const long long e = n;`) and negate the `long long`. The same goes for `abs(n)`." },
+          { kind: "idiom", title: "Write the modulus as an integer", text: "Spell it `constexpr long long MOD = 1'000'000'007LL;` (the quotes are C++14 digit separators). `1e9 + 7` is a double; brace-initialising an integer from it is a narrowing error, and plain `=` converts it silently, which is easy to get wrong for larger constants." },
+          { kind: "interview", text: "Say why each step is safe: 'both factors are below the modulus, so the product is below 10^18 and fits in long long; the modulus is prime, so every non-zero value has an inverse and I get it with Fermat in O(log p)'. If the modulus is not prime, say you would use the extended Euclidean algorithm instead, which needs gcd(a, m) = 1." },
+        ],
+      },
+      {
+        title: "The Master theorem",
+        blocks: [
+          { kind: "text", text: "Most divide-and-conquer costs have the shape T(n) = a T(n/b) + O(n^d): a recursive calls, each on 1/b of the input, plus n^d work to split and combine. Draw the recursion tree. Level i has a^i calls, each of size n/b^i, so the level does a^i (n/b^i)^d = n^d (a/b^d)^i work. The levels form a geometric series with ratio a/b^d, and only three things can happen." },
+          { kind: "text", text: "Let c = log_b a, so the tree has n^c leaves. If d > c, the ratio is below 1 and the root's work dominates: T(n) = O(n^d). If d = c, every level does the same work and there are log n levels: T(n) = O(n^d log n). If d < c, the ratio is above 1 and the leaves dominate: T(n) = O(n^c). Merge sort is a = 2, b = 2, d = 1, so c = 1 = d: O(n log n). Fast power is a = 1, b = 2, d = 0, so c = 0 = d: O(log n). The two-call version is a = 2, b = 2, d = 0, so c = 1 > d: O(n), the same blow-up the call counts showed." },
+          { kind: "code", run: true, caption: "Evaluate each recurrence exactly (T(1) = 1, n a power of 2) and divide by what the Master theorem predicts. The ratio settles to a constant, which is what the O() claims.", code: `#include <algorithm>
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <string>
+
+// Exact value of T(n) = a T(n/b) + n^d with T(1) = 1, for n a power of b.
+double recurrence(int a, int b, double d, long long n) {
+    if (n == 1) return 1;
+    return a * recurrence(a, b, d, n / b) + std::pow(static_cast<double>(n), d);
+}
+
+// The Master theorem's growth rate for the same recurrence.
+double predicted(int a, int b, double d, long long n) {
+    const double c = std::log(a) / std::log(b);  // n^c leaves
+    const double size = static_cast<double>(n);
+    if (std::abs(d - c) < 1e-9) return std::pow(size, d) * (std::log(size) / std::log(b));
+    return std::pow(size, std::max(c, d));
+}
+
+int main() {
+    struct Row { std::string name; int a, b; double d; };
+    const Row rows[] = {{"1T(n/2)+1 fast power", 1, 2, 0}, {"2T(n/2)+1 two-call pow", 2, 2, 0},
+                        {"1T(n/2)+n quickselect", 1, 2, 1}, {"2T(n/2)+n merge sort", 2, 2, 1},
+                        {"3T(n/2)+n three halves", 3, 2, 1}};
+    std::cout << std::fixed << std::setprecision(2);
+    for (const auto& r : rows) {
+        std::cout << std::left << std::setw(24) << r.name;
+        for (const long long n : {1LL << 10, 1LL << 20, 1LL << 30})
+            std::cout << ' ' << recurrence(r.a, r.b, r.d, n) / predicted(r.a, r.b, r.d, n);
+        std::cout << '\\n';
+    }
+}
+` },
+          { kind: "text", text: "Read the output as 'T(n) divided by the prediction'. A ratio that settles to a constant means the prediction has the right growth rate. Merge sort's ratio is 1 + 1/log2 n, so it drifts toward 1 slowly. The three-halves recurrence (three calls on half the input with linear combine work, the shape of Karatsuba multiplication) settles near 3 against n^(log2 3), about n^1.585: the leaves win. The quickselect row is its average case, where the kept side is about half." },
+          { kind: "pitfall", title: "When the theorem does not apply", text: "It needs equal-sized subproblems that shrink by a factor. T(n) = T(n - 1) + O(n), quicksort's worst case, subtracts instead of dividing: sum the levels to get O(n^2). T(n) = 2T(n - 1) + O(1) is O(2^n). Uneven splits like T(n/3) + T(2n/3) + O(n) are outside the form too; draw the tree (each level still does at most n work, over O(log n) levels) and get O(n log n)." },
+          { kind: "interview", text: "When you state a recursive solution's complexity, give the recurrence first, then the answer: 'two calls on halves plus a linear merge, T(n) = 2T(n/2) + O(n), so O(n log n)'. That shows the reasoning, and an interviewer can follow it even if they would have used a different method." },
+        ],
+      },
+    ],
+  },
 ];

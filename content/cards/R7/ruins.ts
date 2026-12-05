@@ -356,4 +356,137 @@ int main() {
     answers: [0, 2, 3],
     explanation: "Expected O(n) comes from the series n + (3/4)n + ..., but a run of bad pivots gives O(n^2), so the worst case is quadratic. With many duplicates a two-way partition removes almost nothing per round; the three-way split finishes as soon as the target falls in the pivot block. Partitioning reorders the array in place, so copy it first if the caller needs the original.",
   },
+  // ---- Fast power, modular arithmetic, the Master theorem
+  {
+    id: "r7-fp-signal", kind: "mcq", region: "R7", tags: ["fast-power", "recognition"],
+    prompt: "A task asks for x^n modulo 1,000,000,007 with n up to 10^18. Which approach fits?",
+    choices: ["Binary exponentiation: square for each halving of n and multiply in x for each set bit, O(log n) multiplications", "A loop that multiplies by x n times, reducing modulo the prime each time", "`std::pow(x, n)` followed by `% 1000000007`", "Precompute every power of x up to n in a vector"],
+    answer: 0,
+    explanation: "About 60 squarings cover any n below 2^60. A loop of 10^18 steps never finishes, a precomputed table cannot even be allocated, and `std::pow` works in double, which loses the exact integer long before the modulus is applied (and `%` does not compile on a double).",
+  },
+  {
+    id: "r7-fp-two-calls", kind: "mcq", region: "R7", tags: ["fast-power", "complexity", "bugs"],
+    prompt: "`if (e % 2 == 0) return power(b, e / 2) * power(b, e / 2);` gives the right answer. What is its running time in e?",
+    choices: ["O(e): each level makes two calls on the same half, so the tree has between 2e and 4e nodes", "O(log e): the exponent halves at every level", "O(log^2 e): log e levels with log e work each", "O(e^2): every call recomputes all smaller powers"],
+    answer: 0,
+    explanation: "The recurrence is T(e) = 2T(e/2) + O(1). By the Master theorem (a = 2, b = 2, d = 0, so log_b a = 1 > d) that is O(e). Storing the half in a variable makes it T(e) = T(e/2) + O(1), which is O(log e).",
+  },
+  {
+    id: "r7-fp-calls-trace", kind: "trace", region: "R7", tags: ["fast-power", "recursion", "trace"],
+    prompt: "Type what the program prints: the result, then how many times `power` was called.",
+    code: `#include <iostream>
+
+int calls = 0;
+
+long long power(long long b, long long e) {
+    ++calls;
+    if (e == 0) return 1;
+    const long long half = power(b, e / 2);
+    return e % 2 == 1 ? half * half * b : half * half;
+}
+
+int main() {
+    const long long r = power(2, 20);
+    std::cout << r << ' ' << calls << '\\n';
+}
+`,
+    explanation: "The exponents visited are 20, 10, 5, 2, 1 and finally 0, the base case: 6 calls, which is floor(log2 20) + 2. The result is 2^20 = 1048576.",
+  },
+  {
+    id: "r7-fp-mod-predict", kind: "predict", region: "R7", tags: ["modular-arithmetic", "operators"],
+    prompt: "What does this program print?",
+    code: `#include <iostream>
+
+int main() {
+    std::cout << -7 % 3 << ' ' << 7 % -3 << ' ' << (-7 % 3 + 3) % 3 << '\\n';
+}
+`,
+    explanation: "Since C++11, integer division truncates toward zero and `a % b` has the sign of `a`, so -7 % 3 is -1 and 7 % -3 is 1. Adding the modulus and reducing again maps -1 to 2, the value a mathematician means by -7 mod 3.",
+  },
+  {
+    id: "r7-fp-int-min", kind: "mcq", region: "R7", tags: ["fast-power", "overflow", "edge-cases"],
+    prompt: "`int runeSurge(int base, int n)` handles a negative n with `if (n < 0) { n = -n; ... }`. What goes wrong when n = -2147483648?",
+    choices: ["-n is 2^31, which does not fit in int: signed overflow is undefined behaviour, and in practice n stays negative", "Nothing: -n is 2147483648, a valid int", "The compiler rejects `-n` when n might be INT_MIN", "The result is correct but takes 2^31 steps"],
+    answer: 0,
+    explanation: "int holds -2^31 to 2^31 - 1, so the negation has no representable result. Copy n into a long long first, then negate the long long. The same trap is in `abs(n)` and `-n` anywhere an int can reach its minimum.",
+  },
+  {
+    id: "r7-fp-overflow", kind: "mcq", region: "R7", tags: ["modular-arithmetic", "overflow"],
+    prompt: "a and b are already reduced modulo 1,000,000,007. Why must `a * b % MOD` be computed in long long rather than int?",
+    choices: ["The product can be close to 10^18, far above int's limit of about 2.1 * 10^9, and long long holds up to about 9.2 * 10^18", "The % operator only works on long long", "int multiplication is slower than long long", "MOD itself does not fit in an int"],
+    answer: 0,
+    explanation: "The modulus is about 10^9 and fits in an int, but the product of two reduced values does not: (10^9)^2 = 10^18. Reduce only after the product is safely in a 64-bit type. Converting the result back to int afterwards is fine, because it is below the modulus again.",
+  },
+  {
+    id: "r7-fp-inverse", kind: "multi", region: "R7", tags: ["modular-arithmetic", "inverse"],
+    prompt: "MOD = 1,000,000,007 is prime. Which statements about modular inverses are true? Select all that apply.",
+    choices: ["For a not divisible by MOD, a^(MOD - 2) % MOD is the inverse of a", "To divide x by a modulo MOD, multiply x by the inverse of a", "Every integer a has an inverse modulo MOD, including a = 0", "If the modulus were not prime, Fermat's shortcut could fail; the extended Euclidean algorithm finds an inverse whenever gcd(a, m) = 1", "(x / a) % MOD always equals x * inverse(a) % MOD with C++ integer division"],
+    answers: [0, 1, 3],
+    explanation: "Fermat gives a^(p-1) = 1 (mod p), so a * a^(p-2) = 1. Zero (and every multiple of p) has no inverse. C++ `/` truncates, so (7 / 2) % MOD is 3, while 7 * inverse(2) % MOD is 500000007: the modular quotient is a different number unless the division is exact.",
+  },
+  {
+    id: "r7-fp-iter-parsons", kind: "parsons", region: "R7", tags: ["fast-power", "parsons"],
+    prompt: "Order the lines so the program computes 3^13 modulo 1000 by binary exponentiation and prints 323.",
+    lines: [
+      "#include <iostream>",
+      "int main() {",
+      "    long long base = 3, e = 13, result = 1;",
+      "    const long long mod = 1000;",
+      "    while (e > 0) {",
+      "        if (e & 1) result = result * base % mod;",
+      "        base = base * base % mod;",
+      "        e >>= 1;",
+      "    }",
+      "    std::cout << result << '\\n';",
+      "}",
+    ],
+    explanation: "Check the lowest bit, multiply in the current base if it is set, then square the base and shift e. The squaring must come after the check, so that `base` is b^(2^k) when bit k is tested. 3^13 = 1594323, which ends in 323.",
+  },
+  {
+    id: "r7-fp-half-cloze", kind: "cloze", region: "R7", tags: ["fast-power", "recursion", "cloze"],
+    prompt: "Fill the blanks so `power` makes one recursive call per level and the program prints 1594323.",
+    template: `#include <iostream>
+
+long long power(long long b, long long e) {
+    if (e == 0) return ___;
+    const long long half = power(b, ___);
+    const long long square = half * half;
+    return e % 2 == 1 ? square * b : square;
+}
+
+int main() {
+    std::cout << power(3, 13) << '\\n';
+}
+`,
+    blanks: [["1"], ["e / 2", "e/2", "e >> 1", "e>>1"]],
+    explanation: "b^0 is 1, the base case. Rounding e/2 down is what the odd branch fixes: for e = 13 the half is 3^6, squared to 3^12, then times 3. The exponents visited are 13, 6, 3, 1, 0.",
+  },
+  {
+    id: "r7-fp-narrow-error", kind: "compilerError", region: "R7", tags: ["modular-arithmetic", "compiler-errors"],
+    prompt: "This code does not compile. What is the cause?",
+    code: `#include <iostream>
+
+int main() {
+    constexpr long long MOD{1e9 + 7};
+    std::cout << 5 * 7 % MOD << '\\n';
+}
+`,
+    choices: ["`1e9 + 7` is a double, and brace initialisation of an integer from a double is a narrowing conversion", "A constexpr variable cannot use braces", "`MOD` must be declared outside main", "`%` cannot take a constexpr operand"],
+    answer: 0,
+    explanation: "Floating literals such as `1e9` have type double. Braces forbid narrowing, and double to integer always counts as narrowing, even for a constant whose value is a whole number. Write the integer literal `1'000'000'007LL` instead.",
+  },
+  {
+    id: "r7-fp-master-case", kind: "mcq", region: "R7", tags: ["master-theorem", "complexity"],
+    prompt: "An algorithm makes 3 recursive calls on inputs of half the size and does O(n) work to combine them. What is its running time?",
+    choices: ["O(n^(log2 3)), about O(n^1.585): log_2 3 > 1, so the leaves dominate", "O(n log n): halving with linear combine work is always n log n", "O(n): the combine work is linear", "O(3^n): three calls per level"],
+    answer: 0,
+    explanation: "T(n) = 3T(n/2) + O(n): a = 3, b = 2, d = 1, and log_2 3 is about 1.585 > d. Level i does n (3/2)^i work, a growing series, so the n^(log2 3) leaves dominate. This is Karatsuba's recurrence. With 2 calls instead of 3 it would be the balanced case, O(n log n).",
+  },
+  {
+    id: "r7-fp-master-limits", kind: "mcq", region: "R7", tags: ["master-theorem", "complexity"],
+    prompt: "Which recurrence can the Master theorem NOT be applied to directly?",
+    choices: ["T(n) = T(n - 1) + O(n), quicksort's worst case", "T(n) = 2T(n/2) + O(n), merge sort", "T(n) = T(n/2) + O(1), binary search", "T(n) = 4T(n/2) + O(n^2)"],
+    answer: 0,
+    explanation: "The theorem needs subproblems of size n/b for a constant b > 1. Subtracting 1 gives n levels with n, n - 1, ..., 1 work: a sum of O(n^2). The others fit: merge sort and 4T(n/2) + n^2 are balanced cases (O(n log n) and O(n^2 log n)), and binary search is O(log n).",
+  },
 ];

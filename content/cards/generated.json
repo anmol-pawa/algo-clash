@@ -756,5 +756,27 @@
   "r7-dc-partition-trace": {
     "output": "1 2 4 4 4 7 6 9 | 2 4\n"
   },
-  "r7-dc-quickselect": {}
+  "r7-dc-quickselect": {},
+  "r7-fp-signal": {},
+  "r7-fp-two-calls": {},
+  "r7-fp-calls-trace": {
+    "output": "1048576 6\n"
+  },
+  "r7-fp-mod-predict": {
+    "output": "-1 1 2\n"
+  },
+  "r7-fp-int-min": {},
+  "r7-fp-overflow": {},
+  "r7-fp-inverse": {},
+  "r7-fp-iter-parsons": {
+    "output": "323\n"
+  },
+  "r7-fp-half-cloze": {
+    "output": "1594323\n"
+  },
+  "r7-fp-narrow-error": {
+    "diagnostic": "line 4: narrowing conversion of '1.000000007e+9' from 'double' to 'long long int' [-Wnarrowing]"
+  },
+  "r7-fp-master-case": {},
+  "r7-fp-master-limits": {}
 }
