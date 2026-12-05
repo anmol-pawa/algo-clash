@@ -778,5 +778,50 @@
     "diagnostic": "line 4: narrowing conversion of '1.000000007e+9' from 'double' to 'long long int' [-Wnarrowing]"
   },
   "r7-fp-master-case": {},
-  "r7-fp-master-limits": {}
+  "r7-fp-master-limits": {},
+  "forge-fast-power-trace-basic": {
+    "output": "243 1024 1\n"
+  },
+  "forge-fast-power-trace-wrap": {
+    "output": "536870912 73741817 147483634\n"
+  },
+  "forge-fast-power-trace-negative-base": {
+    "output": "999999999 16 1000000006\n"
+  },
+  "forge-fast-power-trace-inverse": {
+    "output": "500000004 1 1\n"
+  },
+  "forge-fast-power-trace-int-min": {
+    "output": "1 1000000006 1\n"
+  },
+  "forge-merge-count-trace-basic": {
+    "output": "3\n"
+  },
+  "forge-merge-count-trace-ties": {
+    "output": "2\n"
+  },
+  "forge-merge-count-trace-reversed": {
+    "output": "15 4999950000\n"
+  },
+  "forge-merge-count-trace-sorted-after": {
+    "output": "4\n1 1 3 4\n"
+  },
+  "forge-merge-count-trace-one-merge": {
+    "output": "5\n"
+  },
+  "forge-quickselect-trace-basic": {
+    "output": "9 4 1\n"
+  },
+  "forge-quickselect-trace-all-ranks": {
+    "output": "8 8 6 2 2 1\n"
+  },
+  "forge-quickselect-trace-duplicates": {
+    "output": "5 3\n"
+  },
+  "forge-quickselect-trace-smallest": {
+    "output": "20\n"
+  },
+  "forge-quickselect-trace-negatives": {
+    "output": "0 -5\n"
+  }
 }
