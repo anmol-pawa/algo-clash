@@ -11,6 +11,9 @@ import { meta as burrowMeta } from "../problems/R5/burrow-cache/meta";
 import { meta as flipMeta } from "../problems/R5/flip-chain/meta";
 import { meta as heatMeta } from "../problems/R6/heat-wave/meta";
 import { meta as hallMeta } from "../problems/R6/skyline-hall/meta";
+import { meta as relicMeta } from "../problems/R7/relic-rank/meta";
+import { meta as runeMeta } from "../problems/R7/rune-surge/meta";
+import { meta as toppledMeta } from "../problems/R7/toppled-pillars/meta";
 
 /** Everything the Forge UI needs to judge a scroll: the problem spec, statement, starter and (lazily loaded) hidden tests. */
 export interface ScrollKit {
@@ -260,6 +263,70 @@ get(4)      -> 40
 - Keys can be huge, so a plain array indexed by key will not fit.
 `;
 
+const RUNE_STATEMENT = `# Rune Surge
+
+A ruin rune holds a power of \`1\`. Each **surge** multiplies its power by \`base\`; each **ebb** divides its power by \`base\`. You are given \`base\` and a signed count \`n\`: a positive \`n\` means \`n\` surges, a negative \`n\` means \`-n\` ebbs, and \`n = 0\` leaves the power at \`1\`. In other words, the final power is \`base\` raised to the integer power \`n\`.
+
+The numbers get huge, so report the power modulo the prime \`P = 1000000007\`, as a value in \`0..P-1\`. Dividing by \`base\` modulo \`P\` means multiplying by its **modular inverse**: the unique \`v\` in \`1..P-1\` with \`base * v ≡ 1 (mod P)\`. Because \`P\` is prime and \`base\` is not a multiple of \`P\`, that inverse is \`base^(P-2) mod P\`.
+
+\`n\` can be as large as \`2^31 - 1\` in size, so repeating one multiplication per surge is far too slow. Aim for \`O(log |n|)\` multiplications.
+
+## Examples
+
+- \`base = 3, n = 4\` gives \`81\`.
+- \`base = 2, n = 10\` gives \`1024\`.
+- \`base = 2, n = -1\` gives \`500000004\`, because \`2 * 500000004 = 1000000008 ≡ 1 (mod P)\`.
+- \`base = -2, n = 3\` gives \`999999999\`, which is \`-8\` taken into \`0..P-1\`.
+- \`base = 0, n = 0\` gives \`1\` (zero surges leave the power untouched).
+
+## Constraints
+
+- \`-10^9 <= base <= 10^9\`
+- \`-2^31 <= n <= 2^31 - 1\` (\`n\` is a 32-bit \`int\`)
+- If \`n < 0\` then \`base != 0\`
+`;
+
+const TOPPLED_STATEMENT = `# Toppled Pillars
+
+A row of stone pillars stands in the ruins, numbered left to right. An earthquake topples a pillar onto any shorter pillar to its right, and the archivists record one **toppled pair** for every pair of positions \`i < j\` where \`heights[i] > heights[j]\`. Pillars of equal height do not form a pair.
+
+Given the array \`heights\`, return the number of toppled pairs. You may rearrange \`heights\` in place.
+
+## Examples
+
+- \`heights = [5,1,4,2]\` gives \`4\`: the pairs are (5,1), (5,4), (5,2) and (4,2).
+- \`heights = [1,2,3]\` gives \`0\`.
+- \`heights = [3,3,1]\` gives \`2\`: each 3 falls onto the 1, and the two 3s do not count.
+- \`heights = [2,9,4,4,1]\` gives \`6\`.
+
+## Constraints
+
+- \`1 <= heights.length <= 200000\`
+- \`-10^9 <= heights[i] <= 10^9\`
+- The answer can exceed \`2^31 - 1\`; return it as a 64-bit integer.
+`;
+
+const RELIC_STATEMENT = `# Relic Rank
+
+The ruins' vault keeps a list of relic values. The curator wants only one number: the value that would sit in position \`k\` if the relics were lined up from the most valuable to the least valuable. Equal values occupy separate positions, so the answer is the \`k\`-th largest **in sorted order**, not the \`k\`-th largest distinct value.
+
+Given the array \`relics\` and the integer \`k\`, return that value. You may rearrange \`relics\` in place.
+
+Sorting everything works, but you only need one position. Aim for expected \`O(n)\` time.
+
+## Examples
+
+- \`relics = [4,9,1,7,3], k = 2\` gives \`7\`.
+- \`relics = [5,5,5,2], k = 3\` gives \`5\` (the three 5s fill positions 1 to 3).
+- \`relics = [6,2,8,2,8,1], k = 4\` gives \`2\`.
+- \`relics = [-3], k = 1\` gives \`-3\`.
+
+## Constraints
+
+- \`1 <= k <= relics.length <= 100000\`
+- \`-10^9 <= relics[i] <= 10^9\`
+`;
+
 export const scrollKits: Record<string, ScrollKit> = {
   accumulate: {
     statement: POUCH_STATEMENT,
@@ -421,5 +488,47 @@ public:
     parSeconds: burrowMeta.parSeconds,
     timeLimitMs: burrowMeta.timeLimitMs,
     loadTests: async () => (await import("../problems/R5/burrow-cache/tests.json")).default as TestCase[],
+  },
+  "fast-power": {
+    statement: RUNE_STATEMENT,
+    starter: `class Solution {
+public:
+    int runeSurge(int base, int n) {
+        // write the scroll from memory
+    }
+};
+`,
+    spec: runeMeta.spec as FunctionSpec,
+    parSeconds: runeMeta.parSeconds,
+    timeLimitMs: runeMeta.timeLimitMs,
+    loadTests: async () => (await import("../problems/R7/rune-surge/tests.json")).default as TestCase[],
+  },
+  "merge-count": {
+    statement: TOPPLED_STATEMENT,
+    starter: `class Solution {
+public:
+    long long toppledPillars(vector<int>& heights) {
+        // write the scroll from memory
+    }
+};
+`,
+    spec: toppledMeta.spec as FunctionSpec,
+    parSeconds: toppledMeta.parSeconds,
+    timeLimitMs: toppledMeta.timeLimitMs,
+    loadTests: async () => (await import("../problems/R7/toppled-pillars/tests.json")).default as TestCase[],
+  },
+  "quickselect": {
+    statement: RELIC_STATEMENT,
+    starter: `class Solution {
+public:
+    int relicRank(vector<int>& relics, int k) {
+        // write the scroll from memory
+    }
+};
+`,
+    spec: relicMeta.spec as FunctionSpec,
+    parSeconds: relicMeta.parSeconds,
+    timeLimitMs: relicMeta.timeLimitMs,
+    loadTests: async () => (await import("../problems/R7/relic-rank/tests.json")).default as TestCase[],
   },
 };

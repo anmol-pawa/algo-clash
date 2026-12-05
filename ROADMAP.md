@@ -242,7 +242,11 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D6d-1. Lesson `r7-recursion-induction` (recursion as induction, base cases, recursion trees, call-stack depth, memoisation preview, tail calls) and 12 cards; links glyph-brackets.
     - [x] D6d-2. Lesson `r7-divide-conquer` (merge sort, counting inversions during the merge, quickselect with 3-way partition) and 12 cards; links shard-order, chain-sort, relic-rank, toppled-pillars, shattered-mirrors, shadow-census.
     - [x] D6d-3. Lesson `r7-fast-power-master` (fast exponentiation, modular arithmetic, the Master theorem) and 12 cards; links rune-surge.
-  - [ ] D6e. Forge scrolls, recursion-tree visualiser, Mirror Wraith gym, map registration/warp/dialogue/music (one sub-box each).
+  - [ ] D6e. Forge scrolls, recursion-tree visualiser, Mirror Wraith gym, map registration/warp/dialogue/music, split:
+    - [x] D6e-1. Forge scrolls: Halved Exponent (fast power mod, Rune Surge, CUR §4 #24), Counted Merge (merge sort with an inversion count, Toppled Pillars, #23) and Single Side (quickselect, Relic Rank, #22), 15 native trace cards.
+    - [ ] D6e-2. Visualiser: recursion tree with memo hits highlighted (CUR §6 #5), plus a merge-sort split/merge stepper.
+    - [ ] D6e-3. Mirror Wraith gym (data + signature mechanic per GDD §5.5) wired to the ruins gate door.
+    - [ ] D6e-4. Register the ruins map in `WorldCanvas`, warp from Chainlink Caves, encounters, NPC dialogue, story beat, music.
 - [ ] D7. Bisect Bay (R8), with the interactive-judge mode for the Bisect Sage
 - [ ] D8. Sorting Steppes (R9)
 - [ ] D9. Treetop Grove (R10)
