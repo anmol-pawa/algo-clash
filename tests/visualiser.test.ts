@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseNumbers } from "@/lib/visualiser/parse";
+import { clampRecursionArg, recursionCallCount, traceRecursionTree } from "@/lib/visualiser/recursion";
+import { mergeSortInversions, traceMergeSort } from "@/lib/visualiser/mergesort";
 import { traceSort, type SortKind } from "@/lib/visualiser/sort";
 import { traceLongestDistinct, tracePairSum, traceWindowMax } from "@/lib/visualiser/window";
 
@@ -290,5 +292,79 @@ describe("linked-list pointer diagrams", () => {
       expect(walk(last.nodes, head, last.nodes.length + 1)).toHaveLength(a.length);
     }
     expect(traceMerge([1, 4, 7, 9, 2, 3, 8], 4).result).toEqual([1, 2, 3, 4, 7, 8, 9]);
+  });
+});
+
+describe("recursion trees and the merge-sort stepper", () => {
+  const fib = (n: number) => { let a = 0, b = 1; for (let i = 0; i < n; i++) [a, b] = [b, a + b]; return a; };
+  it("plain Fibonacci makes 2 F(n+1) - 1 calls and returns F(n)", () => {
+    for (let n = 0; n <= 6; n++) {
+      const tr = traceRecursionTree("fib", n);
+      expect(tr.result).toBe(fib(n));
+      expect(recursionCallCount("fib", n)).toBe(2 * fib(n + 1) - 1);
+      const last = tr.frames[tr.frames.length - 1].tree!;
+      expect(last.nodes.every((v) => v.kind === "sorted" || v.kind === "found")).toBe(true);
+      expect(last.nodes.some((v) => v.memo)).toBe(false);
+    }
+  });
+  it("memoised Fibonacci makes 2n - 1 calls with n - 2 memo hits, and hits have no children", () => {
+    for (let n = 2; n <= 12; n++) {
+      const tr = traceRecursionTree("fibMemo", n);
+      expect(tr.result).toBe(fib(n));
+      const last = tr.frames[tr.frames.length - 1];
+      const nodes = last.tree!.nodes;
+      expect(nodes).toHaveLength(2 * n - 1);
+      const hits = nodes.filter((v) => v.memo);
+      expect(hits).toHaveLength(n - 2);
+      for (const h of hits) expect(nodes.some((v) => v.parent === h.id)).toBe(false);
+      expect(last.state?.["memo hits"]).toBe(n - 2);
+    }
+    expect(traceRecursionTree("fibMemo", 1).frames.at(-1)!.tree!.nodes).toHaveLength(1);
+  });
+  it("two-call power makes 2^(floor(log2 e) + 2) - 1 calls (the lesson's formula) and returns 2^e", () => {
+    for (let e = 1; e <= 15; e++) {
+      expect(traceRecursionTree("power", e).result).toBe(2 ** e);
+      expect(recursionCallCount("power", e)).toBe(2 ** (Math.floor(Math.log2(e)) + 2) - 1);
+    }
+    expect(traceRecursionTree("power", 0).result).toBe(1);
+  });
+  it("layout is stable: a node keeps its position in every frame, children sit one row below their parent", () => {
+    const tr = traceRecursionTree("fib", 6);
+    const final = new Map(tr.frames.at(-1)!.tree!.nodes.map((v) => [v.id, v]));
+    for (const f of tr.frames) for (const v of f.tree!.nodes) {
+      expect(v.x).toBe(final.get(v.id)!.x);
+      if (v.parent !== null) expect(v.depth).toBe(final.get(v.parent)!.depth + 1);
+    }
+    const xs = [...final.values()].filter((v) => !tr.frames.at(-1)!.tree!.nodes.some((c) => c.parent === v.id)).map((v) => v.x);
+    expect(new Set(xs).size).toBe(xs.length);
+  });
+  it("clamps out-of-range arguments", () => {
+    expect(clampRecursionArg("fib", 40)).toBe(6);
+    expect(clampRecursionArg("power", -3)).toBe(0);
+    expect(traceRecursionTree("fib", 40).result).toBe(fib(6));
+  });
+  it("merge sort sorts, keeps a permutation in every frame, and counts inversions like an all-pairs brute force", () => {
+    const r = rng(301);
+    const brute = (a: number[]) => { let c = 0; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) if (a[i] > a[j]) c++; return c; };
+    for (let t = 0; t < 400; t++) {
+      const a = randArr(r, Math.floor(r() * 17), 12);
+      const tr = traceMergeSort(a);
+      expect(tr.result).toEqual([...a].sort((x, y) => x - y));
+      for (const f of tr.frames) expect(sameMultiset(f.array, a)).toBe(true);
+      expect(mergeSortInversions(a)).toBe(brute(a));
+      for (const f of tr.frames) for (const p of f.pointers) expect(p.index >= 0 && p.index < a.length).toBe(true);
+    }
+    expect(mergeSortInversions([5, 2, 9, 1, 7, 3, 8, 4])).toBe(13);
+  });
+});
+
+describe("memo table timing", () => {
+  it("a value appears in the memo only after its call returns", () => {
+    const tr = traceRecursionTree("fibMemo", 8);
+    for (const f of tr.frames) {
+      const memoRow = f.table!.find((r) => r.label === "memo")!;
+      const done = new Set(f.tree!.nodes.filter((v) => !v.memo && v.value !== undefined).map((v) => v.label));
+      for (const item of memoRow.items) expect(done.has(item.split("=")[0])).toBe(true);
+    }
   });
 });

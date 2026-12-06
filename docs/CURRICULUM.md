@@ -312,7 +312,7 @@ Blitz cards show only a statement plus constraints, and the player picks a patte
 2. Two-pointer and sliding-window animator.
 3. Linked-list pointer diagram.
 4. Stack/queue/monotonic stack animator.
-5. Recursion tree (with memo hits highlighted).
+5. Recursion tree (with memo hits highlighted): plain and memoised Fibonacci, and the two-call fast-power bug, plus a merge-sort split/merge stepper that counts inversions (Recursion Ruins).
 6. Binary search invariant view.
 7. BST/heap/trie insert/delete/rotate.
 8. Graph editor + BFS/DFS/Dijkstra/topo/DSU/Kruskal/Prim animations.
