@@ -1153,3 +1153,35 @@ Append a dated entry after every run: what changed, how it was verified (command
 - Verified: `lint` (0 errors, 23 existing warnings), `typecheck`, `npm test` without content-problems (1073 pass, 76 files), `content:verify` (116 pass, about 27 min), `build` (exit 0 on retry after Next's upgrade-nudge `SecurityFatalError`, as in earlier runs), `build:pages` (exit 0 on retry, 365 files precached). Playwright on the static export `/algo-clash/library/` at desktop and iPhone 14, stepping each of the four new visualisers: no console errors, 0 px horizontal overflow. Screenshots reviewed: plain f(5) with 15 calls and repeated f(2) subtrees; memoised f(6) mid-run with the violet hits and a memo table that only holds returned values; the 31-call p(11) tree scrolling inside its panel on the phone with readable labels; the merge stepper with the shaded range, i/j labels, runs and buffer. Two issues fixed from the first screenshots: value labels were drawn over the edges, and the power tree's text was about 6 px on the phone.
 - Known gaps: the visualisers are not yet embedded in the R7 lessons (Library only, like the earlier ones). A Glyph Brackets interval-memo tree would be a good later addition.
 - Next: D6e-3 (Mirror Wraith gym, data and signature mechanic per GDD §5.5, wired to the ruins gate door).
+
+## 2026-12-06 (evening run): D6e-3 Mirror Wraith gym with the No borrowed mirrors twist
+- Start of run: no lock held; no unmerged `claude/*` branches (only `gh-pages`, the deploy branch). Lock taken on main. The Actions-quota window has ended, so CI confirmation is back on. Coverage check: R7 has its problems, art, lessons, scrolls and visualisers, but no gym yet, so the region recipe continues in order.
+- `content/gyms/r7.ts`: **Wraith Sanctum** (`r7-gym`, Split Badge). 8-item blitz, all original: fast modular power, quickselect, inversion count, worst-case stable sort, bracketings with interval memo, count of smaller after self; review items: middle node of a list (R5) and the longest run without repeats (R3). The core battle is **Toppled Pillars** (M) and the signature is **Shattered Mirrors** (H, the k-scaled follow-up). Kits are in `content/gyms/kitsR7.ts` (foe levels 44 and 48).
+- Twist **No borrowed mirrors** (`noBorrowedMirrorsRules`): the signature round is rejected before compiling if the code calls the library's ordering tools or uses a self-ordering container. The ordering tools are `sort`, `stable_sort`, `partial_sort(_copy)`, `nth_element`, `merge`, `inplace_merge`, `qsort` and the heap functions, with or without `std::`/`ranges::`. The containers are `set`, `multiset`, `map`, `multimap`, `priority_queue` and `__gnu_pbds` trees. `callsLibraryOrdering` ignores unqualified calls to a name the player defines themself, so a hand-written `merge(a, lo, mid, hi)` or a recursive `sort(...)` helper is fine. Hash maps are fine too. GDD §5.5 is updated with the twist. The interview point: count across the seam in your own merge with a separate counting pass, because `std::set` cannot give a rank in O(log n).
+- Wiring: `components/RuinsGymScreen.tsx` and the route `app/gym/ruins/` (the ruins map door already pointed there). There is a new `ruins-gym` scene in `GymScreen`/`BattleArena`/`BattleStage` (the Wraith sprite and the ruins gym backdrop).
+- Tests: `tests/gym-ruins.test.ts` (9 tests):
+  - the blitz shape;
+  - the M and H packages;
+  - a walk through the gym to the badge, paying out one shard only;
+  - the sprite animations;
+  - the gym door is reachable on foot from the spawn;
+  - the rule accepts the reference, the starter and all 4 documented wrong solutions;
+  - it rejects 10 library-ordering calls (plain, `std::`, `ranges::`, `merge` with iterators, `qsort`, `make_heap`) and 5 container forms;
+  - it allows the player's own `merge`/`sort` helpers, `unordered_map`, and the forbidden words inside comments and strings.
+- Verified:
+  - `lint` (0 errors, 23 existing warnings) and `typecheck` pass.
+  - `npm test` without content-problems: 1082 pass, 77 files.
+  - `content:verify`: 116 pass, about 22 min.
+  - `build` and `build:pages` both exit 0 on the second attempt. The first attempt of each hit Next's agent-only upgrade nudge, as in earlier runs. 372 files precached, `gym/ruins` included.
+  - New `scripts/smoke-gym-ruins.mjs`, run on the static export under `/algo-clash` at desktop and iPhone 14, passed with no failures. It covers:
+    - the intro;
+    - the blitz, scoring 7/8 with one deliberate miss;
+    - Toppled Pillars won with the reference;
+    - the debrief with the editorial and the diff;
+    - a `multiset` Shattered Mirrors rejected with the No borrowed mirrors message;
+    - a win with the reference;
+    - the Split Badge, still there after a reload;
+    - no console errors and no horizontal overflow.
+  - Screenshots reviewed: the hooded Wraith with its mirror reads well on the ruins backdrop in the intro, the battle and the badge (faint pose) screens. The twist text and the rejection message are readable on the phone. The global sound button still overlaps the right edge of the "Code" tab on the phone, as on the other gyms (an existing issue).
+- Known gaps: the ruins map is not yet registered in `WorldCanvas` (D6e-4), so the gym can only be reached by URL for now.
+- Next: D6e-4 (register the ruins map, warp from Chainlink Caves, encounters, NPC dialogue, story beat, music).
