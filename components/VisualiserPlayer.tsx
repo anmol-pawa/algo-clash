@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ChainView, Frame, MarkKind, Trace } from "@/lib/visualiser/types";
+import type { ChainView, Frame, MarkKind, Trace, TreeView } from "@/lib/visualiser/types";
 
 const MARK_STYLE: Record<MarkKind, string> = {
   compare: "border-amber-300 bg-amber-400/30",
@@ -106,6 +106,49 @@ function Chain({ chain }: { chain: ChainView }) {
   );
 }
 
+const TX = 40; // tree column pitch
+const TY = 54; // tree row pitch
+const NW = 34;
+const NH = 20;
+
+/** Recursion tree: one box per call, edges to its callees, value under each returned call, memo hits in violet. */
+function Tree({ tree }: { tree: TreeView }) {
+  const byId = new Map(tree.nodes.map((n) => [n.id, n]));
+  const W = Math.max(1, tree.width) * TX + 8;
+  const H = tree.depth * TY + 8;
+  const cx = (x: number) => 4 + x * TX + TX / 2;
+  const cy = (d: number) => 6 + d * TY + NH / 2;
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div className="w-full overflow-x-auto" data-testid="vis-tree">
+        <svg className="mx-auto block" width="100%" style={{ maxWidth: W * 1.6, minWidth: Math.min(W, Math.max(340, W * 0.75)) }} viewBox={`0 0 ${W} ${H}`} role="img"
+          aria-label={`Recursion tree with ${tree.nodes.length} calls: ${tree.nodes.map((n) => `${n.label}${n.memo ? " memo hit" : ""}${n.value !== undefined ? ` returns ${n.value}` : " running"}`).join(", ")}`}>
+          {tree.nodes.map((n) => {
+            const p = n.parent === null ? undefined : byId.get(n.parent);
+            if (!p) return null;
+            return <line key={`e${n.id}`} x1={cx(p.x)} y1={cy(p.depth) + NH / 2 + (p.value !== undefined ? 13 : 0)} x2={cx(n.x)} y2={cy(n.depth) - NH / 2} stroke={n.memo ? "#c4b5fd" : "rgba(229,231,235,0.7)"} strokeWidth={1.4} strokeDasharray={n.memo ? "3 2" : undefined} />;
+          })}
+          {tree.nodes.map((n) => {
+            const [stroke, fill] = n.kind ? MARK_FILL[n.kind] : ["rgba(255,255,255,0.45)", "rgba(0,0,0,0.35)"];
+            const x = cx(n.x) - NW / 2;
+            const y = cy(n.depth) - NH / 2;
+            const focus = tree.focus === n.id;
+            return (
+              <g key={`n${n.id}`} data-tree-node={n.id} data-mark={n.kind ?? ""} data-memo={n.memo ? "1" : ""}>
+                {focus && <rect x={x - 3} y={y - 3} width={NW + 6} height={NH + 6} fill="none" stroke="var(--gold)" strokeWidth={1.5} />}
+                <rect x={x} y={y} width={NW} height={NH} fill={fill} stroke={stroke} strokeWidth={1.8} />
+                <text x={cx(n.x)} y={y + NH / 2 + 4} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize={12} fill="#f9fafb">{n.label}</text>
+                {n.value !== undefined && <text x={cx(n.x)} y={y + NH + 11} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize={10} fill={n.memo ? "#c4b5fd" : "#6ee7b7"}>={n.value}</text>}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <p className="text-center text-[10px] opacity-70">Amber: still running (on the stack). Green: returned, value below. Violet dashed: memo hit, no subtree.</p>
+    </div>
+  );
+}
+
 function Table({ frame }: { frame: Frame }) {
   if (!frame.table?.length) return null;
   return (
@@ -137,7 +180,7 @@ export default function VisualiserPlayer({ trace }: { trace: Trace }) {
   const frame = trace.frames[at]!;
   return (
     <section className="panel flex flex-col gap-3 p-3" data-testid="vis-player" aria-label="Visualiser">
-      {frame.chain ? <Chain chain={frame.chain} /> : <Cells frame={frame} />}
+      {frame.tree ? <Tree tree={frame.tree} /> : frame.chain ? <Chain chain={frame.chain} /> : <Cells frame={frame} />}
       <Table frame={frame} />
       {frame.state && (
         <p className="text-center font-mono text-xs" data-testid="vis-state">

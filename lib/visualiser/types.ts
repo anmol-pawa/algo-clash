@@ -27,6 +27,30 @@ export interface Frame {
   tableTitle?: string;
   /** Optional linked-list pointer diagram; when present the player draws it instead of the array. */
   chain?: ChainView;
+  /** Optional recursion tree; when present the player draws it instead of the array. */
+  tree?: TreeView;
+}
+
+export interface TreeNodeView {
+  id: number;
+  label: string;
+  /** Returned value, once known (memo hits know it at once). */
+  value?: string;
+  parent: number | null;
+  /** Layout column (leaves are whole numbers, parents sit midway) and row. */
+  x: number;
+  depth: number;
+  kind?: MarkKind;
+  memo?: boolean;
+}
+
+export interface TreeView {
+  nodes: TreeNodeView[];
+  /** Leaf columns and rows of the finished tree, so the layout never moves between frames. */
+  width: number;
+  depth: number;
+  /** The call this frame is about. */
+  focus: number | null;
 }
 
 export interface ChainNode {

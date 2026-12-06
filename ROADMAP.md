@@ -244,7 +244,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D6d-3. Lesson `r7-fast-power-master` (fast exponentiation, modular arithmetic, the Master theorem) and 12 cards; links rune-surge.
   - [ ] D6e. Forge scrolls, recursion-tree visualiser, Mirror Wraith gym, map registration/warp/dialogue/music, split:
     - [x] D6e-1. Forge scrolls: Halved Exponent (fast power mod, Rune Surge, CUR §4 #24), Counted Merge (merge sort with an inversion count, Toppled Pillars, #23) and Single Side (quickselect, Relic Rank, #22), 15 native trace cards.
-    - [ ] D6e-2. Visualiser: recursion tree with memo hits highlighted (CUR §6 #5), plus a merge-sort split/merge stepper.
+    - [x] D6e-2. Visualiser: recursion tree with memo hits highlighted (CUR §6 #5), plus a merge-sort split/merge stepper.
     - [ ] D6e-3. Mirror Wraith gym (data + signature mechanic per GDD §5.5) wired to the ruins gate door.
     - [ ] D6e-4. Register the ruins map in `WorldCanvas`, warp from Chainlink Caves, encounters, NPC dialogue, story beat, music.
 - [ ] D7. Bisect Bay (R8), with the interactive-judge mode for the Bisect Sage

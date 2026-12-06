@@ -11,9 +11,11 @@ import { traceChainedTable, traceRollingRepeats } from "@/lib/visualiser/hashtab
 import { traceDequeMax, traceShortestAtLeast } from "@/lib/visualiser/deque";
 import { traceContainer, traceNextGreater } from "@/lib/visualiser/stack";
 import { traceFastSlow, traceMerge, traceReverse } from "@/lib/visualiser/linked";
+import { RECURSION_LIMITS, clampRecursionArg, traceRecursionTree } from "@/lib/visualiser/recursion";
+import { traceMergeSort } from "@/lib/visualiser/mergesort";
 import { traceLongestDistinct, tracePairSum, traceWindowMax } from "@/lib/visualiser/window";
 
-type VisId = SortKind | "pair" | "window" | "distinct" | "hashpair" | "prefix" | "kadane" | "shortest" | "deque" | "chain" | "rolling" | "stack" | "queue" | "nextgreater" | "reverse" | "fastslow" | "merge";
+type VisId = SortKind | "pair" | "window" | "distinct" | "hashpair" | "prefix" | "kadane" | "shortest" | "deque" | "chain" | "rolling" | "stack" | "queue" | "nextgreater" | "reverse" | "fastslow" | "merge" | "fib" | "fibMemo" | "power" | "mergesort";
 
 interface VisDef {
   id: VisId;
@@ -21,6 +23,8 @@ interface VisDef {
   group: string;
   sample: string;
   hasParam?: { label: string; sample: number };
+  /** The visualiser only reads the number field (the list input is hidden). */
+  paramOnly?: boolean;
   blurb: string;
   cost: string;
 }
@@ -62,6 +66,17 @@ const DEFS: VisDef[] = [
     blurb: "slow takes one step, fast takes two. With no cycle fast hits null and slow is at the middle. With a cycle they must meet; then one walker restarts from head and both step once until they meet again, at the cycle entry (Floyd).", cost: "Time O(n) · space O(1)" },
   { id: "merge", title: "Merge two sorted lists (dummy node)", group: "Chainlink Caves", sample: "1 4 7 9 2 3 8", hasParam: { label: "How many numbers go to list A", sample: 4 },
     blurb: "Each list is sorted for you. tail starts at a dummy node and always links the smaller front, so the merged chain is built by rewiring existing nodes. When one list runs out, the rest of the other is attached in one step.", cost: "Time O(n + m) · space O(1)" },
+  { id: "fib", title: "Recursion tree: plain Fibonacci", group: "Recursion Ruins", sample: "", paramOnly: true,
+    hasParam: { label: `n (${RECURSION_LIMITS.fib.min} to ${RECURSION_LIMITS.fib.max})`, sample: 5 },
+    blurb: "f(n) = f(n - 1) + f(n - 2) with no memory. Every call spawns two more, so the same small calls are rebuilt again and again. Count the f(2) boxes.", cost: "Time O(1.62^n) calls · space O(n) stack depth" },
+  { id: "fibMemo", title: "Recursion tree: Fibonacci with a memo", group: "Recursion Ruins", sample: "", paramOnly: true,
+    hasParam: { label: `n (${RECURSION_LIMITS.fibMemo.min} to ${RECURSION_LIMITS.fibMemo.max})`, sample: 6 },
+    blurb: "Same recursion, plus a table of answers. The first f(k) computes and stores; every later f(k) is a memo hit that returns at once with no subtree. The tree collapses to a spine.", cost: "Time O(n) · space O(n) for the memo and the stack" },
+  { id: "power", title: "Recursion tree: fast power called twice (the bug)", group: "Recursion Ruins", sample: "", paramOnly: true,
+    hasParam: { label: `Exponent e (${RECURSION_LIMITS.power.min} to ${RECURSION_LIMITS.power.max})`, sample: 11 },
+    blurb: "p(e) halves the exponent, which should give log e calls. Writing p(e / 2) * p(e / 2) calls it twice, and the tree doubles at every level. Both halves are identical: compute once, then square.", cost: "Two calls: O(e) calls · one call: O(log e)" },
+  { id: "mergesort", title: "Merge sort: split, merge, count inversions", group: "Recursion Ruins", sample: "5 2 9 1 7 3 8 4",
+    blurb: "Split [lo, hi) at mid until pieces have one element, then merge sorted halves through a shared buffer. When the right run wins, it passes every value still in the left run: that is mid - i inversions at once (Toppled Pillars).", cost: "Time O(n log n) · space O(n) · stable" },
 ];
 
 function build(def: VisDef, values: number[], param: number): Trace {
@@ -82,6 +97,8 @@ function build(def: VisDef, values: number[], param: number): Trace {
     case "reverse": return traceReverse(values);
     case "fastslow": return traceFastSlow(values, param);
     case "merge": return traceMerge(values, param);
+    case "fib": case "fibMemo": case "power": return traceRecursionTree(def.id, param);
+    case "mergesort": return traceMergeSort(values);
     default: return traceSort(def.id, values);
   }
 }
@@ -118,15 +135,18 @@ export default function LibraryScreen() {
           <h2 className="font-display text-lg text-[var(--gold)]">{def.title}</h2>
           <p className="text-sm">{def.blurb}</p>
           <p className="text-xs opacity-80">{def.cost}</p>
-          <label className="flex flex-col gap-1 text-sm">
+          {!def.paramOnly && <label className="flex flex-col gap-1 text-sm">
             Your numbers (up to 16, separated by spaces or commas)
             <input className="min-h-11 border-2 border-white/30 bg-black/40 px-2 font-mono text-base" value={text} onChange={(e) => setText(e.target.value)} inputMode="text" data-testid="vis-input" aria-invalid={!parsed.ok} />
-          </label>
+          </label>}
           {def.hasParam && (
             <label className="flex flex-col gap-1 text-sm">
               {def.hasParam.label}
               <input className="min-h-11 w-28 border-2 border-white/30 bg-black/40 px-2 font-mono text-base" type="number" value={param} onChange={(e) => setParam(Math.trunc(Number(e.target.value) || 0))} data-testid="vis-param" />
             </label>
+          )}
+          {(def.id === "fib" || def.id === "fibMemo" || def.id === "power") && clampRecursionArg(def.id, param) !== param && (
+            <p className="text-sm text-amber-200" role="status" data-testid="vis-clamped">The tree stays readable up to {RECURSION_LIMITS[def.id].max}, so this run uses {clampRecursionArg(def.id, param)}.</p>
           )}
           {!parsed.ok && <p className="text-sm text-red-300" role="alert" data-testid="vis-error">{parsed.error}</p>}
         </section>
