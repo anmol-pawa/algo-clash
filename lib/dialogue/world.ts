@@ -4,7 +4,8 @@ import { WOODS_DIALOGUES } from "./woods";
 import { HARBOR_DIALOGUES } from "./harbor";
 import { SPIRE_DIALOGUES } from "./spire";
 import { CAVES_DIALOGUES } from "./caves";
+import { RUINS_DIALOGUES } from "./ruins";
 import { MAINVILLE_DIALOGUES } from "./mainville";
 
 /** Every overworld dialogue script by id. */
-export const WORLD_DIALOGUES: Record<string, DialogueScript> = { ...MAINVILLE_DIALOGUES, ...ATOLL_DIALOGUES, ...WOODS_DIALOGUES, ...HARBOR_DIALOGUES, ...SPIRE_DIALOGUES, ...CAVES_DIALOGUES };
+export const WORLD_DIALOGUES: Record<string, DialogueScript> = { ...MAINVILLE_DIALOGUES, ...ATOLL_DIALOGUES, ...WOODS_DIALOGUES, ...HARBOR_DIALOGUES, ...SPIRE_DIALOGUES, ...CAVES_DIALOGUES, ...RUINS_DIALOGUES };

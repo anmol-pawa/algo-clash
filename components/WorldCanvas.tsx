@@ -10,6 +10,7 @@ import { WINDOW_WOODS } from "@/lib/overworld/woods";
 import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
 import { STACKSPIRE } from "@/lib/overworld/spire";
 import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
+import { RECURSION_RUINS } from "@/lib/overworld/ruins";
 import { Dir, GameMap, parseMap } from "@/lib/overworld/map";
 import { faceNpc, newWorld, playerDrawPos, press, tapTo, tickWorld, WorldState } from "@/lib/overworld/mover";
 import { WORLD_DIALOGUES } from "@/lib/dialogue/world";
@@ -19,13 +20,14 @@ import { flagSet, raiseFlags } from "@/lib/dialogue/flags";
 import { SaveService } from "@/lib/save/service";
 import { IdbBackend } from "@/lib/save/idb";
 import type { CoreSave } from "@/lib/save/schema";
-import { ANGLER, CLERK, DIVER, DOCKHAND, HIKER, IOTA, RANGER, DELVER, KEEPER, SCRIBE, SENTRY, TRAINER, VILLAGER, buildCharacter } from "@/game/sprites/character";
+import { ANGLER, ARCHIVIST, MASON, CLERK, DIVER, DOCKHAND, HIKER, IOTA, RANGER, DELVER, KEEPER, SCRIBE, SENTRY, TRAINER, VILLAGER, buildCharacter } from "@/game/sprites/character";
 import { buildTileset, TILE } from "@/game/sprites/tiles";
 import { buildAtollTileset } from "@/game/sprites/atollTiles";
 import { buildWoodsTileset } from "@/game/sprites/woodsTiles";
 import { buildHarborTileset } from "@/game/sprites/harborTiles";
 import { buildSpireTileset } from "@/game/sprites/spireTiles";
 import { buildChainTileset } from "@/game/sprites/chainTiles";
+import { buildRuinsTileset } from "@/game/sprites/ruinsTiles";
 import type { SongId } from "@/lib/audio/songs";
 import { sheetToCanvases } from "@/game/sprites/canvasFrames";
 
@@ -33,8 +35,9 @@ const VIEW_W = 11;
 const VIEW_H = 9;
 const WORLD_KEY = "algo-clash.world";
 /** Region music by map id; maps not listed play the Mainville theme. */
-const MAP_SONG: Record<string, SongId> = { "array-atoll": "atoll", "window-woods": "woods", "hashwood-harbor": "harbor", stackspire: "spire", "chainlink-caves": "caves" };
+const MAP_SONG: Record<string, SongId> = { "array-atoll": "atoll", "window-woods": "woods", "hashwood-harbor": "harbor", stackspire: "spire", "chainlink-caves": "caves", "recursion-ruins": "ruins" };
 const ENCOUNTER_TEXT: Record<string, string> = {
+  "ruins-rune": "A rune pad flickers and calls itself again… (battles arrive in B3)",
   "chain-node": "A node pad glows and its next link rattles… (battles arrive in B3)",
   "spire-rune": "A rune flares under your boots and something answers… (battles arrive in B3)",
   "harbor-tide": "Something splashes in the tide line… (battles arrive in B3)",
@@ -51,7 +54,7 @@ export function WorldCanvas() {
   useMusic(MAP_SONG[mapId] ?? "mainville");
   const router = useRouter();
   const cvRef = useRef<HTMLCanvasElement>(null);
-  const maps = useMemo<Record<string, GameMap>>(() => ({ mainville: parseMap(MAINVILLE), "route-1": parseMap(ROUTE_1), "array-atoll": parseMap(ARRAY_ATOLL), "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE), "chainlink-caves": parseMap(CHAINLINK_CAVES) }), []);
+  const maps = useMemo<Record<string, GameMap>>(() => ({ mainville: parseMap(MAINVILLE), "route-1": parseMap(ROUTE_1), "array-atoll": parseMap(ARRAY_ATOLL), "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE), "chainlink-caves": parseMap(CHAINLINK_CAVES), "recursion-ruins": parseMap(RECURSION_RUINS) }), []);
   const world = useRef<WorldState>(newWorld(maps.mainville));
   const keys = useRef<Dir[]>([]);
   const [mapName, setMapName] = useState(maps.mainville.name);
@@ -137,6 +140,7 @@ export function WorldCanvas() {
     const harborTiles = sheetToCanvases(buildHarborTileset());
     const spireTiles = sheetToCanvases(buildSpireTileset());
     const chainTiles = sheetToCanvases(buildChainTileset());
+    const ruinsTiles = sheetToCanvases(buildRuinsTileset());
     const tileMs = 350;
     const people: Record<string, Record<string, HTMLCanvasElement[]>> = {
       trainer: sheetToCanvases(buildCharacter(TRAINER)),
@@ -152,6 +156,8 @@ export function WorldCanvas() {
       scribe: sheetToCanvases(buildCharacter(SCRIBE)),
       delver: sheetToCanvases(buildCharacter(DELVER)),
       keeper: sheetToCanvases(buildCharacter(KEEPER)),
+      archivist: sheetToCanvases(buildCharacter(ARCHIVIST)),
+      mason: sheetToCanvases(buildCharacter(MASON)),
     };
     let raf = 0;
     let last = performance.now();
@@ -167,7 +173,7 @@ export function WorldCanvas() {
       ctx.fillRect(0, 0, cv.width, cv.height);
       for (let y = 0; y < m.height; y++)
         for (let x = 0; x < m.width; x++) {
-          const fr = (m.id === "window-woods" ? woodsTiles : m.id === "hashwood-harbor" ? harborTiles : m.id === "stackspire" ? spireTiles : m.id === "chainlink-caves" ? chainTiles : baseTiles)[m.tiles[y][x]];
+          const fr = (m.id === "window-woods" ? woodsTiles : m.id === "hashwood-harbor" ? harborTiles : m.id === "stackspire" ? spireTiles : m.id === "chainlink-caves" ? chainTiles : m.id === "recursion-ruins" ? ruinsTiles : baseTiles)[m.tiles[y][x]];
           ctx.drawImage(fr[Math.floor(clock / tileMs) % fr.length], ox + x * TILE, oy + y * TILE);
         }
       const sprites: Array<{ y: number; draw: () => void }> = [];

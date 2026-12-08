@@ -290,5 +290,52 @@ export const CAVES_THEME: Song = {
   ],
 };
 
-export const SONGS = { mainville: MAINVILLE_THEME, atoll: ATOLL_THEME, woods: WOODS_THEME, harbor: HARBOR_THEME, spire: SPIRE_THEME, caves: CAVES_THEME, battle: BATTLE_THEME } as const;
+/**
+ * Recursion Ruins: a solemn E-Phrygian processional. The opening motif repeats one step lower in bar 2, a
+ * small copy of itself, the way the temple's courts nest (4 bars, 64 steps).
+ */
+export const RUINS_THEME: Song = {
+  id: "ruins",
+  bpm: 84,
+  stepsPerBeat: 2,
+  channels: [
+    {
+      wave: "square",
+      gain: 0.16,
+      pattern: [
+        "E5 _ G5 _ F5 _ E5 _  B4 _ _ _ - - - -",
+        "D5 _ F5 _ E5 _ D5 _  A4 _ _ _ - - - -",
+        "E5 _ F5 E5 D5 _ C5 _  B4 _ C5 _ D5 _ _ _",
+        "E5 _ _ _ B4 _ F4 _  E4 _ _ _ - - - -",
+      ].join(" "),
+    },
+    {
+      wave: "triangle",
+      gain: 0.35,
+      pattern: [
+        "E4 - B4 - G4 - B4 -  E4 - B4 - G4 - B4 -",
+        "D4 - A4 - F4 - A4 -  D4 - A4 - F4 - A4 -",
+        "C4 - G4 - E4 - G4 -  F4 - C5 - A4 - C5 -",
+        "E4 - B4 - G4 - B4 -  E4 - B4 - F4 - B4 -",
+      ].join(" "),
+    },
+    {
+      wave: "triangle",
+      gain: 0.8,
+      pattern: [
+        "E2 _ _ _ _ _ _ _  E2 _ _ _ B1 _ _ _",
+        "D2 _ _ _ _ _ _ _  D2 _ _ _ A1 _ _ _",
+        "C2 _ _ _ _ _ _ _  F2 _ _ _ _ _ _ _",
+        "E2 _ _ _ _ _ _ _  F2 _ _ _ E2 _ _ _",
+      ].join(" "),
+    },
+    {
+      wave: "noise",
+      gain: 0.05,
+      pattern: Array.from({ length: 4 }, () => "A5 - - - - - - -  - - - - A5 - - -").join(" "),
+    },
+  ],
+};
+
+export const SONGS = { mainville: MAINVILLE_THEME, atoll: ATOLL_THEME, woods: WOODS_THEME, harbor: HARBOR_THEME, spire: SPIRE_THEME, caves: CAVES_THEME, ruins: RUINS_THEME, battle: BATTLE_THEME } as const;
 export type SongId = keyof typeof SONGS;

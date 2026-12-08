@@ -5,7 +5,8 @@ import type { MapDef } from "./map";
  * on the floor: it starts at the gate lane (west), runs east along the south, climbs to a bridge over the
  * underground pool, then reaches the Matriarch's gate in the north wall (the head). Glowing node pads on the
  * path are the nodes; wild Structlings stir on them. The bridge is a shortcut link across the pool. The west
- * end of the south run (x=0, y=10) is the lane back to Stackspire. Uses the chain tileset
+ * end of the south run (x=0, y=10) is the lane back to Stackspire; its east end (x=23, y=10) is the tunnel on
+ * to Recursion Ruins. Uses the chain tileset
  * (game/sprites/chainTiles.ts). Delver Pell (fast/slow) waits by the entrance and
  * Keeper Tamsin (safe unlinking, the Dangler story beat and the Bound links rule) by the gate.
  *
@@ -26,7 +27,7 @@ export const CHAINLINK_CAVES: MapDef = {
     "wFfpfFsfooooboooofFfFfcw",
     "wfFpFfFfooooboooofFfulfw",
     "wfFnFfFfFfFfpfFfFfFfFfFw",
-    "pfFpppppnpppppppnppppFfw",
+    "pfFpppppnpppppppnppppppp",
     "wfFfsfFfFfFfFfhFfFfFpFfw",
     "wFfuFfFfFfcFfFfFfFfFpFfw",
     "wwwwwwwwwwwwwwwwwwwwwwww",
@@ -40,7 +41,11 @@ export const CHAINLINK_CAVES: MapDef = {
     { id: "delver-pell", x: 2, y: 11, facing: "up", sprite: "delver", dialogue: "caves-pell" },
     { id: "keeper-tamsin", x: 14, y: 3, facing: "left", sprite: "keeper", dialogue: "caves-tamsin" },
   ],
-  warps: [{ x: 0, y: 10, to: "stackspire", tx: 20, ty: 11, facing: "left" }],
+  warps: [
+    { x: 0, y: 10, to: "stackspire", tx: 20, ty: 11, facing: "left" },
+    // East tunnel, on to Recursion Ruins.
+    { x: 23, y: 10, to: "recursion-ruins", tx: 1, ty: 10, facing: "right" },
+  ],
   encounterRate: 0.25,
   encounterPool: "chain-node",
   doors: [{ x: 12, y: 1, href: "/gym/chain/", label: "Entering the Matriarch's lair…", tag: "GYM" }],

@@ -230,7 +230,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D5f-2. Visualiser: linked-list pointer diagram stepper (reversal, fast/slow, merge).
     - [x] D5f-3. Chainwyrm Matriarch gym (data + signature mechanic per GDD §5.5) wired to the caves gate door.
     - [x] D5f-4. Register the caves map in `WorldCanvas`, warp from Stackspire, encounters, NPC dialogue, story beat, music.
-- [ ] D6. Recursion Ruins (R7), split by the region recipe (Sort List already exists as Chain Sort, R5):
+- [x] D6. Recursion Ruins (R7), split by the region recipe (Sort List already exists as Chain Sort, R5):
   - [x] D6a-1. Problems batch 1 (M): Rune Surge (fast modular power, Pow(x, n) variant), Relic Rank (Kth Largest, quickselect with 3-way partition), Shard Order (Sort an Array, merge sort; adversarial inputs kill naive quicksort).
   - [x] D6a-2. Problems batch 2 (M): Glyph Brackets (Different Ways to Add Parentheses variant: min and max over every bracketing, interval DP) and Toppled Pillars (Count Inversions, merge sort).
   - [x] D6b. Problems batch 3 (H): Shattered Mirrors (Reverse Pairs variant with a multiplier k) and Shadow Census (Count of Smaller Numbers After Self, merge-sort version).
@@ -242,11 +242,11 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D6d-1. Lesson `r7-recursion-induction` (recursion as induction, base cases, recursion trees, call-stack depth, memoisation preview, tail calls) and 12 cards; links glyph-brackets.
     - [x] D6d-2. Lesson `r7-divide-conquer` (merge sort, counting inversions during the merge, quickselect with 3-way partition) and 12 cards; links shard-order, chain-sort, relic-rank, toppled-pillars, shattered-mirrors, shadow-census.
     - [x] D6d-3. Lesson `r7-fast-power-master` (fast exponentiation, modular arithmetic, the Master theorem) and 12 cards; links rune-surge.
-  - [ ] D6e. Forge scrolls, recursion-tree visualiser, Mirror Wraith gym, map registration/warp/dialogue/music, split:
+  - [x] D6e. Forge scrolls, recursion-tree visualiser, Mirror Wraith gym, map registration/warp/dialogue/music, split:
     - [x] D6e-1. Forge scrolls: Halved Exponent (fast power mod, Rune Surge, CUR §4 #24), Counted Merge (merge sort with an inversion count, Toppled Pillars, #23) and Single Side (quickselect, Relic Rank, #22), 15 native trace cards.
     - [x] D6e-2. Visualiser: recursion tree with memo hits highlighted (CUR §6 #5), plus a merge-sort split/merge stepper.
     - [x] D6e-3. Mirror Wraith gym (data + signature mechanic per GDD §5.5) wired to the ruins gate door.
-    - [ ] D6e-4. Register the ruins map in `WorldCanvas`, warp from Chainlink Caves, encounters, NPC dialogue, story beat, music.
+    - [x] D6e-4. Register the ruins map in `WorldCanvas`, warp from Chainlink Caves, encounters, NPC dialogue, story beat, music.
 - [ ] D7. Bisect Bay (R8), with the interactive-judge mode for the Bisect Sage
 - [ ] D8. Sorting Steppes (R9)
 - [ ] D9. Treetop Grove (R10)

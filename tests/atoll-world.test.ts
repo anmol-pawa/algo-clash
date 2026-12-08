@@ -4,6 +4,7 @@ import { WINDOW_WOODS } from "@/lib/overworld/woods";
 import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
 import { STACKSPIRE } from "@/lib/overworld/spire";
 import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
+import { RECURSION_RUINS } from "@/lib/overworld/ruins";
 import { MAINVILLE } from "@/lib/overworld/mainville";
 import { ROUTE_1 } from "@/lib/overworld/route1";
 import { parseMap, tileAt } from "@/lib/overworld/map";
@@ -13,7 +14,7 @@ import { WORLD_DIALOGUES } from "@/lib/dialogue/world";
 import { validateScript } from "@/lib/dialogue/script";
 import { SONGS } from "@/lib/audio/songs";
 
-const maps = { mainville: parseMap(MAINVILLE), "route-1": parseMap(ROUTE_1), "array-atoll": parseMap(ARRAY_ATOLL), "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE), "chainlink-caves": parseMap(CHAINLINK_CAVES) };
+const maps = { mainville: parseMap(MAINVILLE), "route-1": parseMap(ROUTE_1), "array-atoll": parseMap(ARRAY_ATOLL), "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE), "chainlink-caves": parseMap(CHAINLINK_CAVES), "recursion-ruins": parseMap(RECURSION_RUINS) };
 
 describe("Array Atoll in the world", () => {
   it("every warp lands on a walkable tile of a known map", () => {

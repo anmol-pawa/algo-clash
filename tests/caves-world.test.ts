@@ -6,6 +6,7 @@ import { WINDOW_WOODS } from "@/lib/overworld/woods";
 import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
 import { STACKSPIRE } from "@/lib/overworld/spire";
 import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
+import { RECURSION_RUINS } from "@/lib/overworld/ruins";
 import { DELTA, DIRS, isBlocked, parseMap, tileAt } from "@/lib/overworld/map";
 import { newWorld, tickWorld, STEP_MS } from "@/lib/overworld/mover";
 import { CAVES_DIALOGUES } from "@/lib/dialogue/caves";
@@ -18,7 +19,7 @@ import { buildCharacter, DELVER, KEEPER } from "@/game/sprites/character";
 const maps = {
   mainville: parseMap(MAINVILLE), "route-1": parseMap(ROUTE_1), "array-atoll": parseMap(ARRAY_ATOLL),
   "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE),
-  "chainlink-caves": parseMap(CHAINLINK_CAVES),
+  "chainlink-caves": parseMap(CHAINLINK_CAVES), "recursion-ruins": parseMap(RECURSION_RUINS),
 };
 const caves = maps["chainlink-caves"];
 

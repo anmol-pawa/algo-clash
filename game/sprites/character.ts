@@ -104,6 +104,23 @@ export const KEEPER: CharacterLook = {
   glasses: true,
 };
 
+/** Recursion Ruins archivist: grey beard, ochre scholar's robe with a sandstone sash, spectacles. */
+export const ARCHIVIST: CharacterLook = {
+  name: "archivist",
+  colors: ["#d9a67c", "#b88258", "#d8d4cc", "#a8a49c", "#c8962e", "#946a1c", "#e0c89a", "#b09a6e",
+    "#5a4a3a", "#3e3226", "#3a2a2a", "#ffffff", "#141018", "#5ab0a0", "#e8a090", "#7a2c2c"],
+  coat: true,
+  glasses: true,
+};
+
+/** Recursion Ruins mason: tufted chestnut hair, olive work tunic, dusty sand trousers. */
+export const MASON: CharacterLook = {
+  name: "mason",
+  colors: ["#a87650", "#845a3a", "#8a5a2e", "#5e3c1c", "#6a8a3a", "#4a6428", "#e0c89a", "#b09a6e",
+    "#8a7a5a", "#665a40", "#3a2a2a", "#ffffff", "#141018", "#f0c040", "#d88a70", "#5a2020"],
+  tuft: true,
+};
+
 export function lookPalette(l: CharacterLook): string[] {
   // index 0 transparent, 1 outline, 2..17 from look
   return ["", "#1a1420", ...l.colors];
