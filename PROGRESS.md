@@ -2,6 +2,9 @@
 
 Append a dated entry after every run: what changed, how it was verified (commands, screenshot notes), known gaps, what's next. Newest entries at the bottom.
 
+## NEEDS OWNER APPROVAL
+- **2026-12-09: upgrade Next.js.** `npm audit` reports moderate advisories for `next` 16.0.0–16.4.4 (installed: 16.4.3). Most concern server features (`use cache`, image optimisation, Edge runtime) that a static export does not use, but the fix is a framework bump, so it is your call. Since this run, plain `npm run build` outside CI stops with Next's agent "upgrade nudge"; `CI=1 npm run build` (how the workflow runs) and `build:pages` pass. The routine has not run `next upgrade`. Approve and a later run will bump `next` (and `eslint-config-next`) to the patched release and re-verify.
+
 ## 2026-10-28: Project seeded
 - Added the design set: `CLAUDE.md` (routine protocol and quality bars), `ROADMAP.md` (phases A–F), `docs/GAME_DESIGN.md`, `docs/CURRICULUM.md` and `docs/ARCHITECTURE.md`.
 - Toolchain lead: `@yowasp/clang` ships libc++ headers and `libc++.a` for wasm32-wasip1 (package listing checked; nothing compiled yet). The A2 spike must measure it.
