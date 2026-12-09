@@ -28,6 +28,10 @@ jobs:
 
       - run: npm ci
 
+      # next build skips its own type-check (see next.config.ts), so gate the deploy here.
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Build static site
         run: npm run build:pages
         env:
