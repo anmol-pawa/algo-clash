@@ -28,6 +28,7 @@ import { HARBOR_TILE_NAMES, buildHarborTileset } from "@/game/sprites/harborTile
 import { SPIRE_TILE_NAMES, buildSpireTileset } from "@/game/sprites/spireTiles";
 import { CHAIN_TILE_NAMES, buildChainTileset } from "@/game/sprites/chainTiles";
 import { RUINS_TILE_NAMES, buildRuinsTileset } from "@/game/sprites/ruinsTiles";
+import { BAY_TILE_NAMES, buildBayTileset } from "@/game/sprites/bayTiles";
 import { IOTA, TRAINER, buildCharacter, buildPortrait } from "@/game/sprites/character";
 
 const HARBOR_LEGEND: Record<string, string> = {
@@ -58,6 +59,21 @@ const SPIRE_SAMPLE = [
   "TfufffFpppfFfifffufT",
   "TfFfFfaaaaaffFfsfFfT",
   "TwwwwwwwwwwwwwwwwwwT",
+];
+
+const BAY_LEGEND: Record<string, string> = {
+  s: "sand", S: "sand2", b: "boardwalk", c: "chart", f: "flats", w: "cliff", d: "deep", o: "shallows",
+  g: "gauge", u: "buoy", r: "rocks", h: "reeds", t: "terrace", L: "beacon", a: "stairs", D: "door",
+};
+const BAY_SAMPLE = [
+  "wwwwwwwDwwwwwwawwwww",
+  "sSsLsssbsssSssbsrsSs",
+  "sssssSsbsscsssbssssS",
+  "hhfSsssbbbbbbbbbsssr",
+  "fhffssSsssbsssbsffhf",
+  "ffftfffffffbffbffttf",
+  "oooooogoooooboboouoo",
+  "ddoduddddodddbddddod",
 ];
 
 const RUINS_LEGEND: Record<string, string> = {
@@ -129,6 +145,7 @@ export default function SpritesDev() {
   const spire = useMemo(() => buildSpireTileset(), []);
   const chain = useMemo(() => buildChainTileset(), []);
   const ruins = useMemo(() => buildRuinsTileset(), []);
+  const bay = useMemo(() => buildBayTileset(), []);
   return (
     <main className="mx-auto max-w-5xl p-4">
       <h1 className="mb-1 text-xl font-bold">Sprites</h1>
@@ -380,6 +397,19 @@ export default function SpritesDev() {
           <GymScene sheet={wraith} anim="idle" scale={3} region="recursion-ruins" />
           <GymScene sheet={wraith} anim="attack" scale={3} region="recursion-ruins" />
         </div>
+      </section>
+      <section className="mb-6" data-testid="bay-tiles-section">
+        <h2 className="mb-2 font-semibold">Bisect Bay tileset (16x16)</h2>
+        <div className="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8">
+          {BAY_TILE_NAMES.map((n) => (
+            <figure key={n} className="min-w-0 rounded bg-[#cfc9c0] p-2 text-center">
+              <SpriteCanvas sheet={bay} anim={n} scale={4} />
+              <figcaption className="truncate text-xs text-black">{n}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <h3 className="mb-1 mt-3 text-sm font-semibold">Sample Bisect Bay scene</h3>
+        <TileScene sheet={bay} scale={2} rows={BAY_SAMPLE} legend={BAY_LEGEND} />
       </section>
       {chars.map(({ l, sheet, portrait }) => (
         <section key={l.name} className="mb-6">

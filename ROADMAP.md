@@ -254,7 +254,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
   - [x] D7b. Problems batch 4 (H): Twin Tides (Median of Two Sorted Arrays), Convoy Split (Split Array Largest Sum) and Gap Rank (K-th Smallest Pair Distance).
   - [ ] D7c. Art: Bisect Sage sprite, Bisect Bay tileset, backdrop and map, split:
     - [x] D7c-1. Bisect Sage 96x96 sprite (idle/attack/hurt/faint) on `/dev/sprites`.
-    - [ ] D7c-2. Bisect Bay tileset on `/dev/sprites`.
+    - [x] D7c-2. Bisect Bay tileset on `/dev/sprites`.
     - [ ] D7c-3. Bisect Bay battle/gym backdrop and overworld map.
   - [ ] D7d. Lessons (invariant-based binary search and the half-open template, binary search on the answer, rotated/peak/2D/real-valued search) and ~36 cards, one sub-box per lesson.
   - [ ] D7e. Forge scrolls, binary-search visualiser (lo/mid/hi with the invariant), the interactive-judge harness (probe budget ≤ ⌈log₂ n⌉) and the Bisect Sage gym, then map registration/warp from the ruins stairs/dialogue/music (one sub-box each when started).
