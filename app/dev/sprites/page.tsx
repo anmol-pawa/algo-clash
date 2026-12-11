@@ -23,6 +23,7 @@ import { WOODS_TILE_NAMES, buildWoodsTileset } from "@/game/sprites/woodsTiles";
 import { STACKSPIRE } from "@/lib/overworld/spire";
 import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
 import { RECURSION_RUINS } from "@/lib/overworld/ruins";
+import { BISECT_BAY } from "@/lib/overworld/bay";
 import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
 import { HARBOR_TILE_NAMES, buildHarborTileset } from "@/game/sprites/harborTiles";
 import { SPIRE_TILE_NAMES, buildSpireTileset } from "@/game/sprites/spireTiles";
@@ -410,6 +411,12 @@ export default function SpritesDev() {
         </div>
         <h3 className="mb-1 mt-3 text-sm font-semibold">Sample Bisect Bay scene</h3>
         <TileScene sheet={bay} scale={2} rows={BAY_SAMPLE} legend={BAY_LEGEND} />
+        <h3 className="mb-1 mt-3 text-sm font-semibold">Bisect Bay map (24x14) and gym backdrop</h3>
+        <div data-testid="bay-map"><TileScene sheet={bay} scale={2} rows={BISECT_BAY.rows} legend={BISECT_BAY.legend} /></div>
+        <div className="mt-3 flex flex-wrap gap-3" data-testid="bay-gym">
+          <GymScene sheet={sage} anim="idle" scale={3} region="bisect-bay" />
+          <GymScene sheet={sage} anim="attack" scale={3} region="bisect-bay" />
+        </div>
       </section>
       {chars.map(({ l, sheet, portrait }) => (
         <section key={l.name} className="mb-6">
