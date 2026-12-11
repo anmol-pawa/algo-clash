@@ -1,4 +1,5 @@
 // Procedural pixel backdrop for the Mainville meadow battle scene (logical 240x135).
+import { bisectTicks } from "@/game/sprites/bayTiles";
 export const LW = 240;
 export const LH = 135;
 
@@ -614,5 +615,175 @@ export function drawRuinsBackdrop(c: CanvasRenderingContext2D, time: number, gym
     ellipseFill(c, "#e6cc98", p.cx, p.cy - 1, p.rx - 6, p.ry - 3);
     ellipseFill(c, glow > 0.5 ? "#7a5cc4" : "#4a3488", p.cx, p.cy - 1, p.rx - 22, Math.max(1, p.ry - 5));
     ellipseFill(c, "#e6cc98", p.cx, p.cy - 1, p.rx - 28, Math.max(1, p.ry - 6));
+  }
+}
+
+/** The tide gauge in the Bisect Bay backdrop has 16 cells and a hidden target cell; its lit window halves. */
+export const BAY_GAUGE_CELLS = 16;
+export const BAY_GAUGE_TARGET = 11;
+
+/**
+ * The half-open window [lo, hi) of a lower-bound style binary search for `BAY_GAUGE_TARGET` after `step`
+ * halvings (0 = the whole gauge), with the probed cell `mid = lo + (hi - lo) / 2`. After four halvings the
+ * window holds only the target; later steps stay there.
+ */
+export function bayGaugeWindow(step: number): { lo: number; hi: number; mid: number } {
+  let lo = 0, hi = BAY_GAUGE_CELLS;
+  for (let s = 0; s < step && hi - lo > 1; s++) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (BAY_GAUGE_TARGET < mid) hi = mid;
+    else lo = mid;
+  }
+  return { lo, hi, mid: lo + Math.floor((hi - lo) / 2) };
+}
+
+/**
+ * Bisect Bay battle scene: a bright late-morning tidal bay, lit from the upper left. A layered sea cliff
+ * with a grassy lip stands at the left, a headland lighthouse blinks far to the right, buoys bob and the
+ * tide line foams over wet sand. In the middle a tall tide gauge rises from the water: its tick marks come
+ * from `bisectTicks`, and its gold window runs a binary search (`bayGaugeWindow`), halving 16 → 8 → 4 → 2 →
+ * 1 cell with the probed cell lit white and the Sage's sounding weight beside it, then starting over.
+ * `gym` uses the lower gym ledges (the Bisect Sage) and hangs the Sage's teal-and-gold halving banners.
+ */
+export function drawBayBackdrop(c: CanvasRenderingContext2D, time: number, gym = false): void {
+  const sky = ["#5fb0dc", "#6cbae2", "#7cc4e8", "#8ccdec", "#9fd6ef", "#b4e0f2", "#c8e9f4", "#dcf1f6"];
+  sky.forEach((b, i) => rect(c, b, 0, i * 7, LW, 7));
+  // sun high in the upper left (the light source for the whole scene)
+  ellipseFill(c, "#fff4b0", 26, 12, 9, 8);
+  ellipseFill(c, "#ffffff", 26, 12, 5, 5);
+  // drifting clouds with a shaded underside
+  const drift = (time / 260) % (LW + 60);
+  for (const [k, y, w] of [[0, 10, 30], [96, 22, 22], [170, 6, 26]] as const) {
+    const x = Math.round(((k + drift) % (LW + 60)) - 30);
+    rect(c, "#ffffff", x, y, w, 5);
+    rect(c, "#ffffff", x + 5, y - 3, w - 12, 3);
+    rect(c, "#cfe6f0", x + 2, y + 5, w - 4, 2);
+  }
+  // gulls
+  for (const [gx, gy, ph] of [[60, 30, 0], [140, 18, 1], [200, 36, 3]] as const) {
+    const x = Math.round(((gx + time / 70) % (LW + 20)) - 10);
+    const up = Math.floor(time / 280 + ph) % 2 === 0;
+    rect(c, "#13202a", x, gy + (up ? 0 : 1), 3, 1);
+    rect(c, "#13202a", x + 3, gy + (up ? 1 : 0), 3, 1);
+  }
+  // far headland with a lighthouse whose lamp blinks
+  for (let x = 176; x < LW; x++) {
+    const h = Math.round(6 + Math.min(10, (x - 176) / 4) + Math.sin(x / 7) * 1.5);
+    rect(c, "#4f8a3c", x, 56 - h, 1, h);
+    rect(c, "#2f5a2e", x, 56 - h + 2, 1, h - 2);
+  }
+  rect(c, "#f2fbff", 216, 30, 6, 14);
+  rect(c, "#e44a3a", 216, 34, 6, 3);
+  rect(c, "#e44a3a", 216, 40, 6, 2);
+  rect(c, "#13202a", 215, 27, 8, 3);
+  rect(c, Math.floor(time / 600) % 2 === 0 ? "#fff4b0" : "#c8901c", 217, 25, 4, 2);
+  // the sea: far deep band, then lighter water with glitter, then the foam line over the flats
+  rect(c, "#1c4c86", 0, 56, LW, 6);
+  rect(c, "#2a74a8", 0, 62, LW, 12);
+  rect(c, "#46a0cc", 0, 74, LW, 12);
+  rect(c, "#86d0e6", 0, 56, LW, 1);
+  for (let x = 0; x < LW; x += 6) {
+    const s = (x * 5 + Math.floor(time / 200)) % 13;
+    if (s < 3) rect(c, "#f2fbff", (x + s * 3) % LW, 60 + ((x * 7) % 24), 3, 1);
+  }
+  // buoys bob in the swell
+  for (const bx of [64, 150] as const) {
+    const bob = Math.round(Math.sin(time / 520 + bx) * 1);
+    rect(c, "#9a2228", bx, 66 + bob, 6, 6);
+    rect(c, "#e44a3a", bx, 66 + bob, 5, 5);
+    rect(c, "#f2fbff", bx + 1, 69 + bob, 4, 1);
+    rect(c, "#13202a", bx + 2, 62 + bob, 1, 4);
+    rect(c, Math.floor(time / 450 + bx) % 2 ? "#fff4b0" : "#c8901c", bx + 1, 61 + bob, 3, 1);
+    rect(c, "#86d0e6", bx - 1, 72 + bob, 8, 1);
+  }
+  // layered sea cliff on the left with a grassy lip, lit from the left
+  for (let x = 0; x < 40; x++) {
+    const top = 26 + Math.round((x / 40) ** 2 * 26 + Math.sin(x / 3) * 1);
+    rect(c, "#86706a", x, top, 1, 86 - top);
+    for (let y = top + 4; y < 86; y += 7) rect(c, (x + y) % 9 < 4 ? "#5a4a44" : "#b49c90", x, y, 1, 1);
+    rect(c, "#8cc05a", x, top - 2, 1, 2);
+    rect(c, "#4f8a3c", x, top, 1, 1);
+    if (x > 34) rect(c, "#5a4a44", x, top, 1, 86 - top);
+  }
+  // the tide gauge: a white board on a post, ticked by halving, with a 16-cell window that bisects
+  const gx = 104, gy = 14, cell = 4;
+  rect(c, "#4a3222", gx + 4, gy + cell * BAY_GAUGE_CELLS, 4, 86 - gy - cell * BAY_GAUGE_CELLS);
+  rect(c, "#13202a", gx - 1, gy - 3, 14, cell * BAY_GAUGE_CELLS + 5);
+  rect(c, "#f2fbff", gx, gy - 2, 12, cell * BAY_GAUGE_CELLS + 3);
+  rect(c, "#c8901c", gx - 1, gy - 5, 14, 2);
+  const step = Math.floor(time / 700) % 6; // 0..4 halvings, then a beat on the found cell
+  const win = bayGaugeWindow(Math.min(step, 4));
+  for (let i = 0; i < BAY_GAUGE_CELLS; i++) {
+    const y = gy + (BAY_GAUGE_CELLS - 1 - i) * cell; // cell 0 at the bottom, like a water level
+    const inWin = i >= win.lo && i < win.hi;
+    const col = i === win.mid ? "#ffffff" : inWin ? "#ffd84a" : "#3fb8a4";
+    if (i === win.mid) {
+      // the probed cell: a framed white cell with a red pointer
+      rect(c, "#13202a", gx + 4, y - 1, 8, cell + 1);
+      rect(c, col, gx + 5, y, 6, cell - 1);
+      rect(c, "#e44a3a", gx + 2, y + 1, 2, 1);
+      continue;
+    }
+    rect(c, inWin ? "#c8901c" : "#0f4a4f", gx + 5, y, 6, cell - 1);
+    rect(c, col, gx + 5, y, 5, cell - 2);
+  }
+  for (const { pos, level } of bisectTicks(0, BAY_GAUGE_CELLS, 4)) {
+    const y = gy + (BAY_GAUGE_CELLS - pos) * cell - 1;
+    rect(c, level === 0 ? "#c8901c" : "#13202a", gx + 1, y, 4 - level, 1);
+  }
+  // the Sage's sounding weight hangs beside the probed cell
+  const wy = gy + (BAY_GAUGE_CELLS - 1 - win.mid) * cell;
+  rect(c, "#13202a", gx + 16, gy - 4, 1, wy - gy + 4);
+  rect(c, "#5a4a44", gx + 14, wy, 5, 3);
+  rect(c, "#b49c90", gx + 14, wy, 4, 1);
+  // water line around the post
+  rect(c, "#f2fbff", gx - 2, 84 + (Math.floor(time / 400) % 2), 18, 1);
+  if (gym) {
+    // the Sage's banners: teal cloth, each with a gold bar cut in half (one half lit), on driftwood poles
+    for (const bx of [48, 84] as const) {
+      const sway = Math.round(Math.sin(time / 650 + bx) * 1);
+      rect(c, "#7a5636", bx - 2, 18, 2, 68);
+      rect(c, "#a8805a", bx - 2, 18, 1, 68);
+      rect(c, "#0f4a4f", bx + sway, 20, 12, 36);
+      rect(c, "#3fb8a4", bx + 1 + sway, 20, 10, 34);
+      rect(c, "#0f4a4f", bx + 3 + sway, 54, 6, 4);
+      rect(c, "#c8901c", bx + 2 + sway, 30, 8, 3);
+      rect(c, "#ffd84a", bx + 6 + sway, 30, 4, 3);
+      rect(c, "#ffffff", bx + 6 + sway, 29, 1, 5);
+      rect(c, "#ffd84a", bx - 3, 18, 16, 2);
+    }
+  }
+  // foam line where the tide meets the flats, creeping in and out
+  const tide = Math.round(Math.sin(time / 1100) * 2);
+  rect(c, "#a08a64", 0, 86, LW, LH - 86);
+  for (let x = 0; x < LW; x += 3) rect(c, "#f2fbff", x, 86 + tide + ((x * 7) % 5 === 0 ? 1 : 0), 3, 1);
+  rect(c, "#86d0e6", 0, 87 + tide, LW, 1);
+  // wet sand flats with ripples and sky-coloured puddles, drying to dune sand at the bottom
+  for (let y = 92; y < LH; y += 4) {
+    for (let x = (y * 3) % 8; x < LW; x += 8) rect(c, y > 116 ? "#cfa868" : "#7e6a4c", x, y, 5, 1);
+  }
+  rect(c, "#cfa868", 0, 120, LW, LH - 120);
+  for (let i = 0; i < 40; i++) rect(c, i % 3 ? "#e8cc8c" : "#a8814a", (i * 59) % LW, 121 + ((i * 17) % 13), 2, 1);
+  // shells and kelp washed up along the tide line
+  for (const [sx, sy, kind] of [[10, 110, 0], [96, 94, 1], [132, 126, 0], [178, 118, 1], [226, 128, 0], [150, 92, 2], [30, 128, 2]] as const) {
+    if (kind === 0) { rect(c, "#fbe9b8", sx, sy, 3, 2); rect(c, "#e44a3a", sx + 1, sy, 1, 1); rect(c, "#a8814a", sx, sy + 2, 3, 1); }
+    else if (kind === 1) { rect(c, "#2f5a2e", sx, sy, 6, 1); rect(c, "#4f8a3c", sx + 1, sy - 1, 2, 1); rect(c, "#4f8a3c", sx + 4, sy + 1, 2, 1); }
+    else { rect(c, "#f2fbff", sx, sy, 2, 2); rect(c, "#b49c90", sx + 2, sy + 1, 2, 1); }
+  }
+  for (const [px, py, w] of [[18, 96, 14], [206, 104, 16], [120, 112, 12]] as const) {
+    ellipseFill(c, "#7e6a4c", px, py + 1, w / 2, 2);
+    ellipseFill(c, "#9fd6ef", px, py, w / 2 - 1, 1);
+    rect(c, "#ffffff", px - 2, py, 2, 1);
+  }
+  const plats = gym ? GYM_PLATFORMS : PLATFORMS;
+  for (const p of [plats.foe, plats.player]) {
+    // a sandbar ledge with a foam rim and a teal ring marked at its midpoint
+    ellipseFill(c, "#7e6a4c", p.cx, p.cy + 3, p.rx, p.ry);
+    ellipseFill(c, "#f2fbff", p.cx, p.cy + 1, p.rx, p.ry);
+    ellipseFill(c, "#cfa868", p.cx, p.cy, p.rx - 1, p.ry - 1);
+    ellipseFill(c, "#e8cc8c", p.cx, p.cy - 1, p.rx - 6, p.ry - 3);
+    ellipseFill(c, "#3fb8a4", p.cx, p.cy - 1, p.rx - 20, Math.max(1, p.ry - 5));
+    ellipseFill(c, "#e8cc8c", p.cx, p.cy - 1, p.rx - 26, Math.max(1, p.ry - 6));
+    rect(c, "#ffd84a", p.cx, p.cy - Math.max(1, p.ry - 5) - 1, 1, Math.max(1, p.ry - 5) * 2 + 1);
   }
 }
