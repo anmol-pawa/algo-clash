@@ -85,5 +85,8 @@
   "r7-fast-power-master:2:2": "1T(n/2)+1 fast power     1.10 1.05 1.03\n2T(n/2)+1 two-call pow   2.00 2.00 2.00\n1T(n/2)+n quickselect    2.00 2.00 2.00\n2T(n/2)+n merge sort     1.10 1.05 1.03\n3T(n/2)+n three halves   2.97 3.00 3.00\n",
   "r8-invariant-search:0:2": "0 1 3 4 5 \n",
   "r8-invariant-search:1:2": "4: [1, 4) count 3 ok\n5: [4, 4) count 0 ok\n9: [5, 6) count 1 ok\n10: [6, 6) count 0 ok\n",
-  "r8-invariant-search:2:1": "- north north south west \n"
+  "r8-invariant-search:2:1": "- north north south west \n",
+  "r8-answer-search:0:2": "11 no   12 no   13 no   14 yes  15 yes  16 yes  \n14 2000000000\n",
+  "r8-answer-search:1:2": "1 yes  2 yes  3 yes  4 no   5 no   \n3 999999999\n",
+  "r8-answer-search:2:2": "15 pairs, k = 1, 5, 15: 0 3 14 ok\n"
 }

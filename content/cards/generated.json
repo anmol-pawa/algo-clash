@@ -849,5 +849,29 @@
   "r8-bs-floor-trace": {
     "output": "-1 9 9 30\n"
   },
-  "r8-bs-span": {}
+  "r8-bs-span": {},
+  "r8-ans-signal": {},
+  "r8-ans-table-predict": {
+    "output": "nnnYY\n"
+  },
+  "r8-ans-ceil-trace": {
+    "output": "27 10 8 4 \n"
+  },
+  "r8-ans-bounds": {},
+  "r8-ans-hours-overflow": {},
+  "r8-ans-monotone": {},
+  "r8-ans-maxmin-cloze": {
+    "output": "3 999999999\n"
+  },
+  "r8-ans-check-parsons": {
+    "output": "4\n"
+  },
+  "r8-ans-count-trace": {
+    "output": "0 3 5 9 | 8\n"
+  },
+  "r8-ans-in-grid": {},
+  "r8-ans-max-error": {
+    "diagnostic": "line 10: no matching function for call to 'max(int&, long long int)'"
+  },
+  "r8-ans-gap-cost": {}
 }

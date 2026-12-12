@@ -118,4 +118,154 @@ int main() {
       },
     ],
   },
+  {
+    id: "r8-answer-search", region: "R8", section: "R8",
+    title: "Binary search on the answer",
+    summary: "When a problem asks for the smallest value that works (or the largest), stop searching an array and search the answer itself. Write a yes/no check for one candidate answer, prove the check flips only once as the candidate grows, pick a range that surely contains the answer, and binary search it. The cost is the check's cost times log of the range.",
+    cardIds: ["r8-ans-signal", "r8-ans-table-predict", "r8-ans-ceil-trace", "r8-ans-bounds", "r8-ans-hours-overflow", "r8-ans-monotone", "r8-ans-maxmin-cloze", "r8-ans-check-parsons", "r8-ans-count-trace", "r8-ans-in-grid", "r8-ans-max-error", "r8-ans-gap-cost"],
+    problemIds: ["ferry-ledger", "lantern-oil", "buoy-spacing", "convoy-split", "grid-rank", "gap-rank"],
+    pages: [
+      {
+        title: "Search the answer, not the array",
+        blocks: [
+          { kind: "text", text: "Ferry Ledger asks for the smallest ferry capacity that carries every crate, in order, within `days` crossings. There is no sorted array in sight. But turn the question around: given one capacity c, can the ferry do it? That check is easy, a single greedy pass: load crates until the next one would not fit, then sail. And it is monotone: if capacity c works, every bigger capacity works too. So the answers to 'does c work?' for c = 1, 2, 3, ... are all no, then all yes, and the boundary is the answer." },
+          { kind: "text", text: "Every 'binary search on the answer' solution has the same four parts. (1) A check `feasible(c)`. (2) A proof that it is monotone, usually one sentence ('more capacity never needs more crossings'). (3) A range `[lo, hi]` that surely contains the answer. (4) The boundary search from the previous lesson, run over candidate answers instead of indices." },
+          { kind: "code", run: true, caption: "Ferry Ledger: a greedy check, and the boundary search over capacities. The table shows the check flipping once.", code: `#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <vector>
+
+// Can a ferry of this capacity carry every crate, in order, within days crossings?
+bool canShip(const std::vector<int>& crates, int days, long long capacity) {
+    int used = 1;
+    long long load = 0;
+    for (const auto& w : crates) {
+        if (w > capacity) return false;          // this crate never fits
+        if (load + w > capacity) { ++used; load = 0; }
+        load += w;
+    }
+    return used <= days;
+}
+
+long long smallestCapacity(const std::vector<int>& crates, int days) {
+    // lo: the heaviest crate (nothing smaller can work).
+    // hi: the total weight (one crossing carries everything).
+    long long lo = *std::max_element(crates.begin(), crates.end());
+    long long hi = std::accumulate(crates.begin(), crates.end(), 0LL);
+    while (lo < hi) {                            // the answer is always in [lo, hi]
+        long long mid = lo + (hi - lo) / 2;
+        if (canShip(crates, days, mid)) hi = mid;  // mid works: it may be the answer
+        else lo = mid + 1;                         // mid fails: so does everything below
+    }
+    return lo;
+}
+
+int main() {
+    std::vector<int> crates{3, 1, 4, 1, 5, 9, 2, 6};
+    for (long long c = 11; c <= 16; ++c) std::cout << c << (canShip(crates, 3, c) ? " yes  " : " no   ");
+    std::cout << '\\n' << smallestCapacity(crates, 3) << ' '
+              << smallestCapacity({1000000000, 1000000000}, 1) << '\\n';
+}
+` },
+          { kind: "text", text: "The check is O(n) and the range has at most S = sum of weights values, so the whole search is O(n log S): with 10^5 crates of up to 10^9, S is up to 10^14 and the search makes at most 47 checks. Trying every capacity from the heaviest crate upward is the trap: it is correct, but it can make 10^14 checks." },
+          { kind: "pitfall", title: "Sums and counts outgrow int", text: "The total weight in Ferry Ledger reaches 10^14, so `hi`, `mid`, the running load and the accumulate seed (`0LL`, not `0`) must all be `long long`. In Lantern Oil the hours a slow rate needs can be 10^5 lanterns * 10^9 hours each, again far past INT_MAX. Signed overflow is undefined behaviour, and in practice a wrapped total makes the check say yes to a rate that is far too slow." },
+          { kind: "idiom", title: "Round up without floating point", text: "Lantern Oil's check needs ceil(oil / rate) hours per lantern. For positive integers write `(oil + rate - 1) / rate`, or `oil / rate + (oil % rate != 0)`. `std::ceil(double(oil) / rate)` works for small values but goes through floating point, which is slower and loses exactness past 2^53." },
+        ],
+      },
+      {
+        title: "Minimise the maximum, maximise the minimum",
+        blocks: [
+          { kind: "text", text: "Two phrasings give the game away. 'Minimise the largest X' (the heaviest crossing, the slowest pour rate, the heaviest convoy group) means the check gets easier as the limit grows: search for the first yes. 'Maximise the smallest X' (the closest pair of buoys) means the check gets harder as the limit grows: answers are yes, yes, ..., then no, and you want the last yes." },
+          { kind: "text", text: "For the last yes, keep the sentinel template and flip the promises: `lo` is always a yes, `hi` is always a no. In Buoy Spacing a gap of 0 always works (any `buoys` moorings will do), and a gap one more than the whole channel never works, so those are the sentinels. The check is greedy again: sort the moorings, put the first buoy on the first mooring, and each next buoy on the first mooring at least `gap` past the last one." },
+          { kind: "code", run: true, caption: "Buoy Spacing: the largest minimum gap is the last yes of a check that gets harder as the gap grows.", code: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+// Can buoys go on sorted moorings with every pair at least gap apart?
+bool fits(const std::vector<int>& sorted, int buoys, int gap) {
+    int placed = 1, last = sorted[0];
+    for (size_t i = 1; i < sorted.size(); ++i) {
+        if (sorted[i] - last >= gap) { ++placed; last = sorted[i]; }
+    }
+    return placed >= buoys;
+}
+
+int largestMinGap(std::vector<int> moorings, int buoys) {
+    std::sort(moorings.begin(), moorings.end());
+    int lo = 0;                                    // invariant: gap lo fits
+    int hi = moorings.back() - moorings.front() + 1;  // invariant: gap hi does not
+    while (hi - lo > 1) {
+        int mid = lo + (hi - lo) / 2;
+        if (fits(moorings, buoys, mid)) lo = mid;  // still fits: look for bigger
+        else hi = mid;
+    }
+    return lo;
+}
+
+int main() {
+    std::vector<int> moorings{7, 1, 4, 2, 3};
+    std::vector<int> sorted = moorings;
+    std::sort(sorted.begin(), sorted.end());
+    for (int gap = 1; gap <= 5; ++gap) std::cout << gap << (fits(sorted, 3, gap) ? " yes  " : " no   ");
+    std::cout << '\\n' << largestMinGap(moorings, 3) << ' '
+              << largestMinGap({5, 4, 3, 2, 1, 1000000000}, 2) << '\\n';
+}
+` },
+          { kind: "text", text: "Why is the greedy check right? Putting each buoy on the earliest allowed mooring leaves the most room for the rest, so if any placement fits, the greedy one does. Ferry Ledger's greedy (fill each crossing as full as possible) has the same 'never worse than any other choice' argument. Interviewers ask for this sentence: the binary search is only correct if the check is." },
+          { kind: "text", text: "Convoy Split (hard) asks for exactly k non-empty groups. The cost search is Ferry Ledger's, because a split into fewer than k groups can always be cut further (there are at least k wagons) without making any group heavier. The hard part is the follow-up: rebuild the split itself, and stop each group early enough that every later group still gets a wagon." },
+          { kind: "pitfall", title: "Searching the wrong end", text: "Using the first-yes loop on a check that goes yes-then-no returns the first no, which is one past the answer (or worse, the loop moves the wrong end and returns 0). Before writing the loop, say which way the check flips and whether you want the first yes or the last yes." },
+          { kind: "interview", text: "State the four parts in order before coding: 'The answer is a gap between 0 and the channel length. fits(gap) is greedy and O(n). Bigger gaps only get harder, so I want the last gap that fits. That is O(n log n) to sort plus O(n log D) for the search.' That one paragraph covers problem solving and communication before you type." },
+        ],
+      },
+      {
+        title: "Counting below a value: the k-th smallest",
+        blocks: [
+          { kind: "text", text: "A third family asks for the k-th smallest of a huge implied collection: the k-th level in a grid sorted by rows and columns (Grid Rank), or the k-th smallest gap over all n(n-1)/2 pairs (Gap Rank). Listing everything is too slow or too big, but counting is cheap: `count(v)` = how many items are at most v. It never decreases as v grows, so 'is count(v) >= k?' is a monotone check, and the answer is the smallest v where it says yes." },
+          { kind: "text", text: "That smallest v is always one of the items. If it were not, `count(v - 1)` would equal `count(v)`, which is also at least k, so v would not be the smallest yes. That is why a search over plain integers still returns a real grid level, even though most integers it probes are not in the grid." },
+          { kind: "code", run: true, caption: "Gap Rank in miniature: count pairs within d with a sliding window, then search for the smallest d with at least k pairs. Checked against sorting every pair.", code: `#include <algorithm>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+// Pairs i < j with sorted[j] - sorted[i] <= d, by a sliding window: O(n).
+long long pairsWithin(const std::vector<int>& sorted, int d) {
+    long long pairs = 0;
+    int left = 0;
+    for (int right = 0; right < static_cast<int>(sorted.size()); ++right) {
+        while (sorted[right] - sorted[left] > d) ++left;
+        pairs += right - left;                     // every left..right-1 pairs with right
+    }
+    return pairs;
+}
+
+int kthGap(std::vector<int> marks, long long k) {
+    std::sort(marks.begin(), marks.end());
+    int lo = 0, hi = marks.back() - marks.front();  // the answer is in [lo, hi]
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (pairsWithin(marks, mid) >= k) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+int main() {
+    std::vector<int> marks{9, 1, 4, 15, 4, 7};
+    std::vector<int> all;                         // brute force: every pair's gap
+    for (size_t i = 0; i < marks.size(); ++i)
+        for (size_t j = i + 1; j < marks.size(); ++j) all.push_back(std::abs(marks[i] - marks[j]));
+    std::sort(all.begin(), all.end());
+    bool same = true;
+    for (size_t k = 1; k <= all.size(); ++k) same = same && kthGap(marks, k) == all[k - 1];
+    std::cout << all.size() << " pairs, k = 1, 5, 15: " << kthGap(marks, 1) << ' '
+              << kthGap(marks, 5) << ' ' << kthGap(marks, 15) << (same ? " ok" : " MISMATCH") << '\\n';
+}
+` },
+          { kind: "text", text: "In Grid Rank the count is a staircase walk: start at the bottom-left, and in each column move up while the level is above v; that cell and every cell above it in the column are at most v, so the column adds its row index + 1 to the count, and the next column starts from the same row because columns to the right are never smaller. That is O(n) for an n x n grid, so the search is O(n log R) where R is the value range, with O(1) extra memory. In Gap Rank the window count is O(n) after an O(n log n) sort, and k reaches about 5 * 10^9, so k and the count are `long long`." },
+          { kind: "pitfall", title: "Value ranges that cross zero", text: "Grid levels run from -10^9 to 10^9, so `hi - lo` is 2 * 10^9, more than INT_MAX. Even the safe midpoint overflows there. Search with `long long lo, hi, mid`, or use `std::midpoint` on `int`. And integer division rounds toward zero, so with negative values `(lo + hi) / 2` rounds up for negative sums; `lo + (hi - lo) / 2` always rounds toward lo, which is what the template needs." },
+          { kind: "interview", text: "When you hear 'k-th smallest' and the items are too many to sort, ask: can I count the items at most v faster than I can list them? If yes, binary search v. Mention the alternative (a heap of row heads is O(k log n)) and why the value search wins when k is near n^2." },
+        ],
+      },
+    ],
+  },
 ];

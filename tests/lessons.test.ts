@@ -77,6 +77,10 @@ describe("content/lessons", () => {
     expect(outputs[lessonKey("r8-invariant-search", 0, 2)]).toBe("0 1 3 4 5 \n");
     expect(outputs[lessonKey("r8-invariant-search", 1, 2)]).not.toContain("MISMATCH");
     expect(outputs[lessonKey("r8-invariant-search", 2, 1)]).toBe("- north north south west \n");
+    // Binary search on the answer: the checks flip once and the searches match the problem examples and a brute force.
+    expect(outputs[lessonKey("r8-answer-search", 0, 2)]).toBe("11 no   12 no   13 no   14 yes  15 yes  16 yes  \n14 2000000000\n");
+    expect(outputs[lessonKey("r8-answer-search", 1, 2)]).toBe("1 yes  2 yes  3 yes  4 no   5 no   \n3 999999999\n");
+    expect(outputs[lessonKey("r8-answer-search", 2, 2)]).toBe("15 pairs, k = 1, 5, 15: 0 3 14 ok\n");
     const r8 = allCards.filter((c) => c.region === "R8" && c.id.startsWith("r8-")).map((c) => c.id).sort();
     const used = allLessons.filter((l) => l.region === "R8").flatMap((l) => l.cardIds).sort();
     expect(used).toEqual(r8);

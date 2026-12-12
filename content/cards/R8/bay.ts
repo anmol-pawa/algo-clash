@@ -174,4 +174,199 @@ int main() {
     answer: 0,
     explanation: "Runs can be as long as the log, and every query can ask about the same long run, so the walking is paid again each time. Two boundary searches cost O(log n) whatever the run length, for O(q log n) in total.",
   },
+  // ---- Binary search on the answer: monotone checks, min-max and max-min, counting below a value
+  {
+    id: "r8-ans-signal", kind: "mcq", region: "R8", tags: ["binary-search", "answer-search", "recognition"],
+    prompt: "A problem asks for the smallest daily budget that finishes a list of jobs, in order, within d days. Checking one budget takes a single O(n) pass. Which approach fits?",
+    choices: ["Binary search on the budget: a bigger budget never needs more days, so 'does budget b finish in time?' flips from no to yes once", "Sort the jobs and take the d-th largest", "Dynamic programming over (job, day) pairs, O(n * d)", "Try every budget from the largest job upward until one works"],
+    answer: 0,
+    explanation: "'Smallest value that works' plus a cheap, monotone check is the signal for binary search on the answer: O(n log S) with S the total work. Sorting breaks the required order, the DP is far slower for large d, and the linear scan over budgets can take S checks.",
+  },
+  {
+    id: "r8-ans-table-predict", kind: "predict", region: "R8", tags: ["binary-search", "answer-search", "greedy", "trace"],
+    prompt: "The greedy check from Ferry Ledger, run for capacities 15 to 19 with two days. What does the program print?",
+    code: `#include <iostream>
+#include <vector>
+
+bool canShip(const std::vector<int>& crates, int days, long long capacity) {
+    int used = 1;
+    long long load = 0;
+    for (const auto& w : crates) {
+        if (w > capacity) return false;
+        if (load + w > capacity) { ++used; load = 0; }
+        load += w;
+    }
+    return used <= days;
+}
+
+int main() {
+    std::vector<int> crates{7, 2, 5, 10, 8};
+    for (long long c = 15; c <= 19; ++c) std::cout << (canShip(crates, 2, c) ? 'Y' : 'n');
+    std::cout << '\\n';
+}
+`,
+    explanation: "At 15, 16 and 17 the greedy loads [7, 2, 5], then 10, then 8 needs a third crossing. At 18 it loads [7, 2, 5] and [10, 8]. Once a capacity works, every larger one does too, so the answer (18) is the first Y.",
+  },
+  {
+    id: "r8-ans-ceil-trace", kind: "trace", region: "R8", tags: ["binary-search", "answer-search", "integer-math", "trace"],
+    prompt: "Lantern Oil's check: hours needed to fill every lantern at each pour rate. Type what the program prints.",
+    code: `#include <iostream>
+#include <vector>
+
+long long hoursNeeded(const std::vector<int>& lanterns, int rate) {
+    long long hours = 0;
+    for (const auto& oil : lanterns) hours += (oil + rate - 1) / rate;  // round up
+    return hours;
+}
+
+int main() {
+    std::vector<int> lanterns{3, 6, 7, 11};
+    for (int rate : {1, 3, 4, 11}) std::cout << hoursNeeded(lanterns, rate) << ' ';
+    std::cout << '\\n';
+}
+`,
+    explanation: "Each lantern takes ceil(oil / rate) whole hours. Rate 3: 1 + 2 + 3 + 4 = 10. Rate 4: 1 + 2 + 2 + 3 = 8. At the largest lantern (11) every lantern takes one hour, so the total is the lantern count. With 8 hours available, 4 is the slowest rate that works.",
+  },
+  {
+    id: "r8-ans-bounds", kind: "mcq", region: "R8", tags: ["binary-search", "answer-search", "bounds"],
+    prompt: "Lantern Oil: n lanterns, at least n hours available. Which search range is guaranteed to contain the slowest pour rate that works, while staying small?",
+    choices: ["lo = 1, hi = the largest lantern: at that rate every lantern takes exactly one hour, and hours >= n", "lo = 0, hi = the total oil", "lo = the smallest lantern, hi = the largest lantern", "lo = 1, hi = hours"],
+    answer: 0,
+    explanation: "Any rate above the largest lantern still needs n hours, the same as the largest lantern itself, and since hours >= n that rate always works. The smallest lantern is not a valid lower bound: with plenty of hours the answer can be far below it. The hours are not a valid upper bound either: one lantern of 10^9 oil with 2 hours needs rate 5 * 10^8. Rate 0 would divide by zero.",
+  },
+  {
+    id: "r8-ans-hours-overflow", kind: "mcq", region: "R8", tags: ["binary-search", "answer-search", "overflow"],
+    prompt: "A Lantern Oil solution keeps `int hours = 0;` and adds each lantern's hours. With 10^5 lanterns of 10^9 oil each, what goes wrong when the search probes rate 1?",
+    choices: ["The true total is 10^14, which overflows int (undefined behaviour); the wrapped value can be small, so the check says rate 1 is fast enough", "Nothing: the search never probes rate 1", "Division by zero", "The loop runs 10^14 times and times out"],
+    answer: 0,
+    explanation: "The first probes are near the middle of the range, but later probes can reach small rates, where each lantern needs up to 10^9 hours. Keep the total in `long long`, or stop adding as soon as it passes the available hours.",
+  },
+  {
+    id: "r8-ans-monotone", kind: "multi", region: "R8", tags: ["binary-search", "answer-search", "monotonicity"],
+    prompt: "Which of these yes/no checks are monotone in the searched value (they flip only once), so binary search on that value is valid? Select all that apply.",
+    choices: ["'Can every crate cross in at most d trips with capacity c?' as c grows", "'Can b buoys be placed on these moorings with every pair at least g apart?' as g grows", "'Do exactly k pairs have a gap of exactly d?' as d grows", "'Are at least k grid levels at most v?' as v grows", "'Is the sum of the first m values of an array with negative numbers above T?' as m grows"],
+    answers: [0, 1, 3],
+    explanation: "More capacity never hurts, a bigger gap never helps, and the count of levels at most v never decreases, so those three flip once (the buoy check flips from yes to no). 'Exactly k pairs at exactly d' can be true for scattered d values, and a prefix sum with negative numbers can rise and fall.",
+  },
+  {
+    id: "r8-ans-maxmin-cloze", kind: "cloze", region: "R8", tags: ["binary-search", "answer-search", "max-min", "cloze"],
+    prompt: "Buoy Spacing wants the last gap that still fits. `lo` always fits and `hi` never does. Fill the blanks so the program prints `3 999999999`.",
+    template: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+bool fits(const std::vector<int>& sorted, int buoys, int gap) {
+    int placed = 1, last = sorted[0];
+    for (size_t i = 1; i < sorted.size(); ++i)
+        if (sorted[i] - last >= gap) { ++placed; last = sorted[i]; }
+    return placed >= buoys;
+}
+
+int largestMinGap(std::vector<int> moorings, int buoys) {
+    std::sort(moorings.begin(), moorings.end());
+    int lo = 0, hi = moorings.back() - moorings.front() + 1;
+    while (___) {
+        int mid = lo + (hi - lo) / 2;
+        if (fits(moorings, buoys, mid)) ___ = mid;
+        else ___ = mid;
+    }
+    return lo;
+}
+
+int main() {
+    std::cout << largestMinGap({1, 2, 3, 4, 7}, 3) << ' '
+              << largestMinGap({5, 4, 3, 2, 1, 1000000000}, 2) << '\\n';
+}
+`,
+    blanks: [["hi - lo > 1", "hi-lo>1", "lo + 1 < hi", "lo + 1 != hi"], ["lo"], ["hi"]],
+    explanation: "With 'lo fits, hi does not', the loop runs while something is strictly between them. A gap that fits becomes the new lo (look for bigger), a gap that does not becomes the new hi. When they are neighbours, lo is the largest gap that fits.",
+  },
+  {
+    id: "r8-ans-check-parsons", kind: "parsons", region: "R8", tags: ["binary-search", "answer-search", "parsons"],
+    prompt: "Order the lines so the program finds the slowest pour rate that fills every lantern within 8 hours, and prints 4.",
+    lines: [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <vector>",
+      "int main() {",
+      "    std::vector<int> lanterns{3, 6, 7, 11};",
+      "    long long limit = 8;",
+      "    int lo = 1, hi = *std::max_element(lanterns.begin(), lanterns.end());",
+      "    while (lo < hi) {",
+      "        int mid = lo + (hi - lo) / 2;",
+      "        long long hours = 0;",
+      "        for (const auto& oil : lanterns) hours += (oil + mid - 1) / mid;",
+      "        if (hours <= limit) hi = mid;",
+      "        else lo = mid + 1;",
+      "    }",
+      "    std::cout << lo << '\\n';",
+      "}",
+    ],
+    explanation: "The range [1, largest lantern] always holds the answer. Each probe computes the hours at rate mid; if they fit, mid may be the answer (hi = mid), otherwise every slower rate fails too (lo = mid + 1).",
+  },
+  {
+    id: "r8-ans-count-trace", kind: "trace", region: "R8", tags: ["binary-search", "answer-search", "counting", "matrix", "trace"],
+    prompt: "`countAtMost` walks a staircase through a grid sorted by rows and columns. Type what the program prints.",
+    code: `#include <iostream>
+#include <vector>
+
+// How many levels are <= v? Rows and columns are non-decreasing.
+long long countAtMost(const std::vector<std::vector<int>>& g, int v) {
+    int n = static_cast<int>(g.size()), row = n - 1;
+    long long count = 0;
+    for (int col = 0; col < n; ++col) {
+        while (row >= 0 && g[row][col] > v) --row;
+        count += row + 1;
+    }
+    return count;
+}
+
+int main() {
+    std::vector<std::vector<int>> g{{1, 4, 9}, {3, 8, 10}, {5, 11, 15}};
+    for (int v : {0, 4, 8, 15}) std::cout << countAtMost(g, v) << ' ';
+    int lo = 1, hi = 15;                  // smallest v with at least 5 levels <= v
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (countAtMost(g, mid) >= 5) hi = mid;
+        else lo = mid + 1;
+    }
+    std::cout << "| " << lo << '\\n';
+}
+`,
+    explanation: "Levels at most 4 are 1, 3, 4; at most 8 add 5 and 8. The search returns the smallest v whose count reaches 5, which is 8: the 5th smallest level. The row pointer only moves up, so each count is O(n).",
+  },
+  {
+    id: "r8-ans-in-grid", kind: "mcq", region: "R8", tags: ["binary-search", "answer-search", "k-th-smallest"],
+    prompt: "Grid Rank searches every integer v in [min, max] for the smallest v with countAtMost(v) >= k. Most integers are not grid levels. Why is the result always a real level?",
+    choices: ["If v were not a level, countAtMost(v - 1) would equal countAtMost(v), so v - 1 would also pass and v would not be the smallest", "Because the search only probes values that appear on the diagonal", "It is not; the code must snap the result to the nearest level afterwards", "Because the grid's rows are sorted, every integer between min and max is a level"],
+    answer: 0,
+    explanation: "The count only changes at values that are in the grid. The smallest passing v is where the count first reaches k, so it is exactly where some level sits. No snapping step is needed.",
+  },
+  {
+    id: "r8-ans-max-error", kind: "compilerError", region: "R8", tags: ["binary-search", "answer-search", "types", "compiler-errors"],
+    prompt: "This search setup does not compile. What is the cause?",
+    code: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> crates{3, 1, 4, 1, 5};
+    int heaviest = 0;
+    long long total = 0;
+    for (const auto& w : crates) { heaviest = std::max(heaviest, w); total += w; }
+    long long lo = std::max(heaviest, total / 5);
+    std::cout << lo << ' ' << total << '\\n';
+}
+`,
+    choices: ["`std::max` takes two arguments of the same type; `int` and `long long` do not deduce one T. Write `std::max<long long>(heaviest, total / 5)`", "`std::max` cannot be called inside a loop", "`total / 5` is a double", "`const auto&` cannot bind to an `int` in the vector"],
+    answer: 0,
+    explanation: "`std::max(const T&, const T&)` deduces T from both arguments, and int vs long long is a conflict, so no overload matches. Mixing int bounds with long long totals is common in answer searches; give the template argument explicitly or make both values `long long`.",
+  },
+  {
+    id: "r8-ans-gap-cost", kind: "mcq", region: "R8", tags: ["binary-search", "answer-search", "complexity", "gap-rank"],
+    prompt: "Gap Rank: n = 10^5 marks with values up to 10^6, return the k-th smallest gap over all pairs. What does the value search cost, and why not list the pairs?",
+    choices: ["O(n log n + n log W) with W the value range: about 20 window counts of O(n) each. Listing all pairs is about 5 * 10^9 gaps, too slow and too much memory", "O(n^2), the same as listing the pairs", "O(k log n) with a heap, which is always faster", "O(n log n): the sort alone gives the answer"],
+    answer: 0,
+    explanation: "Sorting costs O(n log n), then each probe of the gap search counts pairs within d with a sliding window in O(n), and log2(10^6) is about 20 probes. The heap approach costs O(k log n) and k can be about 5 * 10^9.",
+  },
 ];
