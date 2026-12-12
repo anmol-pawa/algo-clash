@@ -1,0 +1,8 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,53668,a=>{"use strict";var b=a.i(43476),c=a.i(71645),d=a.i(90325),e=a.i(47659);let f=`class Solution {
+public:
+    int longestCalm(string s, int k) {
+        // at most k distinct characters
+        return 0;
+    }
+};
+`;a.s(["default",0,function(){let[a,g]=(0,c.useState)(f),[h,i]=(0,c.useState)(e.C),j="px-btn px-3 text-sm";return(0,b.jsxs)("main",{className:"mx-auto flex h-dvh max-w-3xl flex-col gap-2 px-4 py-4",children:[(0,b.jsx)("h1",{className:"font-display text-2xl text-[var(--gold)]",children:"Editor playground"}),(0,b.jsxs)("div",{className:"flex flex-wrap items-center gap-2",children:[(0,b.jsxs)("button",{className:j,onClick:()=>i({...h,theme:"night"===h.theme?"paper":"night"}),children:["Theme: ",h.theme]}),(0,b.jsx)("button",{className:j,"aria-label":"Smaller font",onClick:()=>i({...h,fontSize:Math.max(e.d,h.fontSize-1)}),children:"A−"}),(0,b.jsxs)("span",{className:"text-sm",children:[h.fontSize,"px"]}),(0,b.jsx)("button",{className:j,"aria-label":"Larger font",onClick:()=>i({...h,fontSize:Math.min(e.D,h.fontSize+1)}),children:"A+"}),(0,b.jsxs)("button",{className:j,onClick:()=>i({...h,autocomplete:!h.autocomplete}),children:["Autocomplete: ",h.autocomplete?"on":"off"]})]}),(0,b.jsx)("div",{className:"min-h-0 flex-1",children:(0,b.jsx)(d.f,{value:a,onChange:g,settings:h})}),(0,b.jsxs)("div",{id:"len",className:"text-xs opacity-70",children:[a.length," chars"]})]})}])}]);
