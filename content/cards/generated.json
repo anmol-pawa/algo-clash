@@ -823,5 +823,31 @@
   },
   "forge-quickselect-trace-negatives": {
     "output": "0 -5\n"
-  }
+  },
+  "r8-bs-signal": {},
+  "r8-bs-mids-predict": {
+    "output": "3 5 4 -> 5\n"
+  },
+  "r8-bs-probes-trace": {
+    "output": "777777 20\n"
+  },
+  "r8-bs-bounds-predict": {
+    "output": "1 4 3 4\n"
+  },
+  "r8-bs-invariant": {},
+  "r8-bs-overflow": {},
+  "r8-bs-stuck": {},
+  "r8-bs-lower-cloze": {
+    "output": "0 2 5\n"
+  },
+  "r8-bs-count-parsons": {
+    "output": "3\n"
+  },
+  "r8-bs-iterator-error": {
+    "diagnostic": "line 7: cannot convert '__gnu_cxx::__normal_iterator<int*, std::vector<int> >' to 'int' in initialization"
+  },
+  "r8-bs-floor-trace": {
+    "output": "-1 9 9 30\n"
+  },
+  "r8-bs-span": {}
 }

@@ -73,6 +73,14 @@ describe("content/lessons", () => {
     expect(used).toEqual(s2);
     expect(s2.length).toBe(15);
   });
+  it("computes the R8 binary-search listings, and every R8 card belongs to an R8 lesson", () => {
+    expect(outputs[lessonKey("r8-invariant-search", 0, 2)]).toBe("0 1 3 4 5 \n");
+    expect(outputs[lessonKey("r8-invariant-search", 1, 2)]).not.toContain("MISMATCH");
+    expect(outputs[lessonKey("r8-invariant-search", 2, 1)]).toBe("- north north south west \n");
+    const r8 = allCards.filter((c) => c.region === "R8" && c.id.startsWith("r8-")).map((c) => c.id).sort();
+    const used = allLessons.filter((l) => l.region === "R8").flatMap((l) => l.cardIds).sort();
+    expect(used).toEqual(r8);
+  });
   it("every S1 card is practised by exactly one S1 lesson", () => {
     const s1 = allCards.filter((c) => c.id.startsWith("s1-")).map((c) => c.id).sort();
     const used = allLessons.filter((l) => l.section === "S1").flatMap((l) => l.cardIds).sort();

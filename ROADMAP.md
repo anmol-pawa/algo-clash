@@ -257,6 +257,9 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D7c-2. Bisect Bay tileset on `/dev/sprites`.
     - [x] D7c-3. Bisect Bay battle/gym backdrop and overworld map.
   - [ ] D7d. Lessons (invariant-based binary search and the half-open template, binary search on the answer, rotated/peak/2D/real-valued search) and ~36 cards, one sub-box per lesson.
+    - [x] D7d-1. Lesson `r8-invariant-search` (the lo-no/hi-yes invariant with sentinels, overflow-safe mid, the half-open template, lower/upper bound, last-at-or-before via upper bound, verification inputs) and 12 cards; links safe-midpoint, shelf-rank, tide-span, harbour-log.
+    - [ ] D7d-2. Lesson `r8-answer-search` (binary search on the answer: monotone feasibility, choosing lo/hi, `long long` checks, min-max and max-min, counting below a value) and 12 cards; links ferry-ledger, lantern-oil, buoy-spacing, convoy-split, grid-rank, gap-rank.
+    - [ ] D7d-3. Lesson `r8-shaped-search` (rotated arrays, peaks, 2D matrices, partitioning two arrays, real-valued search with a fixed iteration count) and 12 cards; links turned-charts, crest-finder, chart-grid, twin-tides.
   - [ ] D7e. Forge scrolls, binary-search visualiser (lo/mid/hi with the invariant), the interactive-judge harness (probe budget ≤ ⌈log₂ n⌉) and the Bisect Sage gym, then map registration/warp from the ruins stairs/dialogue/music (one sub-box each when started).
 - [ ] D8. Sorting Steppes (R9)
 - [ ] D9. Treetop Grove (R10)
