@@ -81,6 +81,11 @@ describe("content/lessons", () => {
     expect(outputs[lessonKey("r8-answer-search", 0, 2)]).toBe("11 no   12 no   13 no   14 yes  15 yes  16 yes  \n14 2000000000\n");
     expect(outputs[lessonKey("r8-answer-search", 1, 2)]).toBe("1 yes  2 yes  3 yes  4 no   5 no   \n3 999999999\n");
     expect(outputs[lessonKey("r8-answer-search", 2, 2)]).toBe("15 pairs, k = 1, 5, 15: 0 3 14 ok\n");
+    // Shaped search: the outputs match Turned Charts, Crest Finder, Chart Grid and Twin Tides examples and the brute-force checks.
+    expect(outputs[lessonKey("r8-shaped-search", 0, 2)]).toBe("pivot 3: 4 0 2 3 -1 -1 ok\n0 1\n");
+    expect(outputs[lessonKey("r8-shaped-search", 1, 3)]).toBe("3 2 0 0 \n1,1 0,0 2,2 -1,-1 \n");
+    expect(outputs[lessonKey("r8-shaped-search", 2, 2)]).toBe("4 3.5 5 -0.5 5 ok\n");
+    expect(outputs[lessonKey("r8-shaped-search", 2, 4)]).toBe("1.414213562 0.500000000 1000000.000000000 ok\n");
     const r8 = allCards.filter((c) => c.region === "R8" && c.id.startsWith("r8-")).map((c) => c.id).sort();
     const used = allLessons.filter((l) => l.region === "R8").flatMap((l) => l.cardIds).sort();
     expect(used).toEqual(r8);

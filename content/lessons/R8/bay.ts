@@ -268,4 +268,192 @@ int main() {
       },
     ],
   },
+  {
+    id: "r8-shaped-search", region: "R8", section: "R8",
+    title: "Binary search on shaped data",
+    summary: "Some inputs are not sorted, but they have a shape that still lets one probe rule out half of what is left: a sorted array that was cut and swapped, a single rise and fall, a grid filled row by row, a cut through two sorted arrays, or a smooth function over real numbers. Find the yes/no question the shape gives you, and the boundary search from the first lesson does the rest.",
+    cardIds: ["r8-shp-signal", "r8-shp-pivot-predict", "r8-shp-compare-hi", "r8-shp-dups", "r8-shp-peak-trace", "r8-shp-peak-facts", "r8-shp-flat-trace", "r8-shp-staircase", "r8-shp-cut-cloze", "r8-shp-real-parsons", "r8-shp-eps-loop", "r8-shp-greater-error"],
+    problemIds: ["turned-charts", "crest-finder", "chart-grid", "twin-tides"],
+    pages: [
+      {
+        title: "Rotated arrays: find the drop once",
+        blocks: [
+          { kind: "text", text: "Turned Charts gives a strictly increasing array that was cut once and had its two parts swapped, such as `[40, 55, 70, 5, 12, 31]`. It is two sorted runs, and every value in the first run is larger than every value in the second. The only place the array goes down is the drop between them, and the smallest value sits right after it. Find that index (the rotation point) once, and every lookup becomes a plain lower bound inside the one run that could hold the value." },
+          { kind: "text", text: "The yes/no question is 'is `a[i] <= a[n - 1]`?'. Values in the first run are bigger than the last value, values in the second run are not, so the answers are no, no, ..., yes, yes, and the first yes is the rotation point. The loop below asks the same thing against `a[hi]`, which works because `a[hi]` always belongs to the second run: the invariant is that the minimum lies in `[lo, hi]`, and if `a[mid] > a[hi]` the drop is to the right of mid." },
+          { kind: "code", run: true, caption: "Turned Charts: one search for the rotation point, then one lower bound per lookup in the right run. Checked against a linear scan.", code: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+// Index of the smallest value in a rotated, strictly increasing array.
+// Invariant: the minimum is always inside [lo, hi].
+int rotationPoint(const std::vector<int>& a) {
+    int lo = 0, hi = static_cast<int>(a.size()) - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] > a[hi]) lo = mid + 1;  // the drop is to the right of mid
+        else hi = mid;                     // [mid, hi] is sorted: the minimum is at or left of mid
+    }
+    return lo;
+}
+
+// Index of x, or -1. [0, pivot) holds the values >= a[0]; [pivot, n) holds the smaller ones.
+int findIn(const std::vector<int>& a, int pivot, int x) {
+    bool front = pivot > 0 && x >= a[0];
+    auto first = a.begin() + (front ? 0 : pivot);
+    auto last = front ? a.begin() + pivot : a.end();
+    auto it = std::lower_bound(first, last, x);
+    return it != last && *it == x ? static_cast<int>(it - a.begin()) : -1;
+}
+
+int main() {
+    std::vector<int> a{40, 55, 70, 5, 12, 31};
+    int pivot = rotationPoint(a);
+    std::cout << "pivot " << pivot << ':';
+    bool same = true;
+    for (int x : {12, 40, 70, 5, 6, 99}) {
+        int i = findIn(a, pivot, x);
+        auto seen = std::find(a.begin(), a.end(), x);
+        same = same && i == (seen == a.end() ? -1 : static_cast<int>(seen - a.begin()));
+        std::cout << ' ' << i;
+    }
+    std::cout << (same ? " ok" : " MISMATCH") << '\\n';
+    std::cout << rotationPoint({5, 12, 31}) << ' ' << rotationPoint({9, 2}) << '\\n';
+}
+` },
+          { kind: "text", text: "Both searches are O(log n), so q lookups cost O(log n) for the pivot plus O(q log n). The common one-pass variant (at each mid, decide which half is sorted and whether x lies inside it) has the same cost but more branches to get wrong; finding the pivot first splits the problem into two pieces you already know." },
+          { kind: "pitfall", title: "Duplicates break the comparison", text: "With repeated values, `a[mid] == a[hi]` says nothing about where the drop is: in `[1, 1, 1, 0, 1]` it is right of mid, in `[1, 0, 1, 1, 1]` it is left. The only safe move is `--hi` (a[hi] has a copy at mid, so the minimum survives), and on an array of equal values with one dip that makes the search O(n). Turned Charts promises distinct values; say out loud that you rely on it." },
+          { kind: "interview", text: "Say why you compare with `a[hi]` and not `a[lo]`: when the array was not rotated at all, `a[mid] >= a[lo]` is true everywhere and cannot tell 'the drop is to the right' from 'there is no drop'. The last element is always in the second run, so it never has that problem." },
+        ],
+      },
+      {
+        title: "Peaks and grids",
+        blocks: [
+          { kind: "text", text: "Crest Finder's readings strictly rise to one crest, then strictly fall. Compare a reading with its right neighbour: if `w[mid] < w[mid + 1]` the wave is still climbing, so the crest is to the right; otherwise mid is on the crest or past it. That is a no-then-yes question again, and its first yes is the crest. Because mid rounds down and the loop runs only while `lo < hi`, `mid + 1` is always a real index." },
+          { kind: "text", text: "The same test finds a local peak in any array with no two equal neighbours (pretend the values outside the array are minus infinity): walking uphill from mid must reach a peak before it falls off the end, so the half you keep always contains one. That is the classic 'find a peak' question. It does not find the global maximum of an arbitrary array, only on a single mountain, where the only peak is the crest." },
+          { kind: "text", text: "Once the crest is known, each slope is sorted on its own: the rising one increasing, the falling one decreasing. Crest Finder wants the smallest index of a height, so it searches the rising slope first with `lower_bound`, and only if that misses, the falling slope with `lower_bound(..., h, std::greater<int>())`, which treats 'bigger' as 'earlier'." },
+          { kind: "code", run: true, caption: "The crest by the slope test, and Chart Grid's row-by-row grid searched as one flat sorted list.", code: `#include <iostream>
+#include <vector>
+
+// The crest of a strict rise then strict fall. Invariant: the crest is in [lo, hi].
+int crest(const std::vector<int>& w) {
+    int lo = 0, hi = static_cast<int>(w.size()) - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;           // mid < hi, so mid + 1 is a real index
+        if (w[mid] < w[mid + 1]) lo = mid + 1;  // still climbing
+        else hi = mid;                          // falling, or on the crest
+    }
+    return lo;
+}
+
+// Rows strictly increase and each row starts above the previous row's end,
+// so cell k of the flat list is g[k / cols][k % cols]. Lower bound over [0, rows * cols).
+void locate(const std::vector<std::vector<int>>& g, int x) {
+    const int rows = static_cast<int>(g.size()), cols = static_cast<int>(g[0].size());
+    int lo = 0, hi = rows * cols;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (g[mid / cols][mid % cols] < x) lo = mid + 1;
+        else hi = mid;
+    }
+    if (lo < rows * cols && g[lo / cols][lo % cols] == x) std::cout << lo / cols << ',' << lo % cols << ' ';
+    else std::cout << "-1,-1 ";
+}
+
+int main() {
+    for (const auto& w : std::vector<std::vector<int>>{{1, 4, 8, 9, 6, 4, 2}, {3, 5, 7}, {9, 4, 1}, {6}})
+        std::cout << crest(w) << ' ';
+    std::cout << '\\n';
+    std::vector<std::vector<int>> chart{{2, 5, 8}, {11, 14, 20}, {23, 30, 41}};
+    for (int x : {14, 2, 41, 9}) locate(chart, x);
+    std::cout << '\\n';
+}
+` },
+          { kind: "text", text: "Chart Grid's grid reads as one sorted list row by row, so it is just an array stored in two dimensions: index k maps to row `k / cols` and column `k % cols`, and the search is O(log(m n)). A grid whose rows and columns are sorted separately (Grid Rank's) does not read as a sorted list: `[[1, 4], [2, 5]]` reads 1, 4, 2, 5. To find a value there, walk the staircase from the top-right corner (left if too big, down if too small, O(m + n)) or binary search each row (O(m log n))." },
+          { kind: "pitfall", title: "Index arithmetic in a flattened grid", text: "Divide and take the remainder by the number of columns, never the number of rows: with 3 rows and 4 columns, cell 7 is row 1, column 3. And keep `rows * cols` within `int` (here it is at most 10^5); for larger grids compute it in `long long`." },
+        ],
+      },
+      {
+        title: "Cutting two arrays, and searching real numbers",
+        blocks: [
+          { kind: "text", text: "Twin Tides asks for the median of two sorted lists without merging them. Think of the answer as a cut: take `i` values from the front of a and `j` from the front of b so that together they are the lower half, `i + j = (m + n + 1) / 2`. Choosing i fixes j. The cut is right when every value on the left is at most every value on the right, and since each list is sorted that is just two checks: `a[i - 1] <= b[j]` and `b[j - 1] <= a[i]`." },
+          { kind: "text", text: "If `a[i - 1] > b[j]`, the cut took too many values from a, so every larger i fails too: search left. If `b[j - 1] > a[i]`, it took too few: search right. So the bad cuts on each side are monotone, and binary search over i finds the good one. Search the shorter list so that j always stays between 0 and the longer list's size; that also makes the cost O(log min(m, n)). Missing neighbours at either end become sentinels: minus infinity on the left, plus infinity on the right." },
+          { kind: "code", run: true, caption: "The median of two sorted lists by binary searching the cut, checked against merging them.", code: `#include <algorithm>
+#include <climits>
+#include <iostream>
+#include <vector>
+
+// Median of a and b together (not both empty), in O(log min(m, n)).
+double median(const std::vector<int>& a, const std::vector<int>& b) {
+    if (a.size() > b.size()) return median(b, a);  // cut the shorter list
+    const int m = static_cast<int>(a.size()), n = static_cast<int>(b.size());
+    const int leftSize = (m + n + 1) / 2;          // the left half keeps the extra value
+    int lo = 0, hi = m;
+    while (lo <= hi) {
+        int i = lo + (hi - lo) / 2, j = leftSize - i;
+        int aLeft = i > 0 ? a[i - 1] : INT_MIN, aRight = i < m ? a[i] : INT_MAX;
+        int bLeft = j > 0 ? b[j - 1] : INT_MIN, bRight = j < n ? b[j] : INT_MAX;
+        if (aLeft > bRight) hi = i - 1;            // took too many from a
+        else if (bLeft > aRight) lo = i + 1;       // took too few from a
+        else {
+            int leftMax = std::max(aLeft, bLeft);
+            if ((m + n) % 2 == 1) return leftMax;
+            return (static_cast<double>(leftMax) + std::min(aRight, bRight)) / 2.0;
+        }
+    }
+    return 0.0;  // unreachable: some cut always passes both checks
+}
+
+double mergedMedian(std::vector<int> a, const std::vector<int>& b) {
+    a.insert(a.end(), b.begin(), b.end());
+    std::sort(a.begin(), a.end());
+    const size_t s = a.size();
+    return s % 2 == 1 ? a[s / 2] : (static_cast<double>(a[s / 2 - 1]) + a[s / 2]) / 2.0;
+}
+
+int main() {
+    std::vector<std::pair<std::vector<int>, std::vector<int>>> cases{
+        {{1, 3, 8}, {2, 4, 9, 10}}, {{1, 3, 8}, {2, 4, 9}}, {{}, {5}}, {{-4, -1, 6}, {0}}, {{5, 5}, {5, 5, 5}}};
+    bool same = true;
+    for (const auto& [a, b] : cases) {
+        double got = median(a, b);
+        same = same && got == mergedMedian(a, b);
+        std::cout << got << ' ';
+    }
+    std::cout << (same ? "ok" : "MISMATCH") << '\\n';
+}
+` },
+          { kind: "text", text: "The last shape is a real-valued answer: the x where a rising function reaches a target, such as a square root. The search is the same, with `lo = mid` and `hi = mid` (no plus or minus one, there is no 'next' real number). Do not loop until `hi - lo` is below some epsilon. Run a fixed number of halvings instead: each one halves the gap, and 100 of them shrink any starting range of doubles down to neighbouring values." },
+          { kind: "code", run: true, caption: "A square root by 100 halvings, compared with std::sqrt.", code: `#include <algorithm>
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+
+// The x >= 0 with x * x == c. Invariant: lo * lo < c <= hi * hi (or the range has collapsed).
+double squareRoot(double c) {
+    double lo = 0.0, hi = std::max(1.0, c);
+    for (int step = 0; step < 100; ++step) {  // a fixed count: always terminates
+        double mid = lo + (hi - lo) / 2;
+        if (mid * mid < c) lo = mid;
+        else hi = mid;
+    }
+    return hi;
+}
+
+int main() {
+    bool close = true;
+    std::cout << std::fixed << std::setprecision(9);
+    for (double c : {2.0, 0.25, 1e12}) {
+        double r = squareRoot(c);
+        close = close && std::abs(r - std::sqrt(c)) <= 1e-9 * std::max(1.0, std::sqrt(c));
+        std::cout << r << ' ';
+    }
+    std::cout << (close ? "ok" : "FAR") << '\\n';
+}
+` },
+          { kind: "pitfall", title: "An epsilon loop can run forever", text: "Doubles near 10^9 are about 1.2 * 10^-7 apart, so with a gap test like `hi - lo > 1e-9` the gap can never get that small: mid rounds to lo or hi and nothing changes. A fixed count of 100 halvings always ends, and costs 100 checks. If the problem allows an absolute error, compare the final gap with it after the loop, not as the loop condition." },
+          { kind: "interview", text: "For Twin Tides, say the cut definition first ('i from a, leftSize - i from b, every left value at most every right value'), then the two checks and which way each one moves i, then the sentinels for empty sides. Interviewers usually stop people who start with index juggling; the cut picture is what they want to hear." },
+        ],
+      },
+    ],
+  },
 ];
