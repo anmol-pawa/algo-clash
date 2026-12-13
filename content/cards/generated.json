@@ -873,5 +873,29 @@
   "r8-ans-max-error": {
     "diagnostic": "line 10: no matching function for call to 'max(int&, long long int)'"
   },
-  "r8-ans-gap-cost": {}
+  "r8-ans-gap-cost": {},
+  "r8-shp-signal": {},
+  "r8-shp-pivot-predict": {
+    "output": "4 0 1 0 3 \n"
+  },
+  "r8-shp-compare-hi": {},
+  "r8-shp-dups": {},
+  "r8-shp-peak-trace": {
+    "output": "4 2 3 -> 4\n"
+  },
+  "r8-shp-peak-facts": {},
+  "r8-shp-flat-trace": {
+    "output": "1,2 2,1 2,0 1,3 -> 2,0\n"
+  },
+  "r8-shp-staircase": {},
+  "r8-shp-cut-cloze": {
+    "output": "4 3.5 -0.5\n"
+  },
+  "r8-shp-real-parsons": {
+    "output": "1.414214\n"
+  },
+  "r8-shp-eps-loop": {},
+  "r8-shp-greater-error": {
+    "diagnostic": "line 8: expected primary-expression before ')' token"
+  }
 }

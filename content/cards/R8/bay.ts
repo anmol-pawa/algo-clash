@@ -369,4 +369,184 @@ int main() {
     answer: 0,
     explanation: "Sorting costs O(n log n), then each probe of the gap search counts pairs within d with a sliding window in O(n), and log2(10^6) is about 20 probes. The heap approach costs O(k log n) and k can be about 5 * 10^9.",
   },
+  // ---- Shaped search: rotated arrays, peaks, grids, two-array cuts, real values
+  {
+    id: "r8-shp-signal", kind: "mcq", region: "R8", tags: ["binary-search", "rotated-array", "recognition"],
+    prompt: "A strictly increasing array was cut once and its two parts swapped. You must answer many lookups. Which plan gives O(log n) per lookup?",
+    choices: ["Find the rotation point once with a binary search, then run a lower bound inside the one sorted run that could hold the value", "Call `std::lower_bound` on the whole array: the rotation keeps most of it sorted", "Scan linearly per lookup: binary search needs a fully sorted array", "Call `std::rotate` to undo the cut before every lookup"],
+    answer: 0,
+    explanation: "The array is two sorted runs, and the first run's values are all bigger than the second's. One O(log n) search finds where the second run starts; after that each lookup is a plain lower bound in one run. A lower bound over the whole array is not valid because the array is not sorted, and rotating or scanning is O(n) per lookup.",
+  },
+  {
+    id: "r8-shp-pivot-predict", kind: "predict", region: "R8", tags: ["binary-search", "rotated-array", "trace"],
+    prompt: "`rotationPoint` returns the index of the smallest value. What does the program print?",
+    code: `#include <iostream>
+#include <vector>
+
+int rotationPoint(const std::vector<int>& a) {
+    int lo = 0, hi = static_cast<int>(a.size()) - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] > a[hi]) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+int main() {
+    for (const auto& a : std::vector<std::vector<int>>{{4, 5, 6, 7, 0, 1, 2}, {1, 2, 3}, {2, 1}, {7}, {3, 4, 5, 1, 2}})
+        std::cout << rotationPoint(a) << ' ';
+    std::cout << '\\n';
+}
+`,
+    explanation: "Each result is where the second sorted run starts: index 4 for the 0, index 0 when nothing was rotated, index 1 for `{2, 1}`, 0 for a single value, and index 3 for the 1. A mid bigger than a[hi] is in the first run, so the drop is to its right.",
+  },
+  {
+    id: "r8-shp-compare-hi", kind: "mcq", region: "R8", tags: ["binary-search", "rotated-array", "verification"],
+    prompt: "A teammate rewrites the rotation-point loop to compare with the left end: `if (a[mid] >= a[lo]) lo = mid + 1; else hi = mid;`. Which input makes it return the wrong index?",
+    choices: ["`[1, 2, 3, 4, 5]`: nothing is rotated, every mid passes `a[mid] >= a[lo]`, and lo walks to the last index (the maximum)", "`[4, 5, 1, 2, 3]`", "`[2, 1]`", "None: comparing with a[lo] and with a[hi] are equivalent"],
+    answer: 0,
+    explanation: "On the unrotated array the left-end test is true everywhere, so it cannot tell 'the drop is to the right' from 'there is no drop' and returns 4. On both rotated inputs it happens to land on the minimum. The last element always belongs to the second run, which is why the reference compares with a[hi].",
+  },
+  {
+    id: "r8-shp-dups", kind: "mcq", region: "R8", tags: ["binary-search", "rotated-array", "duplicates", "complexity"],
+    prompt: "Turned Charts promises distinct values. If repeats were allowed, as in `[1, 1, 1, 0, 1]`, what happens to the rotation-point search?",
+    choices: ["When `a[mid] == a[hi]` the test cannot tell which side holds the drop; the safe move is `--hi`, which makes the worst case O(n)", "Nothing: the same loop still returns the minimum in O(log n)", "The loop never ends", "Switch to `upper_bound` and it stays O(log n)"],
+    answer: 0,
+    explanation: "The unchanged loop returns 0 on `[1, 1, 1, 0, 1]` (it moves hi left past the 0), and `[1, 0, 1, 1, 1]` has the same mid and hi values with the drop on the other side. Dropping only hi keeps the minimum inside the range, because a[hi] has a copy at mid, but an array of equal values with one dip forces about n steps.",
+  },
+  {
+    id: "r8-shp-peak-trace", kind: "trace", region: "R8", tags: ["binary-search", "peak", "trace"],
+    prompt: "The crest search prints every index it probes. Type what the program prints.",
+    code: `#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> w{1, 3, 7, 12, 15, 11, 6, 2, 0};
+    int lo = 0, hi = static_cast<int>(w.size()) - 1;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        std::cout << mid << ' ';
+        if (w[mid] < w[mid + 1]) lo = mid + 1;
+        else hi = mid;
+    }
+    std::cout << "-> " << lo << '\\n';
+}
+`,
+    explanation: "Index 4 (15) is above its right neighbour, so the crest is at or left of it. Index 2 (7) and then index 3 (12) are still climbing, so lo moves past them and meets hi at 4.",
+  },
+  {
+    id: "r8-shp-peak-facts", kind: "multi", region: "R8", tags: ["binary-search", "peak"],
+    prompt: "The slope test `if (a[mid] < a[mid + 1]) lo = mid + 1; else hi = mid;` runs while `lo < hi`, starting at 0 and n - 1. Which statements are true? Select all that apply.",
+    choices: ["`mid + 1` is always a valid index inside the loop, because mid rounds down and mid < hi", "On any array with no two equal neighbours it returns a local peak, if values outside the array count as minus infinity", "On any array it returns the index of the global maximum", "It only terminates if the array rises once and then falls once", "On a strict rise followed by a strict fall it returns the crest"],
+    answers: [0, 1, 4],
+    explanation: "Moving towards the larger neighbour keeps a peak inside [lo, hi], so the search always ends on a local peak. On a single mountain the only local peak is the crest. On `[1, 9, 2, 3, 4, 5, 0]` it climbs right from the middle and returns index 5 (value 5), not the 9, so it does not promise the global maximum. The range shrinks every step, so it always terminates.",
+  },
+  {
+    id: "r8-shp-flat-trace", kind: "trace", region: "R8", tags: ["binary-search", "matrix", "trace"],
+    prompt: "Chart Grid's lower bound over a 3 x 4 grid read row by row. The program prints each probed cell as row,col. Type what it prints.",
+    code: `#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> g{{1, 3, 5, 7}, {10, 11, 16, 20}, {23, 30, 34, 60}};
+    const int cols = 4;
+    int lo = 0, hi = 12, x = 23;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        std::cout << mid / cols << ',' << mid % cols << ' ';
+        if (g[mid / cols][mid % cols] < x) lo = mid + 1;
+        else hi = mid;
+    }
+    std::cout << "-> " << lo / cols << ',' << lo % cols << '\\n';
+}
+`,
+    explanation: "Flat index k is row k / 4, column k % 4. The probes are k = 6 (16, too small), 9 (30), 8 (23, which may be the answer) and 7 (20, too small), so lo stops at 8: row 2, column 0.",
+  },
+  {
+    id: "r8-shp-staircase", kind: "mcq", region: "R8", tags: ["binary-search", "matrix", "recognition"],
+    prompt: "Grid Rank's grid has sorted rows and sorted columns, but a row can start below the previous row's end. Why can't you search it as one flat sorted list, as in Chart Grid?",
+    choices: ["Read row by row it is not sorted (`[[1, 4], [2, 5]]` reads 1, 4, 2, 5), so a flat search can discard the half that holds the value. Walk the staircase from the top-right corner in O(m + n), or binary search each row in O(m log n)", "It can: only the index arithmetic changes", "Flattening only works on square grids", "Its values may repeat, and binary search needs distinct values"],
+    answer: 0,
+    explanation: "The flat trick needs the whole grid to be one sorted sequence, which Chart Grid guarantees (each row starts above the previous row's end). With rows and columns sorted separately, use the staircase: from the top-right, a value too big rules out its column and a value too small rules out its row. Duplicates are fine for lower-bound searches.",
+  },
+  {
+    id: "r8-shp-cut-cloze", kind: "cloze", region: "R8", tags: ["binary-search", "two-arrays", "median", "cloze"],
+    prompt: "Twin Tides' cut search over the shorter list a: i values from a and the rest of the left half from b. Fill the blanks so the program prints `4 3.5 -0.5`.",
+    template: `#include <algorithm>
+#include <climits>
+#include <iostream>
+#include <vector>
+
+double median(const std::vector<int>& a, const std::vector<int>& b) {
+    if (a.size() > b.size()) return median(b, a);
+    const int m = static_cast<int>(a.size()), n = static_cast<int>(b.size());
+    const int leftSize = (m + n + 1) / 2;
+    int lo = 0, hi = m;
+    while (lo <= hi) {
+        int i = lo + (hi - lo) / 2, j = ___;
+        int aLeft = i > 0 ? a[i - 1] : INT_MIN, aRight = i < m ? a[i] : INT_MAX;
+        int bLeft = j > 0 ? b[j - 1] : INT_MIN, bRight = j < n ? b[j] : INT_MAX;
+        if (aLeft > bRight) ___;
+        else if (bLeft > aRight) ___;
+        else {
+            int leftMax = std::max(aLeft, bLeft);
+            if ((m + n) % 2 == 1) return leftMax;
+            return (static_cast<double>(leftMax) + std::min(aRight, bRight)) / 2.0;
+        }
+    }
+    return 0.0;
+}
+
+int main() {
+    std::cout << median({1, 3, 8}, {2, 4, 9, 10}) << ' ' << median({1, 3, 8}, {2, 4, 9}) << ' '
+              << median({-4, -1, 6}, {0}) << '\\n';
+}
+`,
+    blanks: [["leftSize - i", "(m + n + 1) / 2 - i"], ["hi = i - 1", "hi=i-1"], ["lo = i + 1", "lo=i+1"]],
+    explanation: "Choosing i fixes j, because the left half always has leftSize values. If a's last left value is bigger than b's first right value, the cut took too many from a, so i must shrink; if b's last left value is bigger than a's first right value, it took too few. When both checks pass, the median comes from the values next to the cut.",
+  },
+  {
+    id: "r8-shp-real-parsons", kind: "parsons", region: "R8", tags: ["binary-search", "real-valued", "parsons"],
+    prompt: "Order the lines so the program finds the square root of 2 with a fixed number of halvings and prints `1.414214`.",
+    lines: [
+      "#include <iomanip>",
+      "#include <iostream>",
+      "int main() {",
+      "    double c = 2.0, lo = 0.0, hi = 2.0;",
+      "    for (int step = 0; step < 100; ++step) {",
+      "        double mid = lo + (hi - lo) / 2;",
+      "        if (mid * mid < c) lo = mid;",
+      "        else hi = mid;",
+      "    }",
+      "    std::cout << std::fixed << std::setprecision(6) << hi << '\\n';",
+      "}",
+    ],
+    explanation: "Over real numbers there is no 'mid + 1', so both ends move to mid. The invariant is lo * lo < c <= hi * hi, and 100 halvings shrink the range [0, 2] to neighbouring doubles, so the loop needs no epsilon test.",
+  },
+  {
+    id: "r8-shp-eps-loop", kind: "mcq", region: "R8", tags: ["binary-search", "real-valued", "floating-point"],
+    prompt: "`double lo = 0, hi = 2e9; while (hi - lo > 1e-9) { double mid = (lo + hi) / 2; if (ok(mid)) hi = mid; else lo = mid; }` hangs when the answer is near 10^9. Why?",
+    choices: ["Neighbouring doubles near 10^9 are about 1.2 * 10^-7 apart, so hi - lo can never drop below 1e-9: mid rounds to lo or hi and the loop stops making progress. Run a fixed number of halvings (about 100) instead", "`(lo + hi) / 2` overflows a double near 2 * 10^9", "`1e-9` is rounded to zero, so the condition is always true", "`ok(mid)` is evaluated in integer arithmetic"],
+    answer: 0,
+    explanation: "A double has 53 significant bits, so its spacing grows with its size: near 10^9 it is 2^-23. Once lo and hi are neighbours their gap is that spacing, which is bigger than 1e-9, and the midpoint equals one of them. Doubles go up to about 1.8 * 10^308, so 4 * 10^9 does not overflow.",
+  },
+  {
+    id: "r8-shp-greater-error", kind: "compilerError", region: "R8", tags: ["binary-search", "stl", "comparators", "compiler-errors"],
+    prompt: "This search on a falling slope does not compile. What is the cause?",
+    code: `#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> falling{9, 7, 4, 4, 1};
+    auto it = std::lower_bound(falling.begin(), falling.end(), 4, std::greater<int>);
+    std::cout << it - falling.begin() << '\\n';
+}
+`,
+    choices: ["`std::greater<int>` names a type, but the fourth argument must be an object: write `std::greater<int>()` or `std::greater<>{}`", "`lower_bound` cannot search a decreasing range", "`<functional>` does not declare `std::greater`", "`it - falling.begin()` cannot be printed"],
+    answer: 0,
+    explanation: "The comparator is passed by value, so it needs an instance. With `std::greater<int>()` the code compiles and prints 2: on a decreasing range, `lower_bound` with `greater` returns the first element that is not greater than 4, which is Crest Finder's falling-slope search.",
+  },
 ];
