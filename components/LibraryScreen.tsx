@@ -13,9 +13,10 @@ import { traceContainer, traceNextGreater } from "@/lib/visualiser/stack";
 import { traceFastSlow, traceMerge, traceReverse } from "@/lib/visualiser/linked";
 import { RECURSION_LIMITS, clampRecursionArg, traceRecursionTree } from "@/lib/visualiser/recursion";
 import { traceMergeSort } from "@/lib/visualiser/mergesort";
+import { ANSWER_LIMITS, traceAnswerSearch, traceBound } from "@/lib/visualiser/bisect";
 import { traceLongestDistinct, tracePairSum, traceWindowMax } from "@/lib/visualiser/window";
 
-type VisId = SortKind | "pair" | "window" | "distinct" | "hashpair" | "prefix" | "kadane" | "shortest" | "deque" | "chain" | "rolling" | "stack" | "queue" | "nextgreater" | "reverse" | "fastslow" | "merge" | "fib" | "fibMemo" | "power" | "mergesort";
+type VisId = SortKind | "pair" | "window" | "distinct" | "hashpair" | "prefix" | "kadane" | "shortest" | "deque" | "chain" | "rolling" | "stack" | "queue" | "nextgreater" | "reverse" | "fastslow" | "merge" | "fib" | "fibMemo" | "power" | "mergesort" | "lowerbound" | "upperbound" | "answersearch";
 
 interface VisDef {
   id: VisId;
@@ -77,6 +78,12 @@ const DEFS: VisDef[] = [
     blurb: "p(e) halves the exponent, which should give log e calls. Writing p(e / 2) * p(e / 2) calls it twice, and the tree doubles at every level. Both halves are identical: compute once, then square.", cost: "Two calls: O(e) calls · one call: O(log e)" },
   { id: "mergesort", title: "Merge sort: split, merge, count inversions", group: "Recursion Ruins", sample: "5 2 9 1 7 3 8 4",
     blurb: "Split [lo, hi) at mid until pieces have one element, then merge sorted halves through a shared buffer. When the right run wins, it passes every value still in the left run: that is mid - i inversions at once (Toppled Pillars).", cost: "Time O(n log n) · space O(n) · stable" },
+  { id: "lowerbound", title: "Binary search: first value >= target", group: "Bisect Bay", sample: "2 4 4 4 7 9 9 12 15", hasParam: { label: "Target", sample: 4 },
+    blurb: "The half-open template on a sorted array (sorted for you). Left of lo is proved \"no\" (a[i] < target), hi and right is proved \"yes\". Each probe turns half the unknown part into one or the other; lo == hi is the first yes (Tide Span).", cost: "Time O(log n) · space O(1)" },
+  { id: "upperbound", title: "Binary search: first value > target", group: "Bisect Bay", sample: "2 4 4 4 7 9 9 12 15", hasParam: { label: "Target", sample: 4 },
+    blurb: "The same loop with one character changed: a[mid] <= target sends lo right, so equal values join the \"no\" side. The boundary is one past the last target, and upper - lower is how many times it appears.", cost: "Time O(log n) · space O(1)" },
+  { id: "answersearch", title: "Binary search on the answer: ship within D days", group: "Bisect Bay", sample: "3 2 2 4 1 4 6 5", hasParam: { label: `Days D (1 to ${ANSWER_LIMITS.maxDays})`, sample: 3 },
+    blurb: `Crate weights (1 to ${ANSWER_LIMITS.maxWeight}) ship in order. A capacity that works keeps working when it grows, so search the capacities from the heaviest crate to the total. Each probe runs the greedy fill and counts crossings (Ferry Ledger).`, cost: "Time O(n log(sum)) · space O(1)" },
 ];
 
 function build(def: VisDef, values: number[], param: number): Trace {
@@ -99,6 +106,9 @@ function build(def: VisDef, values: number[], param: number): Trace {
     case "merge": return traceMerge(values, param);
     case "fib": case "fibMemo": case "power": return traceRecursionTree(def.id, param);
     case "mergesort": return traceMergeSort(values);
+    case "lowerbound": return traceBound("lower", values, param);
+    case "upperbound": return traceBound("upper", values, param);
+    case "answersearch": return traceAnswerSearch(values, param);
     default: return traceSort(def.id, values);
   }
 }
@@ -147,6 +157,9 @@ export default function LibraryScreen() {
           )}
           {(def.id === "fib" || def.id === "fibMemo" || def.id === "power") && clampRecursionArg(def.id, param) !== param && (
             <p className="text-sm text-amber-200" role="status" data-testid="vis-clamped">The tree stays readable up to {RECURSION_LIMITS[def.id].max}, so this run uses {clampRecursionArg(def.id, param)}.</p>
+          )}
+          {def.id === "answersearch" && (param < 1 || param > ANSWER_LIMITS.maxDays) && (
+            <p className="text-sm text-amber-200" role="status" data-testid="vis-clamped">Days run from 1 to {ANSWER_LIMITS.maxDays}, so this run uses {Math.max(1, Math.min(ANSWER_LIMITS.maxDays, param))}.</p>
           )}
           {!parsed.ok && <p className="text-sm text-red-300" role="alert" data-testid="vis-error">{parsed.error}</p>}
         </section>

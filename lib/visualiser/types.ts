@@ -1,5 +1,6 @@
 /** A visualiser is a pure function from user input to a list of frames; the UI only plays frames. */
-export type MarkKind = "compare" | "swap" | "sorted" | "found" | "inWindow" | "key";
+/** `no` / `yes`: a binary search has proved which side of the boundary this index is on. */
+export type MarkKind = "compare" | "swap" | "sorted" | "found" | "inWindow" | "key" | "no" | "yes";
 
 export interface Mark {
   index: number;
@@ -29,6 +30,20 @@ export interface Frame {
   chain?: ChainView;
   /** Optional recursion tree; when present the player draws it instead of the array. */
   tree?: TreeView;
+  /** Optional number line for a binary search on the answer, drawn above the array. */
+  range?: RangeView;
+}
+
+/** A searched answer range [min, max]: values below lo are known to fail, values from hi on are known to work. */
+export interface RangeView {
+  min: number;
+  max: number;
+  lo: number;
+  hi: number;
+  mid?: number;
+  /** Outcome of the check at mid in this frame. */
+  verdict?: "yes" | "no";
+  label: string;
 }
 
 export interface TreeNodeView {

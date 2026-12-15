@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ChainView, Frame, MarkKind, Trace, TreeView } from "@/lib/visualiser/types";
+import type { ChainView, Frame, MarkKind, RangeView, Trace, TreeView } from "@/lib/visualiser/types";
 
 const MARK_STYLE: Record<MarkKind, string> = {
   compare: "border-amber-300 bg-amber-400/30",
@@ -10,6 +10,8 @@ const MARK_STYLE: Record<MarkKind, string> = {
   found: "border-emerald-300 bg-emerald-400/50",
   inWindow: "border-sky-300 bg-sky-500/30",
   key: "border-violet-300 bg-violet-500/35",
+  no: "border-rose-400/60 bg-rose-950/60 text-rose-200/80",
+  yes: "border-cyan-300 bg-cyan-600/35",
 };
 
 function Cells({ frame }: { frame: Frame }) {
@@ -37,6 +39,8 @@ const MARK_FILL: Record<MarkKind, [string, string]> = {
   found: ["#6ee7b7", "rgba(52,211,153,0.5)"],
   inWindow: ["#7dd3fc", "rgba(14,165,233,0.3)"],
   key: ["#c4b5fd", "rgba(139,92,246,0.35)"],
+  no: ["#fb7185", "rgba(76,5,25,0.6)"],
+  yes: ["#67e8f9", "rgba(8,145,178,0.35)"],
 };
 const CW = 60; // column pitch
 const BW = 40; // box: value part 28 + next part 12
@@ -149,6 +153,40 @@ function Tree({ tree }: { tree: TreeView }) {
   );
 }
 
+/** Number line for a binary search on the answer: [min, lo) fails, [lo, hi) unknown, [hi, max] works, mid ticked. */
+function RangeBar({ range }: { range: RangeView }) {
+  const W = 320;
+  const L = 14;
+  const R = W - 14;
+  const span = Math.max(1, range.max - range.min + 1);
+  // Each candidate value owns one slot; x(v) is the left edge of its slot.
+  const x = (v: number) => L + ((v - range.min) / span) * (R - L);
+  const midColor = range.verdict === "yes" ? "#67e8f9" : range.verdict === "no" ? "#fb7185" : "#fcd34d";
+  const ticks = [...new Set([range.min, range.lo, range.hi, range.max])];
+  return (
+    <div className="flex flex-col items-center gap-1" data-testid="vis-range">
+      <svg className="block w-full max-w-xl" viewBox={`0 0 ${W} 64`} role="img"
+        aria-label={`${range.label} range ${range.min} to ${range.max}: below ${range.lo} fails, ${range.hi} and above works${range.lo < range.hi ? `, ${range.lo} to ${range.hi - 1} unknown` : ""}${range.mid !== undefined ? `, probing ${range.mid}` : ""}`}>
+        <rect x={L} y={22} width={R - L} height={14} fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.45)" strokeWidth={1} />
+        {range.lo > range.min && <rect x={x(range.min)} y={22} width={x(range.lo) - x(range.min)} height={14} fill="rgba(76,5,25,0.85)" stroke="#fb7185" strokeWidth={1} data-zone="no" />}
+        <rect x={x(range.hi)} y={22} width={x(range.max + 1) - x(range.hi)} height={14} fill="rgba(8,145,178,0.55)" stroke="#67e8f9" strokeWidth={1} data-zone="yes" />
+        {range.mid !== undefined && (
+          <g data-zone="mid">
+            <rect x={x(range.mid)} y={18} width={Math.max(2, x(range.mid + 1) - x(range.mid))} height={22} fill={midColor} />
+            <text x={Math.min(R - 20, Math.max(L + 20, x(range.mid)))} y={12} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize={11} fill={midColor}>mid {range.mid}</text>
+          </g>
+        )}
+        {ticks.map((t, k) => (
+          <text key={t} x={Math.min(R, Math.max(L, x(t) + (t === range.max ? x(range.max + 1) - x(range.max) : 0)))} y={50 + (k % 2) * 11} textAnchor={t === range.max ? "end" : t === range.min ? "start" : "middle"} fontFamily="ui-monospace, monospace" fontSize={10} fill="#e5e7eb">
+            {t === range.lo && t === range.hi ? `lo=hi ${t}` : t === range.lo ? `lo ${t}` : t === range.hi ? `hi ${t}` : t}
+          </text>
+        ))}
+      </svg>
+      <p className="text-center text-[10px] opacity-70">Red: known to fail. Grey: unknown. Cyan: known to work. The answer is the left edge of cyan.</p>
+    </div>
+  );
+}
+
 function Table({ frame }: { frame: Frame }) {
   if (!frame.table?.length) return null;
   return (
@@ -180,7 +218,11 @@ export default function VisualiserPlayer({ trace }: { trace: Trace }) {
   const frame = trace.frames[at]!;
   return (
     <section className="panel flex flex-col gap-3 p-3" data-testid="vis-player" aria-label="Visualiser">
+      {frame.range && <RangeBar range={frame.range} />}
       {frame.tree ? <Tree tree={frame.tree} /> : frame.chain ? <Chain chain={frame.chain} /> : <Cells frame={frame} />}
+      {frame.marks.some((m) => m.kind === "no" || m.kind === "yes") && (
+        <p className="text-center text-[10px] opacity-70" data-testid="vis-bisect-legend">Red: proved &quot;no&quot; (left of lo). Cyan: proved &quot;yes&quot; (hi and right). Plain: still unknown. Amber: the probe.</p>
+      )}
       <Table frame={frame} />
       {frame.state && (
         <p className="text-center font-mono text-xs" data-testid="vis-state">

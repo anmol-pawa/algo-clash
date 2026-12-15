@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseNumbers } from "@/lib/visualiser/parse";
 import { clampRecursionArg, recursionCallCount, traceRecursionTree } from "@/lib/visualiser/recursion";
 import { mergeSortInversions, traceMergeSort } from "@/lib/visualiser/mergesort";
+import { crossingGroups, maxBoundProbes, traceAnswerSearch, traceBound } from "@/lib/visualiser/bisect";
 import { traceSort, type SortKind } from "@/lib/visualiser/sort";
 import { traceLongestDistinct, tracePairSum, traceWindowMax } from "@/lib/visualiser/window";
 
@@ -366,5 +367,93 @@ describe("memo table timing", () => {
       const done = new Set(f.tree!.nodes.filter((v) => !v.memo && v.value !== undefined).map((v) => v.label));
       for (const item of memoRow.items) expect(done.has(item.split("=")[0])).toBe(true);
     }
+  });
+});
+
+describe("binary search invariant view (Bisect Bay)", () => {
+  it("lower and upper bound match a linear count, keep the no/yes shading true, and stay within ceil(log2(n + 1)) probes", () => {
+    const r = rng(808);
+    for (let t = 0; t < 500; t++) {
+      const n = Math.floor(r() * 17);
+      const a = randArr(r, n, 10);
+      const target = Math.floor(r() * 14) - 7;
+      const sorted = [...a].sort((x, y) => x - y);
+      for (const kind of ["lower", "upper"] as const) {
+        const isNo = (v: number) => (kind === "lower" ? v < target : v <= target);
+        const tr = traceBound(kind, a, target);
+        expect(tr.result).toBe(sorted.filter(isNo).length);
+        for (const f of tr.frames) {
+          expect(f.array).toEqual(sorted);
+          for (const m of f.marks) {
+            if (m.kind === "no") expect(isNo(sorted[m.index])).toBe(true);
+            if (m.kind === "yes") expect(isNo(sorted[m.index])).toBe(false);
+          }
+          for (const p of f.pointers) expect(p.index >= 0 && p.index < n).toBe(true);
+        }
+        const probes = Number(tr.frames.at(-1)!.state!.probes);
+        expect(probes).toBeLessThanOrEqual(maxBoundProbes(n));
+        expect(tr.frames.length).toBe(probes + 2);
+        // The unknown part shrinks on every probe.
+        const unknown = tr.frames.map((f) => Number(f.state!.unknown));
+        for (let k = 1; k < unknown.length - 1; k++) expect(unknown[k]).toBeLessThan(unknown[k - 1]);
+        expect(unknown.at(-1)).toBe(0);
+      }
+    }
+  });
+  it("marks the first copy of a present target as found", () => {
+    const tr = traceBound("lower", [9, 4, 4, 2, 4], 4);
+    expect(tr.result).toBe(1);
+    expect(tr.frames.at(-1)!.marks.find((m) => m.kind === "found")?.index).toBe(1);
+    expect(traceBound("upper", [9, 4, 4, 2, 4], 4).result).toBe(4);
+    expect(traceBound("lower", [], 3).result).toBe(0);
+  });
+
+  // Independent brute force: try every way to cut the crates into at most `days` contiguous runs.
+  const bestCapacity = (w: number[], days: number) => {
+    const n = w.length;
+    const pre = [0];
+    for (const x of w) pre.push(pre.at(-1)! + x);
+    // dp[k][i]: smallest possible largest run when the first i crates use exactly k runs.
+    let dp = Array.from({ length: n + 1 }, (_, i) => (i === 0 ? 0 : Infinity));
+    let best = Infinity;
+    for (let k = 1; k <= Math.min(days, n); k++) {
+      const next = Array.from({ length: n + 1 }, () => Infinity);
+      for (let i = 1; i <= n; i++) for (let j = 0; j < i; j++) next[i] = Math.min(next[i], Math.max(dp[j], pre[i] - pre[j]));
+      dp = next;
+      best = Math.min(best, dp[n]);
+    }
+    return best;
+  };
+
+  it("answer search matches a cut-every-way brute force and keeps the fail/work zones true", () => {
+    const r = rng(909);
+    for (let t = 0; t < 300; t++) {
+      const n = 1 + Math.floor(r() * 10);
+      const w = Array.from({ length: n }, () => 1 + Math.floor(r() * 20));
+      const days = 1 + Math.floor(r() * 6);
+      const tr = traceAnswerSearch(w, days);
+      expect(tr.result).toBe(bestCapacity(w, days));
+      for (const f of tr.frames) {
+        const g = f.range!;
+        expect(g.min).toBe(Math.max(...w));
+        expect(g.max).toBe(w.reduce((s, x) => s + x, 0));
+        if (g.lo > g.min) expect(crossingGroups(w, g.lo - 1).length).toBeGreaterThan(days);
+        expect(crossingGroups(w, g.hi).length).toBeLessThanOrEqual(days);
+        if (g.mid !== undefined) expect(g.verdict).toBe(crossingGroups(w, g.mid).length <= days ? "yes" : "no");
+      }
+      expect(Number(tr.frames.at(-1)!.state!.probes)).toBeLessThanOrEqual(Math.ceil(Math.log2(tr.frames[0].range!.max - tr.frames[0].range!.min + 1)) + 1);
+    }
+  });
+  it("greedy groups keep the crates in order and respect the capacity", () => {
+    const g = crossingGroups([3, 2, 2, 4, 1, 4, 6, 5], 10);
+    expect(g.flat()).toEqual([3, 2, 2, 4, 1, 4, 6, 5]);
+    expect(g).toEqual([[3, 2, 2], [4, 1, 4], [6], [5]]);
+    expect(traceAnswerSearch([3, 2, 2, 4, 1, 4, 6, 5], 3).result).toBe(11);
+  });
+  it("rejects empty or out-of-range crates and clamps days", () => {
+    expect(traceAnswerSearch([], 3).result).toBeNull();
+    expect(traceAnswerSearch([0, 3], 3).result).toBeNull();
+    expect(traceAnswerSearch([5, 5], 0).result).toBe(10);
+    expect(traceAnswerSearch([5, 5], 99).result).toBe(5);
   });
 });

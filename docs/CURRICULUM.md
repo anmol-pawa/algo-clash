@@ -313,7 +313,7 @@ Blitz cards show only a statement plus constraints, and the player picks a patte
 3. Linked-list pointer diagram.
 4. Stack/queue/monotonic stack animator.
 5. Recursion tree (with memo hits highlighted): plain and memoised Fibonacci, and the two-call fast-power bug, plus a merge-sort split/merge stepper that counts inversions (Recursion Ruins).
-6. Binary search invariant view.
+6. Binary search invariant view: the half-open lower and upper bound on a sorted array (proved-"no" cells left of lo, proved-"yes" cells from hi, at most ⌈log₂(n + 1)⌉ probes), and binary search on the answer over a capacity number line with the greedy check shown per probe (Bisect Bay).
 7. BST/heap/trie insert/delete/rotate.
 8. Graph editor + BFS/DFS/Dijkstra/topo/DSU/Kruskal/Prim animations.
 9. DP table with dependency arrows (LCS, edit distance, knapsack, LIS).
