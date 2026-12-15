@@ -897,5 +897,35 @@
   "r8-shp-eps-loop": {},
   "r8-shp-greater-error": {
     "diagnostic": "line 8: expected primary-expression before ')' token"
+  },
+  "forge-lower-bound-trace-basic": {
+    "output": "1,3 5,5 0,0 -1,-1\n"
+  },
+  "forge-lower-bound-trace-edges": {
+    "output": "0,3 -1,-1 -1,-1\n-1,-1\n"
+  },
+  "forge-lower-bound-trace-run": {
+    "output": "5000 2 3 0\n"
+  },
+  "forge-lower-bound-trace-window": {
+    "output": "[0,6) mid=3\n[0,3) mid=1\n[2,3) mid=2\nanswer 3\n"
+  },
+  "forge-lower-bound-trace-extremes": {
+    "output": "3,3 0,0 1,2 -1,-1\n"
+  },
+  "forge-answer-search-trace-basic": {
+    "output": "32 18 10\n"
+  },
+  "forge-answer-search-trace-every-day": {
+    "output": "32 18 14 10 10\n"
+  },
+  "forge-answer-search-trace-overflow": {
+    "output": "3000000000 2000000000\n"
+  },
+  "forge-answer-search-trace-check-table": {
+    "output": "5:4 6:3 7:3 8:2 9:2 -> 8\n"
+  },
+  "forge-answer-search-trace-probes": {
+    "output": "21 yes\n15 no\n18 yes\n17 no\nanswer 18\n"
   }
 }

@@ -260,7 +260,12 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D7d-1. Lesson `r8-invariant-search` (the lo-no/hi-yes invariant with sentinels, overflow-safe mid, the half-open template, lower/upper bound, last-at-or-before via upper bound, verification inputs) and 12 cards; links safe-midpoint, shelf-rank, tide-span, harbour-log.
     - [x] D7d-2. Lesson `r8-answer-search` (binary search on the answer: monotone feasibility, choosing lo/hi, `long long` checks, min-max and max-min, counting below a value) and 12 cards; links ferry-ledger, lantern-oil, buoy-spacing, convoy-split, grid-rank, gap-rank.
     - [x] D7d-3. Lesson `r8-shaped-search` (rotated arrays, peaks, 2D matrices, partitioning two arrays, real-valued search with a fixed iteration count) and 12 cards; links turned-charts, crest-finder, chart-grid, twin-tides.
-  - [ ] D7e. Forge scrolls, binary-search visualiser (lo/mid/hi with the invariant), the interactive-judge harness (probe budget ≤ ⌈log₂ n⌉) and the Bisect Sage gym, then map registration/warp from the ruins stairs/dialogue/music (one sub-box each when started).
+  - [ ] D7e. Forge scrolls, binary-search visualiser, interactive-judge harness, Bisect Sage gym, map registration, split:
+    - [x] D7e-1. Forge scrolls: Half-Open Bound (lower bound, Tide Span, CUR §4 #1) and Answer Probe (binary search on the answer, Ferry Ledger, #2), 10 native trace cards.
+    - [ ] D7e-2. Visualiser: binary-search stepper (lo/mid/hi with the invariant shading, CUR §6 #6) for an index search and an answer search.
+    - [ ] D7e-3. Interactive-judge harness: a driver mode where the solution calls a judge-provided probe (First Bad Version style), with a probe budget of at most ⌈log₂ n⌉ enforced and reported; then the Sage's interactive problem package.
+    - [ ] D7e-4. Bisect Sage gym (data + signature mechanic per GDD §5.5) wired to the bay gate door.
+    - [ ] D7e-5. Register the bay map in `WorldCanvas`, warp from the ruins stairs, encounters, NPC dialogue, story beat, music.
 - [ ] D8. Sorting Steppes (R9)
 - [ ] D9. Treetop Grove (R10)
 - [ ] D10. Heap Highlands (R11)

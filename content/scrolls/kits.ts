@@ -14,6 +14,8 @@ import { meta as hallMeta } from "../problems/R6/skyline-hall/meta";
 import { meta as relicMeta } from "../problems/R7/relic-rank/meta";
 import { meta as runeMeta } from "../problems/R7/rune-surge/meta";
 import { meta as toppledMeta } from "../problems/R7/toppled-pillars/meta";
+import { meta as ferryMeta } from "../problems/R8/ferry-ledger/meta";
+import { meta as tideMeta } from "../problems/R8/tide-span/meta";
 
 /** Everything the Forge UI needs to judge a scroll: the problem spec, statement, starter and (lazily loaded) hidden tests. */
 export interface ScrollKit {
@@ -327,6 +329,49 @@ Sorting everything works, but you only need one position. Aim for expected \`O(n
 - \`-10^9 <= relics[i] <= 10^9\`
 `;
 
+/** Equals content/problems/R8/tide-span/problem.md (tested). */
+const TIDE_STATEMENT = `# Tide Span
+
+The harbour master logs the tide gauge every hour and keeps the log sorted from the lowest reading to the highest, so equal readings sit next to each other. Captains ask the same kind of question again and again: "for which stretch of the log did the gauge read exactly \`h\`?"
+
+Given the sorted \`readings\` and a list of \`queries\`, return one pair per query. For query \`h\`, the pair is \`[first, last]\`: the smallest and the largest index \`i\` with \`readings[i] == h\`. If \`h\` never appears, the pair is \`[-1, -1]\`.
+
+The log is long and the questions are many, and a single reading can repeat for most of the log. Answer each query in \`O(log n)\`.
+
+## Examples
+
+- \`readings = [2,4,4,4,7,9], queries = [4,7,5]\` gives \`[[1,3],[4,4],[-1,-1]]\`.
+- \`readings = [3,3,3], queries = [3,1,8]\` gives \`[[0,2],[-1,-1],[-1,-1]]\`.
+- \`readings = [], queries = [6]\` gives \`[[-1,-1]]\`.
+
+## Constraints
+
+- \`0 <= readings.size() <= 100000\`, sorted in non-decreasing order
+- \`0 <= queries.size() <= 100000\`
+- \`-10^9 <= readings[i], queries[j] <= 10^9\`
+`;
+
+/** Equals content/problems/R8/ferry-ledger/problem.md (tested). */
+const FERRY_STATEMENT = `# Ferry Ledger
+
+A single ferry must carry a line of crates across the bay, and the dock ledger fixes their order: crate \`0\` goes first, then crate \`1\`, and so on. Each day the ferry makes one crossing. It loads crates from the front of the line, in order, for as long as the total weight on board stays within its **capacity**, then sails. Crates are never split or reordered.
+
+Given the crate weights \`crates\` and the number of \`days\` available, return the **smallest capacity** that gets every crate across within \`days\` crossings.
+
+## Examples
+
+- \`crates = [3,1,4,1,5,9,2,6], days = 3\` gives \`14\` (\`[3,1,4,1,5]\`, \`[9,2]\`, \`[6]\`; capacity 13 would need four crossings).
+- \`crates = [7,2,5,10,8], days = 2\` gives \`18\` (\`[7,2,5]\`, \`[10,8]\`).
+- \`crates = [4,4,4], days = 3\` gives \`4\` (one crate per crossing).
+- \`crates = [1000000000,1000000000], days = 1\` gives \`2000000000\`.
+
+## Constraints
+
+- \`1 <= crates.size() <= 100000\`
+- \`1 <= days <= crates.size()\`
+- \`1 <= crates[i] <= 10^9\`
+`;
+
 export const scrollKits: Record<string, ScrollKit> = {
   accumulate: {
     statement: POUCH_STATEMENT,
@@ -530,5 +575,33 @@ public:
     parSeconds: relicMeta.parSeconds,
     timeLimitMs: relicMeta.timeLimitMs,
     loadTests: async () => (await import("../problems/R7/relic-rank/tests.json")).default as TestCase[],
+  },
+  "lower-bound": {
+    statement: TIDE_STATEMENT,
+    starter: `class Solution {
+public:
+    vector<vector<int>> tideSpan(const vector<int>& readings, const vector<int>& queries) {
+        // write the scroll from memory
+    }
+};
+`,
+    spec: tideMeta.spec as FunctionSpec,
+    parSeconds: tideMeta.parSeconds,
+    timeLimitMs: tideMeta.timeLimitMs,
+    loadTests: async () => (await import("../problems/R8/tide-span/tests.json")).default as TestCase[],
+  },
+  "answer-search": {
+    statement: FERRY_STATEMENT,
+    starter: `class Solution {
+public:
+    long long ferryLedger(const vector<int>& crates, int days) {
+        // write the scroll from memory
+    }
+};
+`,
+    spec: ferryMeta.spec as FunctionSpec,
+    parSeconds: ferryMeta.parSeconds,
+    timeLimitMs: ferryMeta.timeLimitMs,
+    loadTests: async () => (await import("../problems/R8/ferry-ledger/tests.json")).default as TestCase[],
   },
 };
