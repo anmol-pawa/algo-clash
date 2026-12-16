@@ -23,8 +23,9 @@ describe("problem catalog", () => {
     for (const { meta } of Object.values(problemCatalog)) {
       const s = starterFor(meta.spec);
       expect(s).toContain("// TODO");
-      if (meta.spec.kind === "function") expect(s).toContain(`${meta.spec.name}(`);
-      else for (const m of meta.spec.methods) expect(s).toContain(`${m.name}(`);
+      if (meta.spec.kind !== "design") expect(s).toContain(`${meta.spec.name}(`);
+      if (meta.spec.kind === "interactive") expect(s).toContain(`// The judge provides: ${meta.spec.probe.returns} ${meta.spec.probe.name}(`);
+      if (meta.spec.kind === "design") for (const m of meta.spec.methods) expect(s).toContain(`${m.name}(`);
     }
   });
   it("every shipped problem has a complexity its editorial states", () => {

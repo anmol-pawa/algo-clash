@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { judgeProblem, type JudgeDeps } from "@/lib/judge/judge";
+import { judgeProblem, parseProbeUsage, type JudgeDeps } from "@/lib/judge/judge";
 import type { FunctionSpec } from "@/lib/judge/harness/driver";
 
 /** Native stand-in for the workers: g++ compiles, the binary runs with a timeout. Same orchestration, real programs. */
@@ -69,5 +69,58 @@ describe("judgeProblem", () => {
     expect(r.verdict).toBe("CE");
     expect(r.firstError?.line).toBeGreaterThan(0);
     expect(r.diagnostics).toContain("undefinedName");
+  });
+});
+
+describe("interactive judge (probe budget)", async () => {
+  const { meta } = await import("@/content/problems/R8/first-flood/meta");
+  const { readFileSync } = await import("node:fs");
+  const dirOf = join(process.cwd(), "content", "problems", "R8", "first-flood");
+  const src = (f: string) => readFileSync(join(dirOf, f), "utf8");
+  const cases = [
+    { input: "8\n5", expected: "5" },
+    { input: "4\n4", expected: "4" },
+    { input: "1\n1", expected: "1" },
+    { input: "2147483647\n2000000000", expected: "2000000000" },
+  ];
+  it("accepts the reference and reports the tightest probe usage", async () => {
+    const r = await judgeProblem(meta.spec, src("solution.cpp"), cases, { timeLimitMs: 2000 }, deps);
+    expect(r.verdict).toBe("AC");
+    // Every test here is tight (n = 4 uses 2 of 2, n = 1 uses 0 of 0); ties go to the most probes used.
+    expect(r.probes).toEqual({ used: 31, budget: 31, test: 3 });
+  });
+  it("rejects one probe over the budget with the judge's message", async () => {
+    const r = await judgeProblem(meta.spec, src("wrong/closed-range-extra-probe.cpp"), cases, { timeLimitMs: 2000 }, deps);
+    expect(r.verdict).toBe("WA");
+    expect(r.failedAt).toBe(1);
+    expect(r.outcomes[1].got).toBe("judge: probe budget exceeded: more than 2 calls to isFlooded (at most ceil(log2 n) calls per test)");
+    expect(r.outcomes[1].reason).toMatch(/^Rejected by the judge: probe budget exceeded/);
+  });
+  it("rejects a probe outside 1..n (the overflowing midpoint)", async () => {
+    const r = await judgeProblem(meta.spec, src("wrong/overflow-mid.cpp"), cases, { timeLimitMs: 2000 }, deps);
+    expect(r.verdict).toBe("WA");
+    expect(r.failedAt).toBe(3);
+    expect(r.outcomes[3].got).toMatch(/^judge: isFlooded\(-\d+\) is outside the allowed range$/);
+  });
+  it("stops a linear scan or a non-shrinking loop at the budget instead of timing out", async () => {
+    for (const f of ["wrong/tle-walk-every-chart.cpp", "wrong/upper-mid-loops.cpp"]) {
+      const r = await judgeProblem(meta.spec, src(f), cases, { timeLimitMs: 2000 }, deps);
+      expect(r.verdict, f).toBe("WA");
+      expect(r.outcomes[r.failedAt!].got, f).toMatch(/^judge: probe budget exceeded/);
+    }
+  });
+  it("lifts the budget only when asked (brute force in native stress)", async () => {
+    const { generateSource } = await import("@/lib/judge/harness/driver");
+    expect(generateSource(meta.spec, "", { unlimitedProbes: true })).toContain("budget = LLONG_MAX");
+    expect(generateSource(meta.spec, "")).toContain("budget = static_cast<long long>(ceilLog2(n))");
+    const r = await judgeProblem(meta.spec, src("brute.cpp"), cases.slice(0, 1), { timeLimitMs: 2000 }, deps);
+    expect(r.verdict).toBe("WA");
+  });
+});
+
+describe("parseProbeUsage", () => {
+  it("picks the test with the least slack, ignoring other stderr", () => {
+    expect(parseProbeUsage("lch-probes 3 5\nnoise\nlch-probes 4 4\nlch-probes 1 9\n")).toEqual({ used: 4, budget: 4, test: 1 });
+    expect(parseProbeUsage("")).toBeUndefined();
   });
 });

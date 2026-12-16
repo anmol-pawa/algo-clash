@@ -1,6 +1,7 @@
 /** Verdict mapping from run results to what the battle UI shows (ARCH §2.2). */
 import type { RunResult } from "./client";
 import { outputsMatch } from "./lc";
+import { JUDGE_LINE } from "./harness/driver";
 
 export type Verdict = "AC" | "WA" | "TLE" | "RE" | "CE";
 
@@ -33,7 +34,10 @@ export function judgeOne(test: TestCase, run: RunResult, opts: { floatTol?: numb
   if (run.status === "TLE") return { verdict: "TLE", wallMs: run.wallMs, reason: "Time limit exceeded: try a better complexity." };
   if (run.status === "RE") return { verdict: "RE", wallMs: run.wallMs, reason: friendlyRuntimeReason(run.detail, run.stderr) };
   if (outputsMatch(test.expected, run.stdout, opts.floatTol)) return { verdict: "AC", wallMs: run.wallMs };
-  return { verdict: "WA", wallMs: run.wallMs, got: run.stdout.trim(), expected: test.expected.trim(), reason: "Wrong answer." };
+  const got = run.stdout.trim();
+  // Interactive problems: the judge itself ended the run (over the probe budget, or an illegal probe).
+  if (got.startsWith(JUDGE_LINE)) return { verdict: "WA", wallMs: run.wallMs, got, expected: test.expected.trim(), reason: `Rejected by the judge: ${got.slice(JUDGE_LINE.length)}.` };
+  return { verdict: "WA", wallMs: run.wallMs, got, expected: test.expected.trim(), reason: "Wrong answer." };
 }
 
 /** Overall verdict: the first non-AC outcome in order, else AC. Also returns that test's index. */

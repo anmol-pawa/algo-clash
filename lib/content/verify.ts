@@ -2,7 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { outputsMatch } from "../judge/lc";
-import { compileNative, runNative, type GenModule, type ProblemPackage } from "./native";
+import { CACHE_DIR, compileNative, runNative, type GenModule, type ProblemPackage } from "./native";
 import { makeRng, seedFor } from "./rng";
 import { TEST_GROUPS, type HiddenTest, type TestGroup } from "./types";
 import { validateComplexityClaim, validateEditorial, validateHints, validateMeta, validateStatement, validateTests } from "./validate";
@@ -67,7 +67,8 @@ export function verifyPackage(pkg: ProblemPackage, opts: VerifyOptions = {}): Ve
   // 1. Compile everything with the same harness.
   const ref = compileNative(spec, pkg.solution);
   if (!ref.ok) return (fail(`solution.cpp does not compile:\n${ref.diagnostics}`), res);
-  const brute = compileNative(spec, pkg.brute);
+  // Interactive problems: the brute force may probe without a budget; it checks answers, not efficiency.
+  const brute = compileNative(spec, pkg.brute, CACHE_DIR, { unlimitedProbes: true });
   if (!brute.ok) return (fail(`brute.cpp does not compile:\n${brute.diagnostics}`), res);
   const wrongBins: { name: string; bin: string }[] = [];
   for (const w of pkg.wrong) {

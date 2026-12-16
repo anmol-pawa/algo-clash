@@ -26,7 +26,13 @@ function compileWorker(): Worker {
   return compiler;
 }
 
-export function compileCpp(source: string, flags: string[] = ["-O2"]): Promise<CompileResult> {
+/**
+ * `-fwrapv`: signed overflow wraps instead of being undefined. Without it clang -O2 can optimise an
+ * overflowing `(lo + hi) / 2` into the right answer and accept code that g++ (content:verify) rejects.
+ */
+export const JUDGE_FLAGS: readonly string[] = ["-O2", "-fwrapv"];
+
+export function compileCpp(source: string, flags: readonly string[] = JUDGE_FLAGS): Promise<CompileResult> {
   const w = compileWorker();
   const id = nextId++;
   return new Promise((resolve) => {
