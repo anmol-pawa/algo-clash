@@ -20,8 +20,9 @@ import type { GymDef, GymState } from "@/lib/gym/types";
 import type { TestCase } from "@/lib/judge/verdict";
 import { IdbBackend } from "@/lib/save/idb";
 import { SaveService } from "@/lib/save/service";
+import { JUDGE_FLAGS } from "@/lib/judge/client";
 
-const WERROR_FLAGS = ["-O2", "-Wall", "-Wextra", "-Werror"];
+const WERROR_FLAGS = [...JUDGE_FLAGS, "-Wall", "-Wextra", "-Werror"];
 /** Everything that differs between gyms: data, kits, the leader sprite, the backdrop and the signature-round twist. */
 export interface GymConfig {
   gym: GymDef;

@@ -55,7 +55,12 @@ export function buildVerdictView(result: JudgeResult, tests: TestCase[]): Verdic
     total: tests.length,
     rows,
   };
-  if (verdict === "AC") view.detail = `All ${tests.length} tests passed. Slowest test: ${result.maxMs} ms.`;
+  if (verdict === "AC") {
+    view.detail = `All ${tests.length} tests passed. Slowest test: ${result.maxMs} ms.`;
+    // Interactive problems: the Sage's count of questions on the tightest test.
+    const p = result.probes;
+    if (p) view.detail += ` Probes: ${p.used} of ${p.budget} on test ${p.test + 1}.`;
+  }
   else if (verdict === "CE") {
     const e = result.firstError;
     view.detail = e ? `Line ${e.line}: ${e.entry?.title ?? e.message}` : (result.diagnostics?.split("\n")[0] ?? "The code did not compile.");

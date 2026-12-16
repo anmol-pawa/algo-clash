@@ -124,7 +124,7 @@ Invariant-based binary search (`lo` is always bad, `hi` is always good; the half
 - E: *Binary Search*, *Search Insert Position*, *First Bad Version*.
 - M: *Find First and Last Position*, *Search a 2D Matrix*, *Koko Eating Bananas*, *Find Minimum in Rotated Sorted Array*, *Search in Rotated Sorted Array*, *Time Based Key-Value Store*, *Capacity To Ship Packages*, *Find Peak Element*, *Kth Smallest Element in a Sorted Matrix*, *Magnetic Force Between Two Balls*.
 - H: *Median of Two Sorted Arrays*, *Split Array Largest Sum*, *Find K-th Smallest Pair Distance*.
-- Gym: **Bisect Sage** (an interactive guessing round).
+- Gym: **Bisect Sage** (an interactive guessing round: First Flood, the First Bad Version boundary search with a strict `ceil(log2 n)` probe budget enforced by the interactive judge, ARCH §2.3).
 
 ### R9 Sorting Steppes: sorting
 Elementary sorts (with invariants), merge sort, quicksort (Lomuto vs Hoare, random pivot, worst case), heap sort, counting/radix/bucket, stability, the Ω(n log n) comparison lower bound, custom comparators, and sorting as a preprocessing step.

@@ -12,6 +12,11 @@ export function starterFor(spec: DriverSpec): string {
   if (spec.kind === "function") {
     return `class ${spec.className ?? "Solution"} {\npublic:\n${method(spec)}};\n`;
   }
+  if (spec.kind === "interactive") {
+    const p = spec.probe;
+    const note = `// The judge provides: ${p.returns} ${p.name}(${p.param.type} ${p.param.name});\n// Budget: ${spec.budgetText}.\n`;
+    return `${note}class ${spec.className ?? "Solution"} {\npublic:\n${method(spec)}};\n`;
+  }
   const ctor = `    ${spec.className}(${params(spec.ctor)}) {\n${body("    ")}}\n`;
   return `class ${spec.className} {\npublic:\n${ctor}${spec.methods.map(method).join("")}};\n`;
 }

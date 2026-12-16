@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { encodeInput, generateSource, type DriverSpec } from "../judge/harness/driver";
+import { encodeInput, generateSource, type DriverSpec, type GenerateOptions } from "../judge/harness/driver";
 import type { HiddenTest, ProblemMeta, TestGroup } from "./types";
 import type { Rng } from "./rng";
 
@@ -16,8 +16,8 @@ export interface CompileResult {
 }
 
 /** Compile the harness + code with g++; binaries are cached by hash of the full source. */
-export function compileNative(spec: DriverSpec, code: string, cacheDir = CACHE_DIR): CompileResult {
-  const source = generateSource(spec, code);
+export function compileNative(spec: DriverSpec, code: string, cacheDir = CACHE_DIR, opts: GenerateOptions = {}): CompileResult {
+  const source = generateSource(spec, code, opts);
   const key = createHash("sha256").update(source).update("g++20-O2-v1").digest("hex").slice(0, 24);
   mkdirSync(cacheDir, { recursive: true });
   const bin = join(cacheDir, key);

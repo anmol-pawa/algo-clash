@@ -39,6 +39,8 @@ describe("verdict view", () => {
     const fail = (verdict: "WA" | "TLE" | "RE") => buildVerdictView({ verdict, failedAt: 1, maxMs: 3, outcomes: [{ verdict: "AC", wallMs: 1 }, { verdict, wallMs: 2 }] }, tests);
     for (const v of ["WA", "TLE", "RE"] as const) expect(fail(v).failInput).toBe("\"(\"");
     expect(buildVerdictView({ verdict: "AC", failedAt: null, maxMs: 1, outcomes: [] }, tests).failInput).toBeUndefined();
+    const probed = buildVerdictView({ verdict: "AC", failedAt: null, maxMs: 1, outcomes: [], probes: { used: 31, budget: 31, test: 4 } }, tests);
+    expect(probed.detail).toContain("Probes: 31 of 31 on test 5.");
     expect(buildVerdictView({ verdict: "CE", failedAt: null, maxMs: 0, outcomes: [], diagnostics: "x" }, tests).failInput).toBeUndefined();
   });
   it("reports AC and CE", () => {

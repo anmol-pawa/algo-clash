@@ -26,6 +26,26 @@ export interface JudgeResult {
   diagnostics?: string;
   firstError?: ClangDiagnostic | null;
   compileMs?: number;
+  /** Interactive problems: probes used on the test that came closest to its budget (all tests that ran). */
+  probes?: ProbeUsage;
+}
+
+export interface ProbeUsage {
+  used: number;
+  budget: number;
+  test: number;
+}
+
+/** Parse the interactive driver's `lch-probes <used> <budget>` stderr lines; the tightest test wins. */
+export function parseProbeUsage(stderr: string): ProbeUsage | undefined {
+  let best: ProbeUsage | undefined;
+  let i = 0;
+  for (const m of stderr.matchAll(/^lch-probes (\d+) (\d+)$/gm)) {
+    const u = { used: Number(m[1]), budget: Number(m[2]), test: i++ };
+    const slack = (x: ProbeUsage) => x.budget - x.used;
+    if (!best || slack(u) < slack(best) || (slack(u) === slack(best) && u.used > best.used)) best = u;
+  }
+  return best;
 }
 
 /** A test's `input` holds one harness line per parameter (design problems: ops line, then args line). */
@@ -44,6 +64,7 @@ export async function judgeProblem(spec: DriverSpec, userCode: string, tests: Te
   const cap = opts.batchCapMs ?? 20000;
   const batch = await deps.run(wasm, encodeInput(tests.map(lines)), Math.min(cap, opts.timeLimitMs * tests.length));
   const outcomes: TestOutcome[] = [];
+  const probes = spec.kind === "interactive" && batch.status === "ok" ? parseProbeUsage(batch.stderr) : undefined;
   if (batch.status === "ok") {
     const outs = batch.stdout.split("\n");
     const each = Math.round(batch.wallMs / Math.max(1, tests.length));
@@ -61,5 +82,5 @@ export async function judgeProblem(spec: DriverSpec, userCode: string, tests: Te
       if (o.verdict !== "AC") break;
     }
   }
-  return { ...summarise(outcomes), outcomes, compileMs: compiled.timings.compileMs };
+  return { ...summarise(outcomes), outcomes, compileMs: compiled.timings.compileMs, ...(probes ? { probes } : {}) };
 }
