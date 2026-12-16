@@ -38,6 +38,7 @@ export default function StatementPanel({ statement, badge }: { statement: Statem
           ) : (
             sec.blocks.map((b, bi) =>
               b.kind === "p" ? <p key={bi}><Inlines parts={b.inline} /></p>
+              : b.kind === "pre" ? <pre key={bi} className="overflow-x-auto rounded border border-white/10 bg-black/30 p-2 font-mono text-[0.85em] text-[var(--accent)]" data-lang={b.lang || undefined}><code>{b.text}</code></pre>
               : <ul key={bi} className="list-disc space-y-1 pl-5">{b.items.map((it, ii) => <li key={ii}><Inlines parts={it} /></li>)}</ul>,
             )
           )}

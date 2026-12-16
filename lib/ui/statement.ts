@@ -1,7 +1,7 @@
-/** Minimal, safe markdown for problem statements: paragraphs, bullet lists, `code` and **bold**. No HTML is ever emitted. */
+/** Minimal, safe markdown for problem statements: paragraphs, bullet lists, fenced code blocks, `code` and **bold**. No HTML is ever emitted. */
 
 export type Inline = { kind: "text" | "code" | "bold"; text: string };
-export type Block = { kind: "p"; inline: Inline[] } | { kind: "ul"; items: Inline[][] };
+export type Block = { kind: "p"; inline: Inline[] } | { kind: "ul"; items: Inline[][] } | { kind: "pre"; lang: string; text: string };
 export interface Section {
   heading: string;
   blocks: Block[];
@@ -41,9 +41,17 @@ export function parseStatement(md: string): Statement {
     flush();
     if (cur.heading || cur.blocks.length) sections.push(cur);
   };
+  let fence: { lang: string; lines: string[] } | null = null;
   for (const raw of md.split("\n")) {
     const line = raw.trimEnd();
-    if (line.startsWith("# ")) title = line.slice(2).trim();
+    if (fence) {
+      // Inside a fenced block every line is kept verbatim until the closing fence.
+      if (line.trim() === "```") { cur.blocks.push({ kind: "pre", lang: fence.lang, text: fence.lines.join("\n") }); fence = null; }
+      else fence.lines.push(line);
+    } else if (/^```/.test(line.trim())) {
+      flush();
+      fence = { lang: line.trim().slice(3).trim(), lines: [] };
+    } else if (line.startsWith("# ")) title = line.slice(2).trim();
     else if (line.startsWith("## ")) {
       push();
       cur = { heading: line.slice(3).trim(), blocks: [] };
@@ -56,6 +64,7 @@ export function parseStatement(md: string): Statement {
       para.push(line.trim());
     }
   }
+  if (fence) cur.blocks.push({ kind: "pre", lang: fence.lang, text: fence.lines.join("\n") }); // unclosed: keep the text
   push();
   return { title, sections };
 }

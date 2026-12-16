@@ -264,7 +264,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D7e-1. Forge scrolls: Half-Open Bound (lower bound, Tide Span, CUR §4 #1) and Answer Probe (binary search on the answer, Ferry Ledger, #2), 10 native trace cards.
     - [x] D7e-2. Visualiser: binary-search stepper (lo/mid/hi with the invariant shading, CUR §6 #6) for an index search and an answer search.
     - [x] D7e-3. Interactive-judge harness: a driver mode where the solution calls a judge-provided probe (First Bad Version style), with a probe budget of at most ⌈log₂ n⌉ enforced and reported; then the Sage's interactive problem package.
-    - [ ] D7e-4. Bisect Sage gym (data + signature mechanic per GDD §5.5) wired to the bay gate door.
+    - [x] D7e-4. Bisect Sage gym (data + signature mechanic per GDD §5.5) wired to the bay gate door.
     - [ ] D7e-5. Register the bay map in `WorldCanvas`, warp from the ruins stairs, encounters, NPC dialogue, story beat, music.
 - [ ] D8. Sorting Steppes (R9)
 - [ ] D9. Treetop Grove (R10)

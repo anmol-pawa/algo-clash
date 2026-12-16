@@ -56,3 +56,25 @@ describe("verdict view", () => {
     expect(firstDiffIndex("ab", "abc")).toBe(2);
   });
 });
+
+describe("statement fenced code blocks", () => {
+  it("keeps a fenced block verbatim as a pre block, between paragraphs", () => {
+    const st = parseStatement("# T\n\nCall this:\n\n```cpp\nbool isFlooded(int chart);  // `chart` is 1-based\n  int x = 2 * 3;\n```\n\nThen return.\n");
+    const blocks = st.sections[0].blocks;
+    expect(blocks.map((b) => b.kind)).toEqual(["p", "pre", "p"]);
+    expect(blocks[1]).toEqual({ kind: "pre", lang: "cpp", text: "bool isFlooded(int chart);  // `chart` is 1-based\n  int x = 2 * 3;" });
+  });
+  it("closes a paragraph that runs straight into a fence, and keeps an unclosed fence's text", () => {
+    const st = parseStatement("Before\n```\na\n- not a list");
+    expect(st.sections[0].blocks).toEqual([{ kind: "p", inline: [{ kind: "text", text: "Before" }] }, { kind: "pre", lang: "", text: "a\n- not a list" }]);
+  });
+  it("renders every shipped statement's fences as pre blocks (no stray backticks left in prose)", async () => {
+    const { problemCatalog } = await import("../content/gyms/catalog");
+    for (const [id, p] of Object.entries(problemCatalog)) {
+      const st = parseStatement(p.statement);
+      for (const sec of st.sections) for (const b of sec.blocks) {
+        if (b.kind === "p") expect(b.inline.some((x) => x.kind === "text" && x.text.includes("```")), id).toBe(false);
+      }
+    }
+  });
+});

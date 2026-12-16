@@ -35,6 +35,7 @@ import { scoutProgress } from "@/lib/recognition/progress";
 import { battleOutcome, tabAfterJudge, type BattleTab, type JudgeKind } from "@/lib/ui/battleTabs";
 import { parseStatement } from "@/lib/ui/statement";
 import { buildVerdictView, type VerdictView } from "@/lib/ui/verdictView";
+import { probeTally, type ProbeTally } from "@/lib/ui/probeTally";
 
 export interface ArenaProblem {
   id: string;
@@ -71,7 +72,7 @@ export interface ArenaOptions {
   /** Foe HP at the start of the fight (gym head start). */
   foeStartHp?: number;
   /** "gym": lighthouse backdrop and Warden Brace as the foe. */
-  scene?: "meadow" | "gym" | "atoll-gym" | "woods-gym" | "harbor-gym" | "spire-gym" | "chain-gym" | "ruins-gym";
+  scene?: "meadow" | "gym" | "atoll-gym" | "woods-gym" | "harbor-gym" | "spire-gym" | "chain-gym" | "ruins-gym" | "bay-gym";
   /** clang flags for every Run/Submit (a gym twist such as -Werror). Compile errors never cost a heart. */
   compileFlags?: string[];
   /** Source rules checked before compiling (a gym twist such as "Dry tide"); a violation shows as a compile error and never costs a heart. */
@@ -94,6 +95,7 @@ export default function BattleArena({ problem, foeStartHp, scene, compileFlags, 
   const [tab, setTab] = useState<BattleTab>("code");
   const [code, setCode] = useState(problem.starter);
   const [view, setView] = useState<VerdictView | null>(null);
+  const [tally, setTally] = useState<ProbeTally | undefined>(undefined);
   const [pane, setPane] = useState({ limitMs: problem.timeLimitMs, halved: false });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
@@ -267,6 +269,7 @@ export default function BattleArena({ problem, foeStartHp, scene, compileFlags, 
     const r = await judgeProblem(problem.spec, code, tests, { timeLimitMs: pane.limitMs }, { compile: compileWith, run: runWasm });
     const v = buildVerdictView(r, tests);
     setView(v);
+    if (r.probes) setTally(probeTally(r.probes));
     if (v.failInput !== undefined) setLastFail(v.failInput);
     setBusy(false);
     if (halveOnTle) setPane((p) => { const n = limitAfterVerdict(p.limitMs, v.verdict, p.halved); return n.halved === p.halved ? p : n; });
@@ -335,6 +338,19 @@ export default function BattleArena({ problem, foeStartHp, scene, compileFlags, 
           <LensPanel input={lastFail} used={lensUsed} count={lensTokens} disabled={busy || !!ended} onUse={useLens} />
           {hints.length > 0 && mode.hints && <HintPanel hints={hints} revealed={revealed} tokens={tokens} disabled={busy || !!ended} onReveal={revealHint} free={mode.approachCard} />}
           {mode.ownTests && <OwnTestsPanel tests={ownTests} onChange={setOwnTests} onRun={runOwnTests} busy={busy || !!ended} gate={gate} cov={cov} status={ownStatus} />}
+          {problem.spec.kind === "interactive" && (
+            <div className="panel flex flex-col gap-1 p-2 text-xs" data-testid="probe-tally">
+              <p className="text-white/80">Probe tally: {problem.spec.budgetText} to <code>{problem.spec.probe.name}</code>.</p>
+              {tally ? (
+                <>
+                  <div className="flex flex-wrap gap-0.5" aria-hidden="true">
+                    {tally.cells.map((used, i) => <span key={i} className={`h-2.5 w-2.5 border border-white/40 ${used ? (tally.tone === "win" ? "bg-sky-400" : "bg-red-500") : "bg-transparent"}`} />)}
+                  </div>
+                  <p className={tally.tone === "win" ? "text-sky-300" : "text-red-300"}>{tally.text}</p>
+                </>
+              ) : <p className="text-white/60">Run or submit to see how many probes your tightest test used.</p>}
+            </div>
+          )}
           <div className="max-h-[30dvh] overflow-auto lg:max-h-[24dvh]"><VerdictPanel view={view} hideDiff={hidesDiff(mode.ownTests)} /></div>
           {note && <p className="text-xs opacity-70" data-testid="draft-note">{note}</p>}
         </>
