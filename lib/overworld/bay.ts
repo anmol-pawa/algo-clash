@@ -39,7 +39,11 @@ export function pierWindows(lo: number, hi: number, target: number): PierWindow[
  * the beach. Stairs in the south cliff lead back up to Recursion Ruins, and the beach runs off the east edge
  * toward the Sorting Steppes. Uses the bay tileset (game/sprites/bayTiles.ts).
  *
- * The warp, encounters, NPCs and music are wired in D7e when the map is registered in `WorldCanvas`.
+ * The stairs (2,13) climb back to Recursion Ruins' south-east stairs; both arrivals sit off the stairs' column,
+ * so holding "down" through a warp never bounces the player straight back. Wet flats stir wild Structlings. Tidewatcher
+ * Nell (the pier as a search, the lo/hi invariant, the overflow-safe midpoint) waits on the flats by the beach
+ * and Pier-hand Corin (the Off-By-One story beat, one template per loop, the Counted probes rule) on the last
+ * walkway below the gate. The east beach waits for the Sorting Steppes (R9).
  *
  * Legend: s/S sand, b boardwalk, c chart plaque (a probe), f wet flats, w cliff, d deep water, o shallows,
  * g tide gauge, u buoy, r rocks, h reeds, t terrace, L beacon, a stairs, D gate.
@@ -68,6 +72,13 @@ export const BISECT_BAY: MapDef = {
     g: "gauge", u: "buoy", r: "rocks", h: "reeds", t: "terrace", L: "beacon", a: "stairs", D: "door",
   },
   spawn: { x: 2, y: 12, facing: "right" },
+  npcs: [
+    { id: "tidewatcher-nell", x: 3, y: 11, facing: "down", sprite: "tidewatcher", dialogue: "bay-nell" },
+    { id: "pierhand-corin", x: 15, y: 1, facing: "left", sprite: "pierhand", dialogue: "bay-corin" },
+  ],
+  warps: [{ x: 2, y: 13, to: "recursion-ruins", tx: 20, ty: 11, facing: "left" }],
+  encounterRate: 0.25,
+  encounterPool: "bay-flats",
   doors: [{ x: 14, y: 0, href: "/gym/bay/", label: "Entering the Bisect Sage's tidehouse…", tag: "GYM" }],
   solid: ["cliff", "deep", "shallows", "gauge", "buoy", "rocks", "reeds", "terrace", "beacon"],
 };

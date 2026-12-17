@@ -121,6 +121,22 @@ export const MASON: CharacterLook = {
   tuft: true,
 };
 
+/** Bisect Bay tidewatcher: sun-bleached hair, a navy oilskin coat over a sand-coloured shirt, brass spyglass accent. */
+export const TIDEWATCHER: CharacterLook = {
+  name: "tidewatcher",
+  colors: ["#c88e64", "#a06c48", "#ecdcb0", "#c4b088", "#2c4a78", "#1c3254", "#e8d8b0", "#c0ac84",
+    "#3a4a5a", "#28343f", "#3a2a2a", "#ffffff", "#141018", "#d8a838", "#e0907c", "#6a2a2a"],
+  coat: true,
+};
+
+/** Bisect Bay pier-hand: tufted copper hair, a yellow oilskin work vest, sea-green trousers. */
+export const PIERHAND: CharacterLook = {
+  name: "pierhand",
+  colors: ["#b07a52", "#8a5a38", "#c8642a", "#94441a", "#e8b830", "#b08418", "#f2e6c9", "#cdbd96",
+    "#2e7a6a", "#1e5448", "#3a2a2a", "#ffffff", "#141018", "#f0d060", "#d88a70", "#5a2020"],
+  tuft: true,
+};
+
 export function lookPalette(l: CharacterLook): string[] {
   // index 0 transparent, 1 outline, 2..17 from look
   return ["", "#1a1420", ...l.colors];

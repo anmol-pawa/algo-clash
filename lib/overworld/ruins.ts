@@ -7,7 +7,7 @@ import type { MapDef } from "./map";
  * processional path is the call stack: it enters at the west lane (x=0, y=10), runs east, climbs north through
  * every court (the calls going down to the base case), and comes out on the far side to the Mirror Wraith's
  * sealed gate in the north wall (the return). Rune pads stir wild Structlings. Stairs in the south-east corner
- * lead on toward Bisect Bay. Uses the ruins tileset (game/sprites/ruinsTiles.ts).
+ * lead down to Bisect Bay. Uses the ruins tileset (game/sprites/ruinsTiles.ts).
  *
  * The west lane (x=0, y=10) is the tunnel back to Chainlink Caves, the way in from Stackspire's side of the world
  * (the Ruins need Stackspire, GDD region graph). Archivist Odo (recursion as induction) waits by the entrance and
@@ -44,7 +44,14 @@ export const RECURSION_RUINS: MapDef = {
     { id: "archivist-odo", x: 2, y: 11, facing: "up", sprite: "archivist", dialogue: "ruins-odo" },
     { id: "mason-yara", x: 14, y: 2, facing: "left", sprite: "mason", dialogue: "ruins-yara" },
   ],
-  warps: [{ x: 0, y: 10, to: "chainlink-caves", tx: 22, ty: 10, facing: "left" }],
+  warps: [
+    { x: 0, y: 10, to: "chainlink-caves", tx: 22, ty: 10, facing: "left" },
+    // The south-east stairs lead down to Bisect Bay; every stair tile is a way down. The arrival is one tile off
+    // the bay stairs' column so a held "down" bumps the cliff instead of carrying the player straight back up.
+    { x: 22, y: 11, to: "bisect-bay", tx: 3, ty: 12, facing: "right" },
+    { x: 21, y: 12, to: "bisect-bay", tx: 3, ty: 12, facing: "right" },
+    { x: 22, y: 12, to: "bisect-bay", tx: 3, ty: 12, facing: "right" },
+  ],
   encounterRate: 0.25,
   encounterPool: "ruins-rune",
   doors: [{ x: 12, y: 1, href: "/gym/ruins/", label: "Entering the Mirror Wraith's sanctum…", tag: "GYM" }],

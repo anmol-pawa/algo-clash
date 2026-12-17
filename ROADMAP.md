@@ -247,7 +247,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D6e-2. Visualiser: recursion tree with memo hits highlighted (CUR §6 #5), plus a merge-sort split/merge stepper.
     - [x] D6e-3. Mirror Wraith gym (data + signature mechanic per GDD §5.5) wired to the ruins gate door.
     - [x] D6e-4. Register the ruins map in `WorldCanvas`, warp from Chainlink Caves, encounters, NPC dialogue, story beat, music.
-- [ ] D7. Bisect Bay (R8), with the interactive-judge mode for the Bisect Sage, split by the region recipe (the E problems Binary Search and Search Insert Position already exist as Safe Midpoint and Shelf Rank, R0; First Bad Version becomes the Sage's interactive round):
+- [x] D7. Bisect Bay (R8), with the interactive-judge mode for the Bisect Sage, split by the region recipe (the E problems Binary Search and Search Insert Position already exist as Safe Midpoint and Shelf Rank, R0; First Bad Version becomes the Sage's interactive round):
   - [x] D7a-1. Problems batch 1 (M): Tide Span (first and last position, many queries; the expand-from-a-hit TLE trap), Ferry Ledger (Capacity To Ship Packages, binary search on the answer, `long long` totals) and Turned Charts (Search in Rotated Sorted Array with queries; find the rotation point once).
   - [x] D7a-2. Problems batch 2 (M): Lantern Oil (Koko Eating Bananas variant), Buoy Spacing (Magnetic Force Between Two Balls), Crest Finder (Find Peak Element's neighbour test on a mountain, then leftmost-index lookups on both slopes; a unique answer, so no special checker) and Chart Grid (Search a 2D Matrix with many queries; the staircase walk is the TLE trap).
   - [x] D7a-3. Problems batch 3 (M): Harbour Log (Time Based Key-Value Store, design driver) and Grid Rank (Kth Smallest Element in a Sorted Matrix, binary search on the value).
@@ -260,12 +260,12 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D7d-1. Lesson `r8-invariant-search` (the lo-no/hi-yes invariant with sentinels, overflow-safe mid, the half-open template, lower/upper bound, last-at-or-before via upper bound, verification inputs) and 12 cards; links safe-midpoint, shelf-rank, tide-span, harbour-log.
     - [x] D7d-2. Lesson `r8-answer-search` (binary search on the answer: monotone feasibility, choosing lo/hi, `long long` checks, min-max and max-min, counting below a value) and 12 cards; links ferry-ledger, lantern-oil, buoy-spacing, convoy-split, grid-rank, gap-rank.
     - [x] D7d-3. Lesson `r8-shaped-search` (rotated arrays, peaks, 2D matrices, partitioning two arrays, real-valued search with a fixed iteration count) and 12 cards; links turned-charts, crest-finder, chart-grid, twin-tides.
-  - [ ] D7e. Forge scrolls, binary-search visualiser, interactive-judge harness, Bisect Sage gym, map registration, split:
+  - [x] D7e. Forge scrolls, binary-search visualiser, interactive-judge harness, Bisect Sage gym, map registration, split:
     - [x] D7e-1. Forge scrolls: Half-Open Bound (lower bound, Tide Span, CUR §4 #1) and Answer Probe (binary search on the answer, Ferry Ledger, #2), 10 native trace cards.
     - [x] D7e-2. Visualiser: binary-search stepper (lo/mid/hi with the invariant shading, CUR §6 #6) for an index search and an answer search.
     - [x] D7e-3. Interactive-judge harness: a driver mode where the solution calls a judge-provided probe (First Bad Version style), with a probe budget of at most ⌈log₂ n⌉ enforced and reported; then the Sage's interactive problem package.
     - [x] D7e-4. Bisect Sage gym (data + signature mechanic per GDD §5.5) wired to the bay gate door.
-    - [ ] D7e-5. Register the bay map in `WorldCanvas`, warp from the ruins stairs, encounters, NPC dialogue, story beat, music.
+    - [x] D7e-5. Register the bay map in `WorldCanvas`, warp from the ruins stairs, encounters, NPC dialogue, story beat, music.
 - [ ] D8. Sorting Steppes (R9)
 - [ ] D9. Treetop Grove (R10)
 - [ ] D10. Heap Highlands (R11)

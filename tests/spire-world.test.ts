@@ -7,6 +7,7 @@ import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
 import { STACKSPIRE } from "@/lib/overworld/spire";
 import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
 import { RECURSION_RUINS } from "@/lib/overworld/ruins";
+import { BISECT_BAY } from "@/lib/overworld/bay";
 import { parseMap, tileAt } from "@/lib/overworld/map";
 import { newWorld, tickWorld, STEP_MS } from "@/lib/overworld/mover";
 import { SPIRE_DIALOGUES } from "@/lib/dialogue/spire";
@@ -16,7 +17,7 @@ import { SONGS } from "@/lib/audio/songs";
 
 const maps = {
   mainville: parseMap(MAINVILLE), "route-1": parseMap(ROUTE_1), "array-atoll": parseMap(ARRAY_ATOLL),
-  "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE), "chainlink-caves": parseMap(CHAINLINK_CAVES), "recursion-ruins": parseMap(RECURSION_RUINS),
+  "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE), "chainlink-caves": parseMap(CHAINLINK_CAVES), "recursion-ruins": parseMap(RECURSION_RUINS), "bisect-bay": parseMap(BISECT_BAY),
 };
 
 describe("Stackspire in the world", () => {

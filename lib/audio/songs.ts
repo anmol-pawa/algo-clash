@@ -337,5 +337,53 @@ export const RUINS_THEME: Song = {
   ],
 };
 
-export const SONGS = { mainville: MAINVILLE_THEME, atoll: ATOLL_THEME, woods: WOODS_THEME, harbor: HARBOR_THEME, spire: SPIRE_THEME, caves: CAVES_THEME, ruins: RUINS_THEME, battle: BATTLE_THEME } as const;
+/**
+ * Bisect Bay: a bright D-major harbour air over a 3-3-2 surf rhythm. Bar 1 states the motif over a whole bar,
+ * bar 2 answers it in half the space twice, bar 3 in quarters, the way each probe halves the window, and bar 4
+ * settles on the tonic like lo meeting hi (4 bars, 64 steps).
+ */
+export const BAY_THEME: Song = {
+  id: "bay",
+  bpm: 104,
+  stepsPerBeat: 2,
+  channels: [
+    {
+      wave: "square",
+      gain: 0.15,
+      pattern: [
+        "D5 _ _ _ F#5 _ _ _ A5 _ _ _ F#5 _ E5 _",
+        "D5 _ F#5 _ A5 _ E5 _  D5 _ F#5 _ B5 _ A5 _",
+        "D5 F#5 A5 F#5 E5 G5 B5 G5  F#5 A5 D6 A5 E5 _ C#5 _",
+        "D5 _ _ _ A4 _ _ _ D5 _ _ _ - - - -",
+      ].join(" "),
+    },
+    {
+      wave: "triangle",
+      gain: 0.32,
+      pattern: [
+        "F#4 - A4 - F#4 - A4 -  F#4 - A4 - G4 - A4 -",
+        "F#4 - A4 - G4 - B4 -  F#4 - A4 - G4 - B4 -",
+        "B4 - D5 - G4 - B4 -  A4 - D5 - G4 - A4 -",
+        "F#4 - A4 - E4 - A4 -  F#4 - A4 - - - - -",
+      ].join(" "),
+    },
+    {
+      wave: "triangle",
+      gain: 0.8,
+      pattern: [
+        "D2 _ _ _ A2 _ _ _  D2 _ _ _ A1 _ _ _",
+        "D2 _ _ _ G2 _ _ _  D2 _ _ _ G2 _ _ _",
+        "G2 _ _ _ E2 _ _ _  D2 _ _ _ A1 _ _ _",
+        "D2 _ _ _ A1 _ _ _  D2 _ _ _ - - - -",
+      ].join(" "),
+    },
+    {
+      wave: "noise",
+      gain: 0.04,
+      pattern: Array.from({ length: 4 }, () => "A5 - - A5 - - A5 -  A5 - - A5 - - A5 -").join(" "),
+    },
+  ],
+};
+
+export const SONGS = { mainville: MAINVILLE_THEME, atoll: ATOLL_THEME, woods: WOODS_THEME, harbor: HARBOR_THEME, spire: SPIRE_THEME, caves: CAVES_THEME, ruins: RUINS_THEME, bay: BAY_THEME, battle: BATTLE_THEME } as const;
 export type SongId = keyof typeof SONGS;
