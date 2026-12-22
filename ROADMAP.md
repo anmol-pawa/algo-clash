@@ -268,7 +268,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D7e-5. Register the bay map in `WorldCanvas`, warp from the ruins stairs, encounters, NPC dialogue, story beat, music.
 - [ ] D8. Sorting Steppes (R9), split by the region recipe (merge sort, counting inversions and quickselect already have packages in R7; CUR §3 lists no H for this region):
   - [x] D8a-1. Problems batch 1: Three Herds (Sort Colors, M; in place, `void` signature), Banner Number (Largest Number, custom comparator, M) and Bridge Clash (Meeting Rooms variant that reports the first clash, E).
-  - [ ] D8a-2. Problems batch 2 (M): H-Index, Custom Sort String and Relative Sort Array variants (make any "any order" output unique with a stated tie rule).
+  - [x] D8a-2. Problems batch 2 (M): Trail Rank (H-Index, counting in O(n)), Parade Order (Custom Sort String; unlisted letters keep their arrival order, so an unstable sort fails) and Corral Call (Relative Sort Array made medium: the rest go by frequency, then by smaller value).
   - [ ] D8a-3. Problems batch 3 (M): Maximum Gap (bucket/radix, linear time) and Wiggle Sort (needs a unique answer or a property checker in the judge; decide and record it).
   - [ ] D8b. Art: Cogsorter Automaton sprite, Steppes tileset, backdrop and map, split:
     - [ ] D8b-1. Cogsorter Automaton 96x96 sprite (idle/attack/hurt/faint) on `/dev/sprites`.

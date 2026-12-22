@@ -1,7 +1,7 @@
-/** Minimal, safe markdown for problem statements: paragraphs, bullet lists, fenced code blocks, `code` and **bold**. No HTML is ever emitted. */
+/** Minimal, safe markdown for problem statements: paragraphs, bullet and numbered lists, fenced code blocks, `code` and **bold**. No HTML is ever emitted. */
 
 export type Inline = { kind: "text" | "code" | "bold"; text: string };
-export type Block = { kind: "p"; inline: Inline[] } | { kind: "ul"; items: Inline[][] } | { kind: "pre"; lang: string; text: string };
+export type Block = { kind: "p"; inline: Inline[] } | { kind: "ul" | "ol"; items: Inline[][] } | { kind: "pre"; lang: string; text: string };
 export interface Section {
   heading: string;
   blocks: Block[];
@@ -30,10 +30,10 @@ export function parseStatement(md: string): Statement {
   const sections: Section[] = [];
   let cur: Section = { heading: "", blocks: [] };
   let para: string[] = [];
-  let list: Inline[][] | null = null;
+  let list: { kind: "ul" | "ol"; items: Inline[][] } | null = null;
   const flush = () => {
     if (para.length) cur.blocks.push({ kind: "p", inline: parseInline(para.join(" ")) });
-    if (list) cur.blocks.push({ kind: "ul", items: list });
+    if (list) cur.blocks.push(list);
     para = [];
     list = null;
   };
@@ -55,9 +55,10 @@ export function parseStatement(md: string): Statement {
     else if (line.startsWith("## ")) {
       push();
       cur = { heading: line.slice(3).trim(), blocks: [] };
-    } else if (/^[-*] /.test(line)) {
-      if (para.length) flush();
-      (list ??= []).push(parseInline(line.slice(2)));
+    } else if (/^([-*]|\d+\.) /.test(line)) {
+      const kind = /^\d/.test(line) ? "ol" : "ul";
+      if (para.length || (list && list.kind !== kind)) flush();
+      (list ??= { kind, items: [] }).items.push(parseInline(line.slice(line.indexOf(" ") + 1)));
     } else if (line.trim() === "") flush();
     else {
       if (list) flush();

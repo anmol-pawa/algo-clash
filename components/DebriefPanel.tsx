@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { DiffView } from "@/components/DiffView";
 import { diffLines, diffStats } from "@/lib/journal/diff";
 import { inlineTokens, sectionsForDebrief } from "@/lib/journal/editorial";
+import { parseStatement } from "@/lib/ui/statement";
+import { Blocks } from "./StatementPanel";
 import { gradePrompt, type ElaborativePrompt } from "@/lib/journal/prompt";
 
 export interface DebriefInfo {
@@ -103,7 +105,7 @@ export default function DebriefPanel({ info, code, seconds, heartsLeft, onContin
           {sections.map((s) => (
             <section key={s.title}>
               <h3 className="font-display text-sm text-[var(--gold)]">{s.title}</h3>
-              {s.body.split(/\n{2,}/).map((para, i) => <p key={i} className="mt-1"><Inline line={para.replace(/\n/g, " ")} /></p>)}
+              <div className="mt-1 flex flex-col gap-1"><Blocks blocks={parseStatement(s.body).sections.flatMap((x) => x.blocks)} /></div>
             </section>
           ))}
         </div>

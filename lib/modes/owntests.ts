@@ -26,24 +26,46 @@ export const MAX_OWN_TESTS = 8;
 
 const LIST = /\[([^\[\]]*)\]/g;
 
-function numbersIn(s: string): number[] {
-  return (s.match(/-?\d+/g) ?? []).map((t) => Number(t));
+/** Zero, negative and overflow-size flags for every integer in the text. One pass, no allocation: perf inputs hold 10^5 numbers. */
+function scanNumbers(s: string): { zero: boolean; negative: boolean; large: boolean } {
+  const flags = { zero: false, negative: false, large: false };
+  for (let i = 0; i < s.length; i++) {
+    let c = s.charCodeAt(i) - 48;
+    if (c < 0 || c > 9) continue;
+    const minus = i > 0 && s[i - 1] === "-";
+    let value = 0;
+    for (; c >= 0 && c <= 9; c = s.charCodeAt(++i) - 48) value = value * 10 + c;
+    if (value === 0) flags.zero = true;
+    else if (minus) flags.negative = true;
+    if (value >= LARGE_THRESHOLD) flags.large = true;
+  }
+  return flags;
+}
+
+/** True when a value repeats; stops at the first repeat. */
+function hasRepeat(items: readonly string[]): boolean {
+  const seen = new Set<string>();
+  for (const item of items) {
+    const key = item.trim();
+    if (seen.has(key)) return true;
+    seen.add(key);
+  }
+  return false;
 }
 
 /** Which edge classes a test input exercises. Order follows `EDGE_CLASSES`. */
 export function inputClasses(input: string): EdgeClass[] {
   const found = new Set<EdgeClass>();
-  const nums = numbersIn(input);
+  const nums = scanNumbers(input);
   if (input.trim() === "" || /\[\s*\]|""/.test(input)) found.add("empty");
   for (const m of input.matchAll(LIST)) {
     const items = m[1].trim() === "" ? [] : m[1].split(",");
     if (items.length === 1) found.add("single");
-    const keys = items.map((t) => t.trim());
-    if (keys.length > 1 && new Set(keys).size < keys.length) found.add("duplicate");
+    else if (!found.has("duplicate") && hasRepeat(items)) found.add("duplicate");
   }
-  if (nums.some((n) => n === 0)) found.add("zero");
-  if (nums.some((n) => n < 0)) found.add("negative");
-  if (nums.some((n) => Math.abs(n) >= LARGE_THRESHOLD)) found.add("large");
+  if (nums.zero) found.add("zero");
+  if (nums.negative) found.add("negative");
+  if (nums.large) found.add("large");
   return EDGE_CLASSES.filter((c) => found.has(c));
 }
 

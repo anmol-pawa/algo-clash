@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { constraintStats, type Inline, type Statement } from "@/lib/ui/statement";
+import { constraintStats, type Block, type Inline, type Statement } from "@/lib/ui/statement";
 
 function Inlines({ parts }: { parts: Inline[] }) {
   return (
@@ -10,6 +10,21 @@ function Inlines({ parts }: { parts: Inline[] }) {
         p.kind === "code" ? <code key={i} className="rounded bg-black/30 px-1 font-mono text-[0.9em] text-[var(--accent)]">{p.text}</code>
         : p.kind === "bold" ? <strong key={i} className="text-[var(--gold)]">{p.text}</strong>
         : <span key={i}>{p.text}</span>,
+      )}
+    </>
+  );
+}
+
+/** Paragraphs, lists and code blocks; shared by the statement and the debrief editorial. */
+export function Blocks({ blocks }: { blocks: readonly Block[] }) {
+  const items = (list: Inline[][]) => list.map((it, i) => <li key={i}><Inlines parts={it} /></li>);
+  return (
+    <>
+      {blocks.map((b, i) =>
+        b.kind === "p" ? <p key={i}><Inlines parts={b.inline} /></p>
+        : b.kind === "pre" ? <pre key={i} className="overflow-x-auto rounded border border-white/10 bg-black/30 p-2 font-mono text-[0.85em] text-[var(--accent)]" data-lang={b.lang || undefined}><code>{b.text}</code></pre>
+        : b.kind === "ol" ? <ol key={i} className="list-decimal space-y-1 pl-5">{items(b.items)}</ol>
+        : <ul key={i} className="list-disc space-y-1 pl-5">{items(b.items)}</ul>,
       )}
     </>
   );
@@ -35,11 +50,7 @@ export default function StatementPanel({ statement, badge }: { statement: Statem
               ))}
             </ul>
           ) : (
-            sec.blocks.map((b, bi) =>
-              b.kind === "p" ? <p key={bi}><Inlines parts={b.inline} /></p>
-              : b.kind === "pre" ? <pre key={bi} className="overflow-x-auto rounded border border-white/10 bg-black/30 p-2 font-mono text-[0.85em] text-[var(--accent)]" data-lang={b.lang || undefined}><code>{b.text}</code></pre>
-              : <ul key={bi} className="list-disc space-y-1 pl-5">{b.items.map((it, ii) => <li key={ii}><Inlines parts={it} /></li>)}</ul>,
-            )
+            <Blocks blocks={sec.blocks} />
           )}
         </section>
       ))}

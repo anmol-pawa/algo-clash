@@ -28,6 +28,13 @@ describe("statement markdown", () => {
     const [stat] = constraintStats(st.sections[0]);
     expect(stat.parts.map((p) => p.text).join("")).toBe("x[i] is 0, 1 or 2");
   });
+  it("keeps numbered rules as separate list items", () => {
+    const st = parseStatement("# T\n\nIn this order:\n1. Listed `a` first.\n2. Then the rest.\n- a bullet\n\n10 is not a list.\n");
+    const kinds = st.sections[0].blocks.map((b) => b.kind);
+    expect(kinds).toEqual(["p", "ol", "ul", "p"]);
+    const ol = st.sections[0].blocks[1];
+    expect(ol.kind === "ol" && ol.items.map((it) => it.map((x) => x.text).join(""))).toEqual(["Listed a first.", "Then the rest."]);
+  });
 });
 
 describe("verdict view", () => {
