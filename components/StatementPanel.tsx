@@ -30,8 +30,7 @@ export default function StatementPanel({ statement, badge }: { statement: Statem
             <ul className="flex flex-wrap gap-2">
               {constraintStats(sec).map((s, i) => (
                 <li key={i} className="rounded border border-white/10 bg-black/25 px-2 py-1">
-                  <code className="font-mono text-[var(--accent)]">{s.value}</code>
-                  {s.label && <span className="ml-2 opacity-80">{s.label}</span>}
+                  <Inlines parts={s.parts} />
                 </li>
               ))}
             </ul>

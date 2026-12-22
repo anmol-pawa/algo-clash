@@ -23,6 +23,11 @@ describe("statement markdown", () => {
     expect(stats[0].value).toBe("0 <= s.length() <= 100000");
     expect(stats.length).toBe(3);
   });
+  it("keeps a prose constraint in reading order", () => {
+    const st = parseStatement("# T\n\n## Constraints\n\n- `x[i]` is `0`, `1` or `2`\n");
+    const [stat] = constraintStats(st.sections[0]);
+    expect(stat.parts.map((p) => p.text).join("")).toBe("x[i] is 0, 1 or 2");
+  });
 });
 
 describe("verdict view", () => {

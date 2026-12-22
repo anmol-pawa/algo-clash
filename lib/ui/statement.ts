@@ -73,6 +73,8 @@ export function parseStatement(md: string): Statement {
 export interface Stat {
   value: string;
   label: string;
+  /** The bullet as written, for display: joining the codes apart from the prose would scramble "`x` is `0` or `1`". */
+  parts: Inline[];
 }
 export function constraintStats(section: Section | undefined): Stat[] {
   const stats: Stat[] = [];
@@ -81,7 +83,7 @@ export function constraintStats(section: Section | undefined): Stat[] {
     for (const item of b.items) {
       const code = item.filter((s) => s.kind === "code").map((s) => s.text).join("  ");
       const label = item.filter((s) => s.kind !== "code").map((s) => s.text).join("").replace(/\s+/g, " ").trim();
-      stats.push({ value: code || label, label: code ? label : "" });
+      stats.push({ value: code || label, label: code ? label : "", parts: item });
     }
   }
   return stats;

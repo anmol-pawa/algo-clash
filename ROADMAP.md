@@ -266,7 +266,23 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D7e-3. Interactive-judge harness: a driver mode where the solution calls a judge-provided probe (First Bad Version style), with a probe budget of at most ⌈log₂ n⌉ enforced and reported; then the Sage's interactive problem package.
     - [x] D7e-4. Bisect Sage gym (data + signature mechanic per GDD §5.5) wired to the bay gate door.
     - [x] D7e-5. Register the bay map in `WorldCanvas`, warp from the ruins stairs, encounters, NPC dialogue, story beat, music.
-- [ ] D8. Sorting Steppes (R9)
+- [ ] D8. Sorting Steppes (R9), split by the region recipe (merge sort, counting inversions and quickselect already have packages in R7; CUR §3 lists no H for this region):
+  - [x] D8a-1. Problems batch 1: Three Herds (Sort Colors, M; in place, `void` signature), Banner Number (Largest Number, custom comparator, M) and Bridge Clash (Meeting Rooms variant that reports the first clash, E).
+  - [ ] D8a-2. Problems batch 2 (M): H-Index, Custom Sort String and Relative Sort Array variants (make any "any order" output unique with a stated tie rule).
+  - [ ] D8a-3. Problems batch 3 (M): Maximum Gap (bucket/radix, linear time) and Wiggle Sort (needs a unique answer or a property checker in the judge; decide and record it).
+  - [ ] D8b. Art: Cogsorter Automaton sprite, Steppes tileset, backdrop and map, split:
+    - [ ] D8b-1. Cogsorter Automaton 96x96 sprite (idle/attack/hurt/faint) on `/dev/sprites`.
+    - [ ] D8b-2. Sorting Steppes tileset on `/dev/sprites`.
+    - [ ] D8b-3. Sorting Steppes battle/gym backdrop and overworld map.
+  - [ ] D8c. Lessons and ~36 cards, one sub-box per lesson:
+    - [ ] D8c-1. Elementary sorts with invariants, stability, and the Ω(n log n) comparison lower bound.
+    - [ ] D8c-2. Quicksort (Lomuto vs Hoare, random pivot, three-way partition), heap sort, and counting/radix/bucket sorts.
+    - [ ] D8c-3. Custom comparators (strict weak ordering) and sorting as a preprocessing step.
+  - [ ] D8d. Forge scrolls, visualiser, gym and world wiring, split:
+    - [ ] D8d-1. Forge scrolls for the sorting templates in CUR §4 that are not built yet, with native trace cards.
+    - [ ] D8d-2. Visualiser: step-through for every sort (CUR §6).
+    - [ ] D8d-3. Cogsorter Automaton gym (data + signature mechanic per GDD §5.5) wired to the steppes gate door.
+    - [ ] D8d-4. Register the steppes map in `WorldCanvas`, warp from Bisect Bay's east beach, encounters, NPC dialogue, story beat, music.
 - [ ] D9. Treetop Grove (R10)
 - [ ] D10. Heap Highlands (R11)
 - [ ] D11. Mid-game set piece: Team Undefined admin *Segfault* (a debugging gauntlet) and the Team Undefined debugging encounter type (GDD §5.1)

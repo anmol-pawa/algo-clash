@@ -62,7 +62,7 @@ Never fall back to a C++ *interpreter* that lacks real STL semantics; it would t
 4. Asserts every `wrong/*.cpp` fails at least one hidden test (WA, or TLE beyond the safety-factored limit).
 5. Validates `meta.ts` (patterns exist in the taxonomy, prerequisites exist, par time is set) and markdown structure (editorial sections present).
 
-CI installs g++ (present on `ubuntu-latest`). Native compile results are cached by content hash in `.cache/` (gitignored) so the suite stays fast.
+CI installs g++ (present on `ubuntu-latest`). Native compile results are cached by content hash in `.cache/` (gitignored) so the suite stays fast. On a cold cache, split the run across processes with `CONTENT_SHARD=1/3`, `2/3`, `3/3` (each shard verifies its own packages; together they cover all of them).
 
 ## 3. Content build
 
