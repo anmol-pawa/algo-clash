@@ -1,5 +1,6 @@
 /** Verdict mapping from run results to what the battle UI shows (ARCH §2.2). */
 import type { RunResult } from "./client";
+import { checkAnswer, type CheckerId } from "./checkers";
 import { outputsMatch } from "./lc";
 import { JUDGE_LINE } from "./harness/driver";
 
@@ -17,6 +18,8 @@ export interface TestOutcome {
   reason?: string;
   got?: string;
   expected?: string;
+  /** The problem has many valid answers; `expected` is only one of them. */
+  anyValid?: boolean;
 }
 
 /** Friendly reason for a runtime error; the raw message stays available to the player. */
@@ -30,9 +33,14 @@ export function friendlyRuntimeReason(detail: string, stderr: string): string {
   return "Runtime error: the program crashed. Check indices, null pointers and empty containers.";
 }
 
-export function judgeOne(test: TestCase, run: RunResult, opts: { floatTol?: number } = {}): TestOutcome {
+export function judgeOne(test: TestCase, run: RunResult, opts: { floatTol?: number; checker?: CheckerId } = {}): TestOutcome {
   if (run.status === "TLE") return { verdict: "TLE", wallMs: run.wallMs, reason: "Time limit exceeded: try a better complexity." };
   if (run.status === "RE") return { verdict: "RE", wallMs: run.wallMs, reason: friendlyRuntimeReason(run.detail, run.stderr) };
+  if (opts.checker) {
+    const reason = checkAnswer(opts.checker, test.input, run.stdout);
+    if (reason === null) return { verdict: "AC", wallMs: run.wallMs };
+    return { verdict: "WA", wallMs: run.wallMs, got: run.stdout.trim(), expected: test.expected.trim(), anyValid: true, reason };
+  }
   if (outputsMatch(test.expected, run.stdout, opts.floatTol)) return { verdict: "AC", wallMs: run.wallMs };
   const got = run.stdout.trim();
   // Interactive problems: the judge itself ended the run (over the probe budget, or an illegal probe).

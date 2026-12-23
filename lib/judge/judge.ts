@@ -61,6 +61,7 @@ export async function judgeProblem(spec: DriverSpec, userCode: string, tests: Te
     return { verdict: "CE", failedAt: null, outcomes: [], maxMs: 0, diagnostics: compiled.diagnostics, firstError: explainFirstError(compiled.diagnostics), compileMs: compiled.timings.compileMs };
   }
   const wasm = compiled.wasm;
+  const oneOpts = { floatTol: opts.floatTol, checker: spec.kind === "function" ? spec.checker : undefined };
   const cap = opts.batchCapMs ?? 20000;
   const batch = await deps.run(wasm, encodeInput(tests.map(lines)), Math.min(cap, opts.timeLimitMs * tests.length));
   const outcomes: TestOutcome[] = [];
@@ -68,7 +69,7 @@ export async function judgeProblem(spec: DriverSpec, userCode: string, tests: Te
   if (batch.status === "ok") {
     const outs = batch.stdout.split("\n");
     const each = Math.round(batch.wallMs / Math.max(1, tests.length));
-    tests.forEach((t, i) => outcomes.push(judgeOne(t, { ...batch, stdout: outs[i] ?? "", wallMs: each }, opts)));
+    tests.forEach((t, i) => outcomes.push(judgeOne(t, { ...batch, stdout: outs[i] ?? "", wallMs: each }, oneOpts)));
     if (outs.filter((l) => l !== "").length < tests.length) {
       const missing = outcomes.findIndex((o, i) => o.verdict === "AC" && (outs[i] ?? "") === "" && tests[i].expected.trim() !== "");
       if (missing >= 0) outcomes[missing] = { verdict: "RE", wallMs: each, reason: "The program produced no output for this test." };
@@ -77,7 +78,7 @@ export async function judgeProblem(spec: DriverSpec, userCode: string, tests: Te
     // A crash or timeout kills the whole batch: find which test did it, one process per test.
     for (const t of tests) {
       const r = await deps.run(wasm, encodeInput([lines(t)]), opts.timeLimitMs);
-      const o = judgeOne(t, r, opts);
+      const o = judgeOne(t, r, oneOpts);
       outcomes.push(o);
       if (o.verdict !== "AC") break;
     }
