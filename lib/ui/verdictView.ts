@@ -9,7 +9,9 @@ export interface DiffView {
   expected: string;
   got: string;
   /** Index of the first differing character in `got` (or its length when `got` is a prefix of `expected`). */
-  firstDiff: number;
+  firstDiff?: number;
+  /** Set when many answers are valid: `expected` is one of them, so no character is marked. */
+  anyValid?: boolean;
 }
 
 export interface VerdictView {
@@ -72,7 +74,8 @@ export function buildVerdictView(result: JudgeResult, tests: TestCase[]): Verdic
     if (t) view.failInput = t.input;
     view.detail = `Test ${result.failedAt + 1}${t?.group ? ` (${t.group})` : ""}: ${o.reason ?? HEADLINES[verdict]}`;
     if (verdict === "WA" && t && o.got !== undefined) {
-      view.diff = { input: t.input, expected: o.expected ?? t.expected.trim(), got: o.got, firstDiff: firstDiffIndex(o.got, o.expected ?? t.expected.trim()) };
+      if (o.anyValid) view.diff = { input: t.input, expected: o.expected ?? t.expected.trim(), got: o.got, anyValid: true };
+      else view.diff = { input: t.input, expected: o.expected ?? t.expected.trim(), got: o.got, firstDiff: firstDiffIndex(o.got, o.expected ?? t.expected.trim()) };
     }
   }
   return view;

@@ -46,7 +46,7 @@ export default function VerdictPanel({ view, hideDiff = false }: { view: Verdict
       {view.diff && !hideDiff && (
         <div className="flex flex-col gap-1 rounded bg-black/30 p-2 text-xs">
           <DiffLine label="input" text={view.diff.input.replace(/\n/g, " ⏎ ")} />
-          <DiffLine label="expected" text={view.diff.expected} />
+          <DiffLine label={view.diff.anyValid ? "one valid" : "expected"} text={view.diff.expected} />
           <DiffLine label="got" text={view.diff.got} mark={view.diff.firstDiff} />
         </div>
       )}

@@ -1,6 +1,7 @@
 /** Native verification of one problem package (ARCH §2.4). Node-only; never imported by the app. */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { checkAnswer } from "../judge/checkers";
 import { outputsMatch } from "../judge/lc";
 import { CACHE_DIR, compileNative, runNative, type GenModule, type ProblemPackage } from "./native";
 import { makeRng, seedFor } from "./rng";
@@ -52,6 +53,10 @@ export function verifyPackage(pkg: ProblemPackage, opts: VerifyOptions = {}): Ve
   const fail = (m: string) => errors.push(m);
   const { meta } = pkg;
   const spec = meta.spec;
+  // Problems with many valid answers are judged by their checker, exactly as in the browser.
+  const checker = spec.kind === "function" ? spec.checker : undefined;
+  const reject = (input: string, expected: string, got: string): string | null =>
+    checker ? checkAnswer(checker, input, got) : outputsMatch(expected, got) ? null : "differs";
   const res: VerifyResult = { id: pkg.id, errors, tests: [], referenceMs: 0 };
 
   // 5. Metadata and markdown structure.
@@ -84,6 +89,10 @@ export function verifyPackage(pkg: ProblemPackage, opts: VerifyOptions = {}): Ve
   if (refRun.status !== "ok") return (fail(`reference ${refRun.status} on hidden tests: ${refRun.detail}`), res);
   const tests: HiddenTest[] = inputs.map((t, i) => ({ input: t.input.join("\n"), expected: refRun.outputs[i], group: t.group }));
   res.tests = tests;
+  if (checker) tests.forEach((t, i) => {
+    const why = checkAnswer(checker, t.input, t.expected);
+    if (why) fail(`reference answer to hidden test ${i} is rejected by ${checker}: ${why}`);
+  });
   for (const e of validateTests(tests, meta)) fail(`tests: ${e}`);
 
   // Stale check: committed tests.json must equal the regenerated tests.
@@ -100,7 +109,10 @@ export function verifyPackage(pkg: ProblemPackage, opts: VerifyOptions = {}): Ve
   const b = runNative(brute.bin, small, 30000);
   if (a.status !== "ok" || b.status !== "ok") fail(`stress run failed: reference ${a.status} ${a.detail}; brute ${b.status} ${b.detail}`);
   else {
-    const bad = small.findIndex((_, i) => !outputsMatch(b.outputs[i], a.outputs[i]));
+    const bad = small.findIndex((t, i) => {
+      const input = t.join("\n");
+      return reject(input, b.outputs[i], a.outputs[i]) !== null || reject(input, a.outputs[i], b.outputs[i]) !== null;
+    });
     if (bad >= 0) fail(`reference and brute disagree on small case ${bad}: input ${JSON.stringify(small[bad])} reference ${a.outputs[bad]} brute ${b.outputs[bad]}`);
   }
 
@@ -109,7 +121,7 @@ export function verifyPackage(pkg: ProblemPackage, opts: VerifyOptions = {}): Ve
   for (const w of wrongBins) {
     const r = runNative(w.bin, tests.map((t) => t.input.split("\n")), meta.timeLimitMs);
     if (r.status !== "ok") continue; // TLE or crash: rejected.
-    if (tests.every((t, i) => outputsMatch(t.expected, r.outputs[i]))) fail(`wrong/${w.name}.cpp passes every hidden test (not rejected)`);
+    if (tests.every((t, i) => reject(t.input, t.expected, r.outputs[i]) === null)) fail(`wrong/${w.name}.cpp passes every hidden test (not rejected)`);
   }
   return res;
 }

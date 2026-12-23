@@ -1,4 +1,5 @@
 /** Generates the per-problem C++ translation unit: harness + player code + a `main` (ARCH §2.3). */
+import type { CheckerId } from "../checkers";
 import { LC_HARNESS_H } from "./lcHarness";
 
 export interface Param {
@@ -22,6 +23,8 @@ export interface FunctionSpec extends MethodSpec {
   graphNode?: boolean;
   /** `Node` with `val`, `next`, `random` (copy-list-with-random-pointer). Exclusive with graphNode. */
   randomNode?: boolean;
+  /** Many valid answers: judge the output by this property instead of comparing it with the stored one. */
+  checker?: CheckerId;
 }
 
 /** LC operations format: `["LRUCache","put","get"]` then `[[2],[1,1],[1]]`. */
