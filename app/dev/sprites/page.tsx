@@ -16,6 +16,7 @@ import { buildSentinel } from "@/game/sprites/sentinel";
 import { buildMatriarch } from "@/game/sprites/matriarch";
 import { buildWraith } from "@/game/sprites/wraith";
 import { buildSage } from "@/game/sprites/sage";
+import { buildCogsorter } from "@/game/sprites/cogsorter";
 import { TILE_NAMES, buildTileset } from "@/game/sprites/tiles";
 import { ATOLL_TILE_NAMES, buildAtollTileset } from "@/game/sprites/atollTiles";
 import { WINDOW_WOODS } from "@/lib/overworld/woods";
@@ -139,6 +140,7 @@ export default function SpritesDev() {
   const matriarch = useMemo(() => buildMatriarch(), []);
   const wraith = useMemo(() => buildWraith(), []);
   const sage = useMemo(() => buildSage(), []);
+  const cogsorter = useMemo(() => buildCogsorter(), []);
   const tiles = useMemo(() => buildTileset(), []);
   const atoll = useMemo(() => buildAtollTileset(), []);
   const woods = useMemo(() => buildWoodsTileset(), []);
@@ -269,6 +271,17 @@ export default function SpritesDev() {
           {["idle", "attack", "hurt", "faint"].map((a) => (
             <figure key={a} className="min-w-0 rounded bg-[#cfe6ea] p-2 text-center">
               <SpriteCanvas sheet={sage} anim={a} scale={3} />
+              <figcaption className="text-xs text-black">{a}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section className="mb-6" data-testid="sage-section">
+        <h2 className="mb-2 font-semibold">Cogsorter Automaton (96x96 gym boss, Sorting Steppes)</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {["idle", "attack", "hurt", "faint"].map((a) => (
+            <figure key={a} className="min-w-0 rounded bg-[#ded6aa] p-2 text-center">
+              <SpriteCanvas sheet={cogsorter} anim={a} scale={3} />
               <figcaption className="text-xs text-black">{a}</figcaption>
             </figure>
           ))}
