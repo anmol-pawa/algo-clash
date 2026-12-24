@@ -14,7 +14,7 @@ export const GYM_PLATFORMS = {
   player: { cx: 62, cy: 124, rx: 54, ry: 9 },
 };
 
-const rect = (c: CanvasRenderingContext2D, color: string, x: number, y: number, w: number, h: number) => {
+export const rect = (c: CanvasRenderingContext2D, color: string, x: number, y: number, w: number, h: number) => {
   c.fillStyle = color;
   c.fillRect(x, y, w, h);
 };
@@ -52,7 +52,7 @@ export function drawBackdrop(c: CanvasRenderingContext2D, time: number): void {
   }
 }
 
-function ellipseFill(c: CanvasRenderingContext2D, color: string, cx: number, cy: number, rx: number, ry: number) {
+export function ellipseFill(c: CanvasRenderingContext2D, color: string, cx: number, cy: number, rx: number, ry: number) {
   c.fillStyle = color;
   for (let y = -ry; y <= ry; y++) {
     const w = Math.round(rx * Math.sqrt(1 - (y * y) / (ry * ry)));
