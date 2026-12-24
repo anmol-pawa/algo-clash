@@ -25,6 +25,7 @@ import { STACKSPIRE } from "@/lib/overworld/spire";
 import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
 import { RECURSION_RUINS } from "@/lib/overworld/ruins";
 import { BISECT_BAY } from "@/lib/overworld/bay";
+import { SORTING_STEPPES } from "@/lib/overworld/steppes";
 import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
 import { HARBOR_TILE_NAMES, buildHarborTileset } from "@/game/sprites/harborTiles";
 import { SPIRE_TILE_NAMES, buildSpireTileset } from "@/game/sprites/spireTiles";
@@ -460,6 +461,12 @@ export default function SpritesDev() {
         </div>
         <h3 className="mb-1 mt-3 text-sm font-semibold">Sample Sorting Steppes scene</h3>
         <TileScene sheet={steppes} scale={2} rows={STEPPES_SAMPLE} legend={STEPPES_LEGEND} />
+        <h3 className="mb-1 mt-3 text-sm font-semibold">Sorting Steppes map (24x14) and gym backdrop</h3>
+        <div data-testid="steppes-map"><TileScene sheet={steppes} scale={2} rows={SORTING_STEPPES.rows} legend={SORTING_STEPPES.legend} /></div>
+        <div className="mt-3 flex flex-wrap gap-3" data-testid="steppes-gym">
+          <GymScene sheet={cogsorter} anim="idle" scale={3} region="sorting-steppes" />
+          <GymScene sheet={cogsorter} anim="attack" scale={3} region="sorting-steppes" />
+        </div>
       </section>
       {chars.map(({ l, sheet, portrait }) => (
         <section key={l.name} className="mb-6">

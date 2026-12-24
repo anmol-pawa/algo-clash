@@ -270,10 +270,10 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
   - [x] D8a-1. Problems batch 1: Three Herds (Sort Colors, M; in place, `void` signature), Banner Number (Largest Number, custom comparator, M) and Bridge Clash (Meeting Rooms variant that reports the first clash, E).
   - [x] D8a-2. Problems batch 2 (M): Trail Rank (H-Index, counting in O(n)), Parade Order (Custom Sort String; unlisted letters keep their arrival order, so an unstable sort fails) and Corral Call (Relative Sort Array made medium: the rest go by frequency, then by smaller value).
   - [x] D8a-3. Problems batch 3 (M): Dry Stretch (Maximum Gap, buckets, linear time) and Caravan Zigzag (Wiggle Sort II, any valid order, judged by the new `strict-wiggle` property checker, ARCH §2.3).
-  - [ ] D8b. Art: Cogsorter Automaton sprite, Steppes tileset, backdrop and map, split:
+  - [x] D8b. Art: Cogsorter Automaton sprite, Steppes tileset, backdrop and map, split:
     - [x] D8b-1. Cogsorter Automaton 96x96 sprite (idle/attack/hurt/faint) on `/dev/sprites`.
     - [x] D8b-2. Sorting Steppes tileset on `/dev/sprites`.
-    - [ ] D8b-3. Sorting Steppes battle/gym backdrop and overworld map.
+    - [x] D8b-3. Sorting Steppes battle/gym backdrop and overworld map.
   - [ ] D8c. Lessons and ~36 cards, one sub-box per lesson:
     - [ ] D8c-1. Elementary sorts with invariants, stability, and the Ω(n log n) comparison lower bound.
     - [ ] D8c-2. Quicksort (Lomuto vs Hoare, random pivot, three-way partition), heap sort, and counting/radix/bucket sorts.

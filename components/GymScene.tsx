@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { LH, LW, GYM_PLATFORMS, drawAtollBackdrop, drawChainBackdrop, drawGymBackdrop, drawRuinsBackdrop, drawBayBackdrop, drawHarborBackdrop, drawSpireBackdrop, drawWoodsBackdrop } from "@/game/battle/backdrop";
+import { drawSteppesBackdrop } from "@/game/battle/steppesBackdrop";
 import type { SpriteSheet } from "@/game/sprites/grid";
 import { toRGBA } from "@/game/sprites/grid";
 
 /** The gym backdrop with a leader sprite standing on the foe platform (review + reuse by the gym UI). */
-export function GymScene({ sheet, anim = "idle", scale = 3, region = "syntax-shores" }: { sheet: SpriteSheet; anim?: string; scale?: number; region?: "syntax-shores" | "array-atoll" | "window-woods" | "hashwood-harbor" | "stackspire" | "chainlink-caves" | "recursion-ruins" | "bisect-bay" }) {
+export function GymScene({ sheet, anim = "idle", scale = 3, region = "syntax-shores" }: { sheet: SpriteSheet; anim?: string; scale?: number; region?: "syntax-shores" | "array-atoll" | "window-woods" | "hashwood-harbor" | "stackspire" | "chainlink-caves" | "recursion-ruins" | "bisect-bay" | "sorting-steppes" }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current;
@@ -26,7 +27,7 @@ export function GymScene({ sheet, anim = "idle", scale = 3, region = "syntax-sho
       const t = Math.max(0, now - t0);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.imageSmoothingEnabled = false;
-      if (region === "array-atoll") drawAtollBackdrop(ctx, t, true); else if (region === "window-woods") drawWoodsBackdrop(ctx, t, true); else if (region === "hashwood-harbor") drawHarborBackdrop(ctx, t, true); else if (region === "stackspire") drawSpireBackdrop(ctx, t, true); else if (region === "chainlink-caves") drawChainBackdrop(ctx, t, true); else if (region === "recursion-ruins") drawRuinsBackdrop(ctx, t, true); else if (region === "bisect-bay") drawBayBackdrop(ctx, t, true); else drawGymBackdrop(ctx, t);
+      if (region === "array-atoll") drawAtollBackdrop(ctx, t, true); else if (region === "window-woods") drawWoodsBackdrop(ctx, t, true); else if (region === "hashwood-harbor") drawHarborBackdrop(ctx, t, true); else if (region === "stackspire") drawSpireBackdrop(ctx, t, true); else if (region === "chainlink-caves") drawChainBackdrop(ctx, t, true); else if (region === "recursion-ruins") drawRuinsBackdrop(ctx, t, true); else if (region === "bisect-bay") drawBayBackdrop(ctx, t, true); else if (region === "sorting-steppes") drawSteppesBackdrop(ctx, t, true); else drawGymBackdrop(ctx, t);
       const i = Math.floor(t / (sheet.frameMs[anim] ?? 200)) % frames.length;
       const f = frames[i];
       ctx.globalAlpha = f.alpha;
