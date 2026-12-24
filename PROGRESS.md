@@ -1404,3 +1404,16 @@ Append a dated entry after every run: what changed, how it was verified (command
 - Verified: `lint` (0 errors, 23 existing warnings), `typecheck`, `npm test` without content-problems (1219 pass, 85 files), `content:verify` (all packages, three shards, about 13 min on a cold cache), `build` and `build:pages`. Playwright on the static export `/dev/sprites` at 1280x900 and iPhone 14: no console errors, no horizontal overflow. `smoke-problem.mjs` with the new clang at both sizes: Three Herds and Caravan Zigzag references accepted, a wrong solution of each rejected. Screenshots looked at: the silhouette, mallet and rods read clearly on the desktop and the phone.
 - Known gaps: the sprite is not in a battle yet (gym wiring is D8d-3), so it has only been reviewed on a flat background; check its contrast when the Steppes backdrop lands (D8b-3).
 - Next: D8b-2 (Sorting Steppes tileset).
+
+## 2026-12-24 (morning run): D8b-2 Sorting Steppes tileset
+- Start of run: no lock held; CI and Pages green; no unmerged `claude/*` branches. Coverage check: R9 problems are complete and art is the next step of the region recipe, so no gap box was inserted.
+- `game/sprites/steppesTiles.ts`: 16 tiles (30 colours) of dry golden grassland with red mesas, caravan trails, felt tents and the Automaton's brass and teal. Six are animated (merge plate, tall grass, brook, pennants, windmill, campfire). Three tiles draw the output of real algorithms:
+  - `plate` (walkable): a bottom-up merge sort of eight bars, one frame per pass; the bar shade alternates by sorted run, so runs of 1, 2, 4 and 8 are visible.
+  - `cairns`: the count table of a counting sort, one stone per key.
+  - `pennants`: five flags after a three-way partition (teal low, cream equal, red high).
+- `/dev/sprites` has a Sorting Steppes section with every tile and a 20x8 sample scene.
+- `tests/steppes-tiles.test.ts` (7): the merge-pass invariant on every array over 1..3 of length 1, 2, 5 and 6; the three-way partition on every array of length 6; bar heights, run shading, stone counts and pennant colours read back from the pixels; opaque tiles, palette bounds, distinct frames, determinism and the walkable list.
+- First screenshots showed four faults, now fixed: the mesa read as brickwork (redrawn as buttresses), the wagon wheels were muddy, the tent had a stray outline pixel and the brook ripples looked like clouds.
+- Verified: `lint` (0 errors, 23 existing warnings), `typecheck`, `npm test` without content-problems (1226 pass, 86 files), `content:verify` (three shards, 139 tests, about 8 min on a cold cache), `build` and `build:pages`. Playwright on the static export `/dev/sprites` at 1280x900 and iPhone 14: no console errors, no horizontal overflow. Screenshots looked at: every tile reads at both sizes, and the scene tiles without visible seams.
+- Known gaps: trail and tall-grass edges are hard squares (no transition tiles, as in the earlier regions). The Cogsorter's brass is close to the grass colours, so the backdrop (D8b-3) needs a darker or cooler area behind the boss. `next dev` now appends an "agent upgrade" block to `AGENTS.md`; it was left out of this commit.
+- Next: D8b-3 (Sorting Steppes backdrop and overworld map).

@@ -272,7 +272,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
   - [x] D8a-3. Problems batch 3 (M): Dry Stretch (Maximum Gap, buckets, linear time) and Caravan Zigzag (Wiggle Sort II, any valid order, judged by the new `strict-wiggle` property checker, ARCH §2.3).
   - [ ] D8b. Art: Cogsorter Automaton sprite, Steppes tileset, backdrop and map, split:
     - [x] D8b-1. Cogsorter Automaton 96x96 sprite (idle/attack/hurt/faint) on `/dev/sprites`.
-    - [ ] D8b-2. Sorting Steppes tileset on `/dev/sprites`.
+    - [x] D8b-2. Sorting Steppes tileset on `/dev/sprites`.
     - [ ] D8b-3. Sorting Steppes battle/gym backdrop and overworld map.
   - [ ] D8c. Lessons and ~36 cards, one sub-box per lesson:
     - [ ] D8c-1. Elementary sorts with invariants, stability, and the Ω(n log n) comparison lower bound.
