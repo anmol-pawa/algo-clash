@@ -31,6 +31,7 @@ import { SPIRE_TILE_NAMES, buildSpireTileset } from "@/game/sprites/spireTiles";
 import { CHAIN_TILE_NAMES, buildChainTileset } from "@/game/sprites/chainTiles";
 import { RUINS_TILE_NAMES, buildRuinsTileset } from "@/game/sprites/ruinsTiles";
 import { BAY_TILE_NAMES, buildBayTileset } from "@/game/sprites/bayTiles";
+import { STEPPES_TILE_NAMES, buildSteppesTileset } from "@/game/sprites/steppesTiles";
 import { IOTA, TRAINER, buildCharacter, buildPortrait } from "@/game/sprites/character";
 
 const HARBOR_LEGEND: Record<string, string> = {
@@ -76,6 +77,21 @@ const BAY_SAMPLE = [
   "ffftfffffffbffbffttf",
   "oooooogoooooboboouoo",
   "ddoduddddodddbddddod",
+];
+
+const STEPPES_LEGEND: Record<string, string> = {
+  g: "grass", G: "grass2", p: "trail", m: "plate", h: "tallgrass", w: "mesa", o: "brook", b: "bridge",
+  c: "cairns", f: "pennants", y: "tent", W: "windmill", v: "wagon", F: "campfire", a: "stairs", D: "door",
+};
+const STEPPES_SAMPLE = [
+  "wwwwwwwwwDwwwwwwwaww",
+  "wgGgWggfgpgfggWggpgw",
+  "ghhggggggmgggGgggpgg",
+  "hhhhgcgggpgggcggppgG",
+  "pppppppppppppppppggg",
+  "gGgggyFygpggggvgghhg",
+  "oooooooooboooooooooo",
+  "hhgGgggggpggghhhhgGg",
 ];
 
 const RUINS_LEGEND: Record<string, string> = {
@@ -149,6 +165,7 @@ export default function SpritesDev() {
   const chain = useMemo(() => buildChainTileset(), []);
   const ruins = useMemo(() => buildRuinsTileset(), []);
   const bay = useMemo(() => buildBayTileset(), []);
+  const steppes = useMemo(() => buildSteppesTileset(), []);
   return (
     <main className="mx-auto max-w-5xl p-4">
       <h1 className="mb-1 text-xl font-bold">Sprites</h1>
@@ -430,6 +447,19 @@ export default function SpritesDev() {
           <GymScene sheet={sage} anim="idle" scale={3} region="bisect-bay" />
           <GymScene sheet={sage} anim="attack" scale={3} region="bisect-bay" />
         </div>
+      </section>
+      <section className="mb-6" data-testid="steppes-tiles-section">
+        <h2 className="mb-2 font-semibold">Sorting Steppes tileset (16x16)</h2>
+        <div className="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8">
+          {STEPPES_TILE_NAMES.map((n) => (
+            <figure key={n} className="min-w-0 rounded bg-[#cfc9c0] p-2 text-center">
+              <SpriteCanvas sheet={steppes} anim={n} scale={4} />
+              <figcaption className="truncate text-xs text-black">{n}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <h3 className="mb-1 mt-3 text-sm font-semibold">Sample Sorting Steppes scene</h3>
+        <TileScene sheet={steppes} scale={2} rows={STEPPES_SAMPLE} legend={STEPPES_LEGEND} />
       </section>
       {chars.map(({ l, sheet, portrait }) => (
         <section key={l.name} className="mb-6">
