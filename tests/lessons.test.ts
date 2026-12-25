@@ -90,6 +90,29 @@ describe("content/lessons", () => {
     const used = allLessons.filter((l) => l.region === "R8").flatMap((l) => l.cardIds).sort();
     expect(used).toEqual(r8);
   });
+  it("computes the R9 sorting listings, and every R9 card belongs to an R9 lesson", () => {
+    const cost = outputs[lessonKey("r9-elementary-sorts", 0, 2)];
+    expect(cost).not.toContain("BROKEN");
+    // Insertion adapts, selection always makes n(n-1)/2 = 28 comparisons, bubble stops early only on sorted input.
+    expect(cost).toContain("sorted    7c 0m  28c 0m  7c 0m\n");
+    expect(cost).toContain("nearly    9c 3m  28c 3m  13c 3m\n");
+    expect(cost).toContain("reversed  28c 28m  28c 4m  28c 28m\n");
+    expect(outputs[lessonKey("r9-elementary-sorts", 1, 1)]).toBe("selection:  Cy1 Bo3 Ada3\nstable:     Cy1 Ada3 Bo3\ntie-break:  Cy1 Ada3 Bo3\n");
+    // The limit column is ceil(log2(n!)), and no measured worst case may be below it.
+    const rows = outputs[lessonKey("r9-elementary-sorts", 2, 2)].split("\n").slice(1, 7).map((r) => r.split(/\s+/).map(Number));
+    let factorial = 1;
+    rows.forEach(([n, limit, merge, insertion], i) => {
+      expect(n).toBe(i + 2);
+      factorial *= n;
+      expect(limit).toBe(Math.ceil(Math.log2(factorial)));
+      expect(merge).toBeGreaterThanOrEqual(limit);
+      expect(merge).toBeLessThanOrEqual(limit + 1);
+      expect(insertion).toBe((n * (n - 1)) / 2);
+    });
+    const r9 = allCards.filter((c) => c.region === "R9" && c.id.startsWith("r9-")).map((c) => c.id).sort();
+    const used = allLessons.filter((l) => l.region === "R9").flatMap((l) => l.cardIds).sort();
+    expect(used).toEqual(r9);
+  });
   it("every S1 card is practised by exactly one S1 lesson", () => {
     const s1 = allCards.filter((c) => c.id.startsWith("s1-")).map((c) => c.id).sort();
     const used = allLessons.filter((l) => l.section === "S1").flatMap((l) => l.cardIds).sort();

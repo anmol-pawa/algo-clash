@@ -2,18 +2,9 @@
 
 import { useEffect, useState } from "react";
 import CardBattle from "@/components/CardBattle";
+import InlineCode from "@/components/InlineCode";
 import type { Card, ComputedMap } from "@/lib/cards/types";
-import { inlineRuns, lessonKey, type Lesson, type LessonBlock, type LessonOutputs } from "@/lib/lessons/types";
-
-function Inline({ text }: { text: string }) {
-  return (
-    <>
-      {inlineRuns(text).map((r, i) =>
-        r.code ? <code key={i} className="rounded bg-black/40 px-1 font-mono text-[0.9em] [font-variant-ligatures:none]">{r.text}</code> : <span key={i}>{r.text}</span>,
-      )}
-    </>
-  );
-}
+import { lessonKey, type Lesson, type LessonBlock, type LessonOutputs } from "@/lib/lessons/types";
 
 const CALLOUT: Record<"idiom" | "pitfall" | "interview", { label: string; cls: string }> = {
   idiom: { label: "Idiom", cls: "border-emerald-400/60 bg-emerald-500/10" },
@@ -24,7 +15,7 @@ const CALLOUT: Record<"idiom" | "pitfall" | "interview", { label: string; cls: s
 function Block({ block, output }: { block: LessonBlock; output?: string }) {
   switch (block.kind) {
     case "text":
-      return <p className="text-sm leading-6"><Inline text={block.text} /></p>;
+      return <p className="text-sm leading-6"><InlineCode text={block.text} /></p>;
     case "code":
       return (
         <figure className="flex flex-col gap-1">
@@ -42,7 +33,7 @@ function Block({ block, output }: { block: LessonBlock; output?: string }) {
       return (
         <aside className={`rounded border p-3 text-sm leading-6 ${c.cls}`}>
           <strong className="mr-1 font-display text-xs uppercase tracking-wider">{c.label}{"title" in block ? `: ${block.title}` : ""}</strong>
-          <Inline text={block.text} />
+          <InlineCode text={block.text} />
         </aside>
       );
     }

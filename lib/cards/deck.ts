@@ -18,6 +18,14 @@ export function parsonsShuffle(card: ParsonsCard, rng: Rng): string[] {
   return [...card.lines].reverse();
 }
 
+/**
+ * Order in which to show the choices, as indices into `choices`. Card files often list the right answer first,
+ * so the screen must never show the file's order as it is. Responses and grading keep using the original indices.
+ */
+export function choiceOrder(count: number, rng: Rng): number[] {
+  return rng.shuffle(Array.from({ length: count }, (_, i) => i));
+}
+
 /** XP for a concept card: 10 base, +5 on the first try, +1 per streak step (cap +5). Wrong answers give 2 for trying. */
 export function cardXp(correct: boolean, firstTry: boolean, streak: number): number {
   if (!correct) return 2;

@@ -275,7 +275,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D8b-2. Sorting Steppes tileset on `/dev/sprites`.
     - [x] D8b-3. Sorting Steppes battle/gym backdrop and overworld map.
   - [ ] D8c. Lessons and ~36 cards, one sub-box per lesson:
-    - [ ] D8c-1. Elementary sorts with invariants, stability, and the Ω(n log n) comparison lower bound.
+    - [x] D8c-1. Lesson `r9-elementary-sorts` (insertion/selection/bubble sort with invariants, stability, the Ω(n log n) comparison lower bound) and 12 cards; links crate-order, parade-order. Also: card choices are now shuffled on screen.
     - [ ] D8c-2. Quicksort (Lomuto vs Hoare, random pivot, three-way partition), heap sort, and counting/radix/bucket sorts.
     - [ ] D8c-3. Custom comparators (strict weak ordering) and sorting as a preprocessing step.
   - [ ] D8d. Forge scrolls, visualiser, gym and world wiring, split:
