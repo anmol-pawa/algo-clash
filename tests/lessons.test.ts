@@ -109,6 +109,48 @@ describe("content/lessons", () => {
       expect(merge).toBeLessThanOrEqual(limit + 1);
       expect(insertion).toBe((n * (n - 1)) / 2);
     });
+    // Partition: each side respects the pivot, and Hoare swaps less than Lomuto (whose average is (n - 1)/2 + 1 for n = 8).
+    const parts = outputs[lessonKey("r9-fast-sorts", 0, 3)];
+    expect(parts).not.toContain("BROKEN");
+    const lom = /lomuto: ([\d ]+?) +pivot at (\d)/.exec(parts)!;
+    const lv = lom[1].split(" ").map(Number);
+    expect(lv[+lom[2]]).toBe(5);
+    lv.forEach((x, i) => { if (i !== +lom[2]) expect(x < 5).toBe(i < +lom[2]); });
+    const hoa = /hoare: +([\d ]+?) +cut after (\d)/.exec(parts)!;
+    hoa[1].split(" ").map(Number).forEach((x, i) => (i <= +hoa[2] ? expect(x).toBeLessThanOrEqual(4) : expect(x).toBeGreaterThanOrEqual(4)));
+    const avg = /swaps\nlomuto: ([\d.]+)\nhoare: +([\d.]+)/.exec(parts)!;
+    expect(+avg[1]).toBe(4.5);
+    expect(+avg[2]).toBeLessThan(2);
+    // Pivot table (comparisons on shuffled, sorted, equal): which cells are quadratic is the lesson's claim.
+    const pivots = outputs[lessonKey("r9-fast-sorts", 1, 3)];
+    expect(pivots).not.toContain("BROKEN");
+    const quadratic = (2000 * 1999) / 2;
+    const table = pivots.trimEnd().split("\n").slice(1).map((l) => l.trim().split(/\s+/).slice(2).map(Number));
+    expect(table.map((row) => row.map((c) => c === quadratic))).toEqual([[false, true, true], [false, false, true], [false, false, false], [false, false, false]]);
+    for (const c of table.flat()) if (c !== quadratic) expect(c).toBeLessThan(2 * 2000 * Math.log2(2000));
+    expect(table[3][2]).toBe(2000);
+    // Heap sort: a heap left of the bar, the final suffix right of it; bottom-up build costs the sum of heights.
+    const heap = outputs[lessonKey("r9-fast-sorts", 2, 2)].split("\n");
+    const sortedDigits = [1, 1, 2, 3, 4, 5, 6, 9];
+    heap.slice(0, 8).forEach((line, k) => {
+      const [h, suffix = ""] = line.split("|").map((s) => s.trim());
+      const hv = h.split(" ").map(Number);
+      expect(hv).toHaveLength(8 - k);
+      hv.forEach((x, i) => { if (i) expect(hv[(i - 1) >> 1]).toBeGreaterThanOrEqual(x); });
+      expect(suffix ? suffix.split(" ").map(Number) : []).toEqual(sortedDigits.slice(8 - k));
+    });
+    let depths = 0;
+    for (let i = 1; i <= 1023; ++i) depths += Math.floor(Math.log2(i));
+    expect(heap[8]).toBe(`bottom-up build: ${1023 - 10} swaps`);
+    expect(heap[9]).toBe(`one by one:      ${depths} swaps`);
+    const radix = outputs[lessonKey("r9-fast-sorts", 3, 2)];
+    let row = [284, 91, 607, 215, 684, 30, 211];
+    radix.split("\n").slice(0, 3).forEach((line, d) => {
+      row = [...row].sort((a, b) => (Math.floor(a / 10 ** d) % 10) - (Math.floor(b / 10 ** d) % 10));
+      expect(line.split(":")[1].trim().split(" ").map(Number)).toEqual(row);
+    });
+    expect(row).toEqual([...row].sort((a, b) => a - b));
+    expect(radix).toContain("4 passes: ok");
     const r9 = allCards.filter((c) => c.region === "R9" && c.id.startsWith("r9-")).map((c) => c.id).sort();
     const used = allLessons.filter((l) => l.region === "R9").flatMap((l) => l.cardIds).sort();
     expect(used).toEqual(r9);

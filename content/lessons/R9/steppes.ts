@@ -205,4 +205,315 @@ int main() {
       },
     ],
   },
+  {
+    id: "r9-fast-sorts", region: "R9", section: "R9",
+    title: "Quicksort, heap sort and sorts that never compare",
+    summary: "Quicksort is one idea, partition, and most of its bugs come from the pivot, the borders and the duplicates. Heap sort gives the same growth as a guarantee, in place. Counting, radix and bucket sorts skip comparisons altogether, if you know enough about the keys.",
+    cardIds: ["r9-fs-signal", "r9-fs-lomuto-trace", "r9-fs-hoare-ranges", "r9-fs-equal-predict", "r9-fs-pivots", "r9-fs-seed-error", "r9-fs-three-way-cloze", "r9-fs-heapify-trace", "r9-fs-build-cost", "r9-fs-counting-parsons", "r9-fs-radix-predict", "r9-fs-radix-negative"],
+    problemIds: ["three-herds", "trail-rank", "dry-stretch"],
+    pages: [
+      {
+        title: "Partition: Lomuto and Hoare",
+        blocks: [
+          { kind: "text", text: "Merge sort splits without looking and does its work while merging. Quicksort does the opposite: it works while splitting, so nothing is left to combine. Pick a pivot, move the smaller values to its left and the larger ones to its right, then sort the two sides on their own. The step that moves the values is the partition, and there are two classic ways to write it." },
+          { kind: "text", text: "Lomuto's version scans once from left to right and keeps a border. Before each step, everything left of the border is smaller than the pivot, and everything between the border and the scan is not. At the end the pivot is swapped onto the border, which is its final place in the sorted array." },
+          { kind: "text", text: "Hoare's version walks two fingers toward each other. The left one stops at a value that is not smaller than the pivot, the right one at a value that is not larger, and the two values trade places. When the fingers meet, no value on the left part exceeds the pivot, and no value on the right part is below it." },
+          { kind: "code", run: true, caption: "One partition of 7 2 9 4 1 8 3 5 by each scheme (Lomuto's pivot is the 5, Hoare's is the 4), then the average number of swaps over every order of eight values.", code: `#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <utility>
+#include <vector>
+
+int swaps = 0;
+void trade(int& a, int& b) { std::swap(a, b); ++swaps; }
+
+// Pivot = last value. Returns its final index p: v[lo..p-1] < pivot <= v[p+1..hi].
+int lomuto(std::vector<int>& v, int lo, int hi) {
+    const int pivot = v[hi];
+    int border = lo;  // v[lo..border-1] < pivot, v[border..i-1] >= pivot
+    for (int i = lo; i < hi; ++i)
+        if (v[i] < pivot) trade(v[i], v[border++]);
+    trade(v[border], v[hi]);
+    return border;
+}
+
+// Pivot = middle value. Returns j < hi: v[lo..j] <= pivot <= v[j+1..hi].
+int hoare(std::vector<int>& v, int lo, int hi) {
+    const int pivot = v[lo + (hi - lo) / 2];
+    int i = lo - 1, j = hi + 1;
+    while (true) {
+        do ++i; while (v[i] < pivot);
+        do --j; while (v[j] > pivot);
+        if (i >= j) return j;
+        trade(v[i], v[j]);
+    }
+}
+
+void sortLomuto(std::vector<int>& v, int lo, int hi) {
+    if (lo >= hi) return;
+    int p = lomuto(v, lo, hi);
+    sortLomuto(v, lo, p - 1);  // the pivot at p is finished
+    sortLomuto(v, p + 1, hi);
+}
+
+void sortHoare(std::vector<int>& v, int lo, int hi) {
+    if (lo >= hi) return;
+    int j = hoare(v, lo, hi);
+    sortHoare(v, lo, j);       // j stays in: it is only a cut, not a finished value
+    sortHoare(v, j + 1, hi);
+}
+
+int main() {
+    std::vector<int> a{7, 2, 9, 4, 1, 8, 3, 5}, b = a;
+    int p = lomuto(a, 0, 7), j = hoare(b, 0, 7);
+    std::cout << "lomuto:";
+    for (int x : a) std::cout << ' ' << x;
+    std::cout << "  pivot at " << p << "\\nhoare: ";
+    for (int x : b) std::cout << ' ' << x;
+    std::cout << "  cut after " << j << "\\n";
+
+    std::vector<int> order(8);
+    std::iota(order.begin(), order.end(), 1);
+    int runs = 0, lomutoSwaps = 0, hoareSwaps = 0;
+    bool ok = true;
+    do {
+        ++runs;
+        a = b = order;
+        swaps = 0; lomuto(a, 0, 7); lomutoSwaps += swaps;
+        swaps = 0; hoare(b, 0, 7); hoareSwaps += swaps;
+        a = b = order;
+        sortLomuto(a, 0, 7);
+        sortHoare(b, 0, 7);
+        ok = ok && std::is_sorted(a.begin(), a.end()) && a == b;
+    } while (std::next_permutation(order.begin(), order.end()));
+    std::cout << std::fixed;
+    std::cout.precision(2);
+    std::cout << "average swaps\\nlomuto: " << 1.0 * lomutoSwaps / runs
+              << "\\nhoare:  " << 1.0 * hoareSwaps / runs << (ok ? "\\nall sorted" : "\\nBROKEN") << '\\n';
+}
+` },
+          { kind: "text", text: "Both cost O(n) per partition. Lomuto is easier to remember and tells you where the pivot ends up, which is what quickselect wants. Hoare makes far fewer swaps: it trades only when both fingers have stopped, while Lomuto swaps once for every value smaller than the pivot, even when that value is already in place." },
+          { kind: "pitfall", title: "The borders do not mix", text: "Lomuto recurses into `[lo, p - 1]` and `[p + 1, hi]`. Hoare recurses into `[lo, j]` and `[j + 1, hi]`, because index j is a cut and not a finished pivot. Hoare also must not take `v[hi]` as its pivot: if that is the only largest value, j comes back as hi, and the left call gets the same range again, forever. The rounded-down middle is safe." },
+          { kind: "interview", text: "If you are free to choose, write the version whose promise you can say aloud. State what holds for each block of the array during the scan, then test the code by hand on two elements, in order and out of order. Most partition bugs already show at size two." },
+        ],
+      },
+      {
+        title: "Pivots, duplicates and the quadratic trap",
+        blocks: [
+          { kind: "text", text: "If every pivot lands near the middle, there are about log2 n levels of O(n) work. If every pivot is the smallest or largest value, each partition removes one element, and the total is n(n - 1)/2 comparisons with a recursion n levels deep. With the last value as pivot, that worst case is an array that is already sorted, which real data often is." },
+          { kind: "text", text: "A random pivot repairs this for distinct values. No fixed input is bad any more: a one-scan partition is expected to make at most about 1.39 n log2 n comparisons, whatever the starting order (Hoare makes a few more, because its fingers overlap). The quadratic case still exists, but it now needs bad luck, not bad data." },
+          { kind: "text", text: "Random pivots do not help when many values are equal. If all n values are the same, every pivot is the same too, and Lomuto puts nothing on the left. The cure is a three-way partition: smaller, equal, larger. The equal block is finished, so only the outer blocks are sorted further." },
+          { kind: "code", run: true, caption: "Comparisons with the pivot for 2,000 values in random order, already sorted, and all equal.", code: `#include <algorithm>
+#include <iomanip>
+#include <iostream>
+#include <random>
+#include <utility>
+#include <vector>
+
+std::mt19937 rng(7);  // fixed seed, so that the table is repeatable
+long long compares = 0;
+
+int randomIndex(int lo, int hi) { return lo + static_cast<int>(rng() % (hi - lo + 1)); }
+
+void lomutoSort(std::vector<int>& v, int lo, int hi, bool randomPivot) {
+    if (lo >= hi) return;
+    if (randomPivot) std::swap(v[randomIndex(lo, hi)], v[hi]);
+    int border = lo;
+    for (int i = lo; i < hi; ++i) {
+        ++compares;
+        if (v[i] < v[hi]) std::swap(v[i], v[border++]);
+    }
+    std::swap(v[border], v[hi]);
+    lomutoSort(v, lo, border - 1, randomPivot);
+    lomutoSort(v, border + 1, hi, randomPivot);
+}
+
+void hoareSort(std::vector<int>& v, int lo, int hi) {
+    if (lo >= hi) return;
+    std::swap(v[randomIndex(lo, hi)], v[lo]);  // to the front, never to the back
+    const int pivot = v[lo];
+    int i = lo - 1, j = hi + 1;
+    while (true) {
+        do { ++i; ++compares; } while (v[i] < pivot);
+        do { --j; ++compares; } while (v[j] > pivot);
+        if (i >= j) break;
+        std::swap(v[i], v[j]);
+    }
+    hoareSort(v, lo, j);
+    hoareSort(v, j + 1, hi);
+}
+
+void threeWaySort(std::vector<int>& v, int lo, int hi) {
+    if (lo >= hi) return;
+    const int pivot = v[randomIndex(lo, hi)];
+    int lt = lo, i = lo, gt = hi;
+    // [lo, lt) < pivot, [lt, i) == pivot, (gt, hi] > pivot
+    while (i <= gt) {
+        ++compares;  // one three-way comparison
+        if (v[i] < pivot) std::swap(v[lt++], v[i++]);
+        else if (v[i] > pivot) std::swap(v[i], v[gt--]);  // v[i] is new: look at it again
+        else ++i;
+    }
+    threeWaySort(v, lo, lt - 1);
+    threeWaySort(v, gt + 1, hi);
+}
+
+int main() {
+    const int n = 2000;
+    std::vector<int> sorted(n), shuffled(n), equal(n, 5);
+    for (int i = 0; i < n; ++i) sorted[i] = shuffled[i] = i;
+    for (int i = n - 1; i > 0; --i) std::swap(shuffled[i], shuffled[randomIndex(0, i)]);
+
+    std::cout << "pivot        random  sorted   equal\\n";
+    const char* names[]{"lomuto last", "lomuto rand", "hoare rand ", "3-way rand "};
+    for (int kind = 0; kind < 4; ++kind) {
+        std::cout << names[kind];
+        for (const auto& input : {shuffled, sorted, equal}) {
+            std::vector<int> v = input;
+            compares = 0;
+            if (kind < 2) lomutoSort(v, 0, n - 1, kind == 1);
+            if (kind == 2) hoareSort(v, 0, n - 1);
+            if (kind == 3) threeWaySort(v, 0, n - 1);
+            std::cout << std::setw(8) << compares;
+            if (!std::is_sorted(v.begin(), v.end())) std::cout << "BROKEN";
+        }
+        std::cout << '\\n';
+    }
+}
+` },
+          { kind: "text", text: "Read the last column. Lomuto stays quadratic on equal values even with a random pivot. Hoare survives, because both fingers stop at values equal to the pivot, so the pointless-looking swaps keep the cut in the middle. The three-way version finishes in a single pass. Three Herds, in this region, is that one pass with the pivot fixed at 1." },
+          { kind: "idiom", title: "Keep the stack small", text: "Recurse into the smaller side and handle the larger side with a loop (`lo = p + 1` or `hi = p - 1`). Each real call then covers at most half of the range, so the stack is O(log n) deep even when the time goes quadratic. Without this, sorted input and a last-value pivot can overflow the stack as well as the time limit." },
+          { kind: "pitfall", title: "After a swap from the right, do not advance", text: "In the three-way loop, the value that arrives from position `gt` has not been looked at yet. Writing `++i` in that branch skips it, and the bug shows only on some inputs. The swap with `lt` is different: that value has already been scanned, so moving on is safe." },
+          { kind: "interview", text: "Say all three numbers: expected O(n log n) with a random pivot, O(n^2) in the worst case, O(log n) stack if you recurse into the smaller side. Then add that `std::sort` has to be O(n log n) in every case. Common libraries get there by starting as quicksort and switching to heap sort when the recursion becomes too deep, a mix known as introsort." },
+        ],
+      },
+      {
+        title: "Heap sort: a guarantee without extra memory",
+        blocks: [
+          { kind: "text", text: "Selection sort wastes its time looking for the next extreme value. Heap sort is the same plan with a better search. Treat the array as a binary tree in which the children of index i sit at 2i + 1 and 2i + 2, and keep every parent at least as large as its children. That is a max-heap, and its largest value is always at index 0." },
+          { kind: "text", text: "First turn the whole array into a heap. Then repeat: swap the root with the last value of the heap, shrink the heap by one, and let the new root sink to its place. The array is always a heap followed by a sorted suffix that holds the largest values, so no second array is needed." },
+          { kind: "code", run: true, caption: "The heap is left of the bar and the finished suffix is right of it. Below: the swaps needed to build a heap in two ways.", code: `#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <utility>
+#include <vector>
+
+int swaps = 0;
+
+// Both subtrees of i are heaps. Let v[i] sink until the tree at i is a heap too.
+void siftDown(std::vector<int>& v, int i, int size) {
+    while (2 * i + 1 < size) {
+        int child = 2 * i + 1;
+        if (child + 1 < size && v[child + 1] > v[child]) ++child;  // the larger child
+        if (v[i] >= v[child]) return;
+        std::swap(v[i], v[child]);
+        ++swaps;
+        i = child;
+    }
+}
+
+void buildHeap(std::vector<int>& v) {
+    const int n = static_cast<int>(v.size());
+    for (int i = n / 2 - 1; i >= 0; --i) siftDown(v, i, n);  // from the last parent up to the root
+}
+
+void show(const std::vector<int>& v, int size) {
+    for (int i = 0; i < static_cast<int>(v.size()); ++i) std::cout << (i == size ? "| " : "") << v[i] << ' ';
+    std::cout << '\\n';
+}
+
+int main() {
+    std::vector<int> v{3, 1, 4, 1, 5, 9, 2, 6};
+    buildHeap(v);
+    show(v, 8);
+    for (int end = 7; end > 0; --end) {
+        std::swap(v[0], v[end]);  // the largest value of the heap is now final
+        siftDown(v, 0, end);
+        show(v, end);
+    }
+
+    std::vector<int> rising(1023);
+    std::iota(rising.begin(), rising.end(), 1);
+    std::vector<int> sunk = rising;
+    swaps = 0;
+    buildHeap(sunk);
+    std::cout << "bottom-up build: " << swaps << " swaps\\n";
+
+    int pushes = 0;  // the other way: add the values one by one and let each rise
+    for (int i = 0; i < 1023; ++i)
+        for (int j = i; j > 0 && rising[(j - 1) / 2] < rising[j]; j = (j - 1) / 2) {
+            std::swap(rising[(j - 1) / 2], rising[j]);
+            ++pushes;
+        }
+    std::cout << "one by one:      " << pushes << " swaps"
+              << (std::is_heap(sunk.begin(), sunk.end()) && std::is_heap(rising.begin(), rising.end()) ? "" : " BROKEN") << '\\n';
+}
+` },
+          { kind: "text", text: "Building from the bottom is O(n), not O(n log n). Half of the nodes are leaves and never sink, a quarter sink at most one level, an eighth at most two, and n/4 + 2n/8 + 3n/16 + ... adds up to at most n. Adding the values one by one is the other way round: half of the nodes sit on the lowest level, and each may have to climb the full log n levels." },
+          { kind: "text", text: "The second phase makes n - 1 sinks of at most log2 n levels each, so the whole sort is O(n log n) for every input, with O(1) extra space. The price is speed in practice and stability. A sinking value jumps across the array, which is hard on the cache, and the long swaps shuffle ties. A well-written quicksort is usually faster on average." },
+          { kind: "idiom", title: "The library version", text: "`std::make_heap(v.begin(), v.end())` builds the max-heap and `std::sort_heap(v.begin(), v.end())` empties it into sorted order. `std::partial_sort` puts the smallest k values in front in about O(n log k), and libraries usually do that with a heap of size k. Heap Highlands returns to heaps as a data structure." },
+          { kind: "pitfall", title: "Two borders to check", text: "The first parent to sink is `n / 2 - 1`; everything after it is a leaf. In the second phase pass the shrunken size to `siftDown`. If you pass n, the largest value climbs straight back into the heap and the suffix is ruined." },
+        ],
+      },
+      {
+        title: "Counting, radix and bucket sorts",
+        blocks: [
+          { kind: "text", text: "These sorts use the key as an address, so the n log n limit does not apply to them. Counting sort suits integer keys from a small range of K values. Count each key, turn the counts into starting positions with a running sum, then copy each record to the next free position of its key. That is O(n + K) time, and it is stable because records with equal keys are placed in arrival order." },
+          { kind: "text", text: "Radix sort handles larger keys by running a stable counting sort on one digit at a time, starting with the least significant. After pass d the records are in order by their last d digits: the new digit decides, and stability keeps the earlier order among equal digits. With b-bit digits, 32-bit keys need 32/b passes (rounded up) of O(n + 2^b) each." },
+          { kind: "code", run: true, caption: "Three decimal passes by hand, then base 256 on signed 32-bit integers checked against std::sort.", code: `#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <iostream>
+#include <random>
+#include <vector>
+
+// Stable counting sort of v by digit(x), which must return a value in [0, K).
+template <int K, typename T, typename Digit>
+void countingPass(std::vector<T>& v, Digit digit) {
+    std::array<int, K + 1> next{};
+    for (const T& x : v) ++next[digit(x) + 1];
+    for (int k = 1; k <= K; ++k) next[k] += next[k - 1];  // next[k] = how many keys are below k
+    std::vector<T> out(v.size());
+    for (const T& x : v) out[next[digit(x)]++] = x;       // arrival order: stable
+    v.swap(out);
+}
+
+void radixSort(std::vector<int>& v) {
+    for (int shift = 0; shift < 32; shift += 8)
+        countingPass<256>(v, [shift](int x) {
+            // Flipping the sign bit puts the negative numbers before the others.
+            const std::uint32_t key = static_cast<std::uint32_t>(x) ^ 0x80000000u;
+            return static_cast<int>(key >> shift & 255u);
+        });
+}
+
+int main() {
+    std::vector<int> v{284, 91, 607, 215, 684, 30, 211};
+    for (int power : {1, 10, 100}) {
+        countingPass<10>(v, [power](int x) { return x / power % 10; });
+        std::cout << "by " << power << (power == 1 ? "s:  " : power == 10 ? "s: " : "s:");
+        for (int x : v) std::cout << ' ' << x;
+        std::cout << '\\n';
+    }
+
+    std::mt19937 rng(9);
+    std::vector<int> big(100000);
+    for (int& x : big) x = static_cast<int>(rng());
+    big[0] = INT32_MIN;
+    big[1] = INT32_MAX;
+    std::vector<int> expected = big;
+    std::sort(expected.begin(), expected.end());
+    radixSort(big);
+    std::cout << "100000 signed ints in 4 passes: " << (big == expected ? "ok" : "BROKEN") << '\\n';
+}
+` },
+          { kind: "text", text: "Bucket sort is for keys that are spread evenly over a known range, such as real numbers in [0, 1). Make n equal buckets, drop each value into bucket floor(n * x), sort every bucket, and join them. An even spread leaves about one value per bucket, so the expected time is O(n). If the values cluster in one bucket, you are back to the cost of the sort used inside it." },
+          { kind: "text", text: "Often the buckets matter more than the sort. Trail Rank counts into n + 1 slots because larger values can be capped at n. Dry Stretch keeps only the smallest and largest value of each bucket, because the answer can never lie inside one." },
+          { kind: "idiom", title: "Which sort?", text: "Default: `std::sort`. Ties must keep their order: `std::stable_sort`. Small integer range: counting sort. Many fixed-width integers: radix sort. Only the k-th value: `std::nth_element`. O(n log n) in the worst case with O(1) extra space: heap sort. A linked list, or data too large for memory: merge sort. Few distinct values: a three-way partition." },
+          { kind: "pitfall", title: "Counting sort on a huge range", text: "O(n + K) is only linear while K is about as large as n. Ten values up to 10^9 would need a table of a billion counters. Check the constraints for the range of the values, not just for n, and subtract the minimum first if the keys can be negative." },
+          { kind: "interview", text: "'Can you beat O(n log n)?' is a question about the keys. Ask for their range, width and spread, then name the condition along with the cost: 'the values are 0 to 100, so counting sort is O(n + 101)'. Mention the O(n) output array as well, because it is the usual reason to stay with an in-place sort." },
+        ],
+      },
+    ],
+  },
 ];
