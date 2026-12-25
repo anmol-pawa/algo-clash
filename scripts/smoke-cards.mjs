@@ -25,10 +25,10 @@ for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 }
     if (await radios.count()) {
       if (/compiler rejects|not compile/i.test(prompt) && !(await page.getByTestId("diagnostic").count())) fail("compiler card lacks diagnostic");
       // first mcq: pick a wrong one (index 0 is wrong for the header card, choice 3 never right)
-      await radios.nth(wrongOnce ? 1 : 3).click();
+      await sec.locator(`[data-choice="${wrongOnce ? 1 : 3}"]`).click();
       wrongOnce = true;
     } else if (await sec.getByRole("checkbox").count()) {
-      for (const i of [0, 1, 4]) await sec.getByRole("checkbox").nth(i).click();
+      for (const i of [0, 1, 4]) await sec.locator(`[data-choice="${i}"]`).click();
     } else if (await sec.locator("textarea").count()) {
       await sec.locator("textarea").fill(/Two lines/.test(prompt) ? "3\n2" : "22");
     } else if (await sec.getByLabel("blank 1").count()) {

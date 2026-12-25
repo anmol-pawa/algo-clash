@@ -927,5 +927,29 @@
   },
   "forge-answer-search-trace-probes": {
     "output": "21 yes\n15 no\n18 yes\n17 no\nanswer 18\n"
-  }
+  },
+  "r9-el-signal": {},
+  "r9-el-invariants": {},
+  "r9-el-shifts-trace": {
+    "output": "8\n"
+  },
+  "r9-el-passes-predict": {
+    "output": "1 2 4\n"
+  },
+  "r9-el-insertion-parsons": {
+    "output": "1 2 4 5 "
+  },
+  "r9-el-const-error": {
+    "diagnostic": "line 7: assignment of read-only location '(& a)->std::vector<int>::operator[](((std::vector<int>::size_type)j))'"
+  },
+  "r9-el-unstable-predict": {
+    "output": "cbad\n"
+  },
+  "r9-el-ties": {},
+  "r9-el-two-pass-cloze": {
+    "output": "A9 A4 B7 B2 \n"
+  },
+  "r9-el-five-items": {},
+  "r9-el-counting-limit": {},
+  "r9-el-magic-queue": {}
 }

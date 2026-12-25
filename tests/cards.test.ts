@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { allCards, computed as stored } from "../content/cards";
-import { cardXp, parsonsShuffle, pickDeck } from "../lib/cards/deck";
+import { cardXp, choiceOrder, parsonsShuffle, pickDeck } from "../lib/cards/deck";
 import { fillCloze, gradeCard, normOutput } from "../lib/cards/grade";
 import type { Card, ClozeCard, ParsonsCard } from "../lib/cards/types";
 import { verifyCards } from "../lib/content/cardsNative";
@@ -114,6 +114,23 @@ describe("deck helpers", () => {
       const s = parsonsShuffle(c, makeRng(seed));
       expect([...s].sort()).toEqual([...c.lines].sort());
       expect(s).not.toEqual(c.lines);
+    }
+  });
+  it("choiceOrder is a permutation, is deterministic per seed, and puts any choice first about equally often", () => {
+    const first = [0, 0, 0, 0];
+    for (let seed = 0; seed < 2000; ++seed) {
+      const o = choiceOrder(4, makeRng(seed));
+      expect([...o].sort()).toEqual([0, 1, 2, 3]);
+      expect(choiceOrder(4, makeRng(seed))).toEqual(o);
+      first[o[0]]++;
+    }
+    for (const n of first) { expect(n).toBeGreaterThan(400); expect(n).toBeLessThan(600); }
+  });
+  it("card text has balanced backticks, and choices never refer to their position", () => {
+    for (const c of allCards) {
+      const texts = [c.prompt, c.explanation, ...("choices" in c ? c.choices : [])];
+      for (const t of texts) expect((t.match(/`/g) ?? []).length % 2, `${c.id}: ${t}`).toBe(0);
+      if ("choices" in c) for (const t of c.choices) expect(t, c.id).not.toMatch(/\b(all|none|both|either|any) of (the above|these|the others)\b|\b(first|second|third|last) (choice|option|answer)\b/i);
     }
   });
   it("cardXp rewards first tries and streaks, with a cap", () => {
