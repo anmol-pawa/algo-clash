@@ -216,4 +216,227 @@ int main() {
     answer: 1,
     explanation: "This is a reduction: if the queue existed, it would give a comparison sort that beats the limit. So push and pop_min cannot both be O(1). A Fibonacci heap has O(1) push but pays O(log n) amortised for pop_min. Building a binary heap from n known keys does take O(n), which breaks no rule, because the pops still pay the log.",
   },
+  // ---- Quicksort, heap sort, counting/radix/bucket sorts
+  {
+    id: "r9-fs-signal", kind: "mcq", region: "R9", tags: ["sorting", "heap-sort", "recognition"],
+    prompt: "A device must sort sensor readings (arbitrary doubles) in place. It has only O(1) spare memory, and a slow worst case is not acceptable. Which sort fits?",
+    choices: [
+      "Merge sort, because it is O(n log n) in every case",
+      "Quicksort with a random pivot, because its expected time is O(n log n)",
+      "Counting sort, because it avoids comparisons",
+      "Heap sort, because it is O(n log n) in every case and works inside the array",
+    ],
+    answer: 3,
+    explanation: "Two conditions decide it. Merge sort has the time guarantee, but the usual array version needs an O(n) buffer. Quicksort needs little memory, but its O(n^2) case remains possible, and its recursion takes O(log n) stack. Counting sort needs integer keys from a small range. Heap sort meets both conditions; what it gives up is stability and some speed on average.",
+  },
+  {
+    id: "r9-fs-lomuto-trace", kind: "trace", region: "R9", tags: ["sorting", "quicksort", "partition", "trace"],
+    prompt: "One Lomuto partition with the last value as pivot. Type what the program prints: the array, then the pivot's index.",
+    code: `#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<int> v{6, 2, 8, 3, 9, 5};
+    int hi = static_cast<int>(v.size()) - 1, border = 0;
+    for (int i = 0; i < hi; ++i)
+        if (v[i] < v[hi]) std::swap(v[i], v[border++]);
+    std::swap(v[border], v[hi]);
+    for (int x : v) std::cout << x << ' ';
+    std::cout << border << '\\n';
+}
+`,
+    explanation: "Only 2 and 3 are smaller than the pivot 5. The 2 trades places with the 6 at index 0, giving 2 6 8 3 9 5. The 3 trades with the 6 at index 1, giving 2 3 8 6 9 5. Last, the pivot trades with the 8 at the border: 2 3 5 6 9 8, with the pivot at index 2. The larger side is not sorted yet, only separated.",
+  },
+  {
+    id: "r9-fs-hoare-ranges", kind: "mcq", region: "R9", tags: ["sorting", "quicksort", "partition", "bugs"],
+    prompt: "A Hoare partition returns the index `j` where the right finger stopped. Which recursive calls are correct?",
+    choices: [
+      "`[lo, j]` and `[j + 1, hi]`, because `j` is a cut and the value there may still have to move",
+      "`[lo, j - 1]` and `[j + 1, hi]`, because the pivot is at `j` in its final place",
+      "`[lo, j - 1]` and `[j, hi]`, because the value at `j` belongs to the larger side",
+      "`[lo, hi - 1]` and `[j, hi]`, because the two sides must overlap by one value",
+    ],
+    answer: 0,
+    explanation: "Hoare only promises that nothing in `[lo, j]` is larger than the pivot and nothing in `[j + 1, hi]` is smaller. The pivot itself may be anywhere on its side, so skipping index `j` can leave a value unsorted. Skipping the returned index is right for Lomuto, which does put the pivot in its final place.",
+  },
+  {
+    id: "r9-fs-equal-predict", kind: "predict", region: "R9", tags: ["sorting", "quicksort", "duplicates", "complexity"],
+    prompt: "This quicksort uses a Lomuto partition and counts its comparisons. What does it print for six equal values, and then for six other values?",
+    code: `#include <iostream>
+#include <utility>
+#include <vector>
+
+int compares = 0;
+
+void quickSort(std::vector<int>& v, int lo, int hi) {
+    if (lo >= hi) return;
+    int border = lo;
+    for (int i = lo; i < hi; ++i) {
+        ++compares;
+        if (v[i] < v[hi]) std::swap(v[i], v[border++]);
+    }
+    std::swap(v[border], v[hi]);
+    quickSort(v, lo, border - 1);
+    quickSort(v, border + 1, hi);
+}
+
+int main() {
+    std::vector<int> equal{4, 4, 4, 4, 4, 4}, mixed{1, 3, 2, 6, 5, 4};
+    quickSort(equal, 0, 5);
+    std::cout << compares << ' ';
+    compares = 0;
+    quickSort(mixed, 0, 5);
+    std::cout << compares << '\\n';
+}
+`,
+    explanation: "With equal values nothing is smaller than the pivot, so the left side is always empty and each call removes one value: 5 + 4 + 3 + 2 + 1 = 15. In the second array the pivot 4 splits off three smaller and two larger values: 5 comparisons, then 2 for `{1, 3, 2}` (its pivot 2 splits evenly) and 1 for the pair, 8 in total. A random pivot would not help the equal array; a three-way partition would.",
+  },
+  {
+    id: "r9-fs-pivots", kind: "multi", region: "R9", tags: ["sorting", "quicksort", "complexity"],
+    prompt: "Which statements about quicksort are true? Select all that apply.",
+    choices: [
+      "With the last value as pivot, an array that is already sorted takes O(n^2) time",
+      "A random pivot makes the worst case O(n log n)",
+      "With a random pivot and distinct values, the expected time is O(n log n) for every starting order",
+      "Recursing into the smaller side and looping over the larger one keeps the stack at O(log n)",
+      "The usual in-place version is stable",
+    ],
+    answers: [0, 2, 3],
+    explanation: "On sorted input the last value is always the largest, so each partition removes one element. Randomness changes who controls the bad case (luck, not the input), but O(n^2) stays possible. Always recursing into the smaller side at least halves the range per call, which limits the depth and not the time. Partition swaps over long distances, so ties can change places.",
+  },
+  {
+    id: "r9-fs-seed-error", kind: "compilerError", region: "R9", tags: ["sorting", "quicksort", "random", "compiler-errors"],
+    prompt: "This random pivot helper does not compile. What is the cause?",
+    code: `#include <iostream>
+#include <random>
+
+int randomIndex(int lo, int hi) {
+    static std::random_device device;
+    static std::mt19937 rng(device);
+    return std::uniform_int_distribution<int>(lo, hi)(rng);
+}
+
+int main() {
+    int p = randomIndex(3, 9);
+    std::cout << (3 <= p && p <= 9) << '\\n';
+}
+`,
+    choices: [
+      "`static` variables cannot be objects with constructors",
+      "`std::mt19937` needs a number as its seed. Call the device to get one: `rng(device())`",
+      "`std::uniform_int_distribution` must be a named variable before it can be called",
+      "`std::random_device` is declared in `<cstdlib>`, which is not included",
+    ],
+    answer: 1,
+    explanation: "`device` is the object and `device()` draws a number from it. The generator can be seeded with a number, not with the device itself. `static` is right here: the generator is built once and then keeps moving. Building a new one in every call would be slow, and with a fixed seed it would return the same first draw each time.",
+  },
+  {
+    id: "r9-fs-three-way-cloze", kind: "cloze", region: "R9", tags: ["sorting", "quicksort", "partition", "duplicates", "cloze"],
+    prompt: "Fill the blanks of this three-way partition around 5, so that it prints `2 1 5 5 5 9 7`.",
+    template: `#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<int> v{5, 7, 2, 5, 9, 1, 5};
+    const int pivot = 5;
+    int lt = 0, i = 0, gt = static_cast<int>(v.size()) - 1;
+    while (___) {
+        if (v[i] < pivot) std::swap(v[lt++], v[___]);
+        else if (v[i] > pivot) std::swap(v[i], v[___]);
+        else ++i;
+    }
+    for (int x : v) std::cout << x << ' ';
+    std::cout << '\\n';
+}
+`,
+    blanks: [["i <= gt", "gt >= i"], ["i++"], ["gt--"]],
+    explanation: "Positions `i` to `gt` have not been looked at, so the loop runs while that range is not empty, and that includes `i == gt`. A value swapped in from `lt` was already scanned, so `i` moves on. A value swapped in from `gt` is new, so only `gt` moves and the same `i` is checked again.",
+  },
+  {
+    id: "r9-fs-heapify-trace", kind: "trace", region: "R9", tags: ["sorting", "heap-sort", "heap", "trace"],
+    prompt: "This program builds a max-heap from the bottom up. Type the array it prints.",
+    code: `#include <iostream>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<int> v{2, 7, 4, 9, 1, 8};
+    const int n = static_cast<int>(v.size());
+    for (int start = n / 2 - 1; start >= 0; --start) {
+        int i = start;
+        while (2 * i + 1 < n) {
+            int child = 2 * i + 1;
+            if (child + 1 < n && v[child + 1] > v[child]) ++child;
+            if (v[i] >= v[child]) break;
+            std::swap(v[i], v[child]);
+            i = child;
+        }
+    }
+    for (int x : v) std::cout << x << ' ';
+    std::cout << '\\n';
+}
+`,
+    explanation: "Index 2 holds 4 with the single child 8: swap, giving 2 7 8 9 1 4. Index 1 holds 7 with children 9 and 1: swap with 9, giving 2 9 8 7 1 4. Index 0 holds 2 with children 9 and 8: swap with 9, and then the 2 at index 1 has children 7 and 1 and swaps with 7. The result is 9 7 8 2 1 4, a heap but not a sorted array.",
+  },
+  {
+    id: "r9-fs-build-cost", kind: "mcq", region: "R9", tags: ["sorting", "heap-sort", "heap", "complexity"],
+    prompt: "Building a heap from the bottom up calls `siftDown` about n/2 times, and one call can take log n steps. Why is the total still O(n)?",
+    choices: [
+      "Because `siftDown` is O(1) amortised over any sequence of calls",
+      "Because the array is almost a heap before the first call",
+      "Because most nodes are near the bottom and can sink only a few levels; the sum of all the heights is less than n",
+      "It is not: building a heap takes O(n log n), like the rest of heap sort",
+    ],
+    answer: 2,
+    explanation: "About n/4 nodes can sink one level, n/8 two levels, n/16 three, and so on. That series stays below n. Multiplying the number of calls by the worst single call gives a true upper bound, but a loose one. The second phase of heap sort is different: there almost every sink starts at the root, so it does cost O(n log n).",
+  },
+  {
+    id: "r9-fs-counting-parsons", kind: "parsons", region: "R9", tags: ["sorting", "counting-sort", "prefix-sums", "parsons"],
+    prompt: "Order the lines into a stable counting sort for the keys 0 to 2. It prints `0 1 2 2`.",
+    lines: [
+      "#include <iostream>",
+      "int main() {",
+      "    int a[] = {2, 0, 2, 1}, sorted[4], next[4] = {};",
+      "    for (int x : a) ++next[x + 1];",
+      "    for (int k = 1; k < 4; ++k) next[k] += next[k - 1];",
+      "    for (int x : a) sorted[next[x]++] = x;",
+      "    for (int x : sorted) std::cout << x << ' ';",
+      "}",
+    ],
+    explanation: "Count, add up, place. Counting into slot `x + 1` means that after the running sum `next[k]` is the number of keys below k, which is where the first k belongs. Each placement moves that position on by one, so equal keys keep their arrival order.",
+  },
+  {
+    id: "r9-fs-radix-predict", kind: "predict", region: "R9", tags: ["sorting", "radix-sort", "stability", "trace"],
+    prompt: "Radix sort prints the array after each pass: first by the units, then by the tens. What are the two lines?",
+    code: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> v{42, 31, 12, 41, 32, 11};
+    for (int power : {1, 10}) {
+        std::stable_sort(v.begin(), v.end(), [power](int a, int b) {
+            return a / power % 10 < b / power % 10;
+        });
+        for (int x : v) std::cout << x << ' ';
+        std::cout << '\\n';
+    }
+}
+`,
+    explanation: "The first pass looks only at the units: the numbers ending in 1 come first in arrival order (31 41 11), then those ending in 2 (42 12 32). The second pass groups by tens, and within each group the units are already in order from the first pass: 11 12 31 32 41 42. Without a stable second pass, 12 could land before 11.",
+  },
+  {
+    id: "r9-fs-radix-negative", kind: "mcq", region: "R9", tags: ["sorting", "radix-sort", "bugs"],
+    prompt: "A radix sort on `int` keys takes the digits with shifts and masks from the raw 32-bit pattern. The non-negative numbers come out right, but every negative number lands after them. What is the smallest correct fix?",
+    choices: [
+      "Run the passes from the most significant digit to the least significant one",
+      "Flip the sign bit of the key before taking digits, so that the negative numbers get the smaller patterns",
+      "Use a smaller digit size, so that the sign fits in a pass of its own",
+      "Sort by absolute value, which puts each negative number next to its positive twin",
+    ],
+    answer: 1,
+    explanation: "In two's complement the negative numbers have the top bit set, so read as unsigned patterns they are the largest. Within the negatives the order is already right. Flipping the top bit swaps the two halves and changes nothing else. The digit size and the direction of the passes do not change what the top bit means.",
+  },
 ];

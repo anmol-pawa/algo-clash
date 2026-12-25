@@ -951,5 +951,31 @@
   },
   "r9-el-five-items": {},
   "r9-el-counting-limit": {},
-  "r9-el-magic-queue": {}
+  "r9-el-magic-queue": {},
+  "r9-fs-signal": {},
+  "r9-fs-lomuto-trace": {
+    "output": "2 3 5 6 9 8 2\n"
+  },
+  "r9-fs-hoare-ranges": {},
+  "r9-fs-equal-predict": {
+    "output": "15 8\n"
+  },
+  "r9-fs-pivots": {},
+  "r9-fs-seed-error": {
+    "diagnostic": "line 6: no matching function for call to 'std::mersenne_twister_engine<long unsigned int, 32, 624, 397, 31, 2567483615, 11, 4294967295, 7, 2636928640, 15, 4022730752, 18, 1812433253>::mersenne_twister_engine(std::random_device&)'"
+  },
+  "r9-fs-three-way-cloze": {
+    "output": "2 1 5 5 5 9 7 \n"
+  },
+  "r9-fs-heapify-trace": {
+    "output": "9 7 8 2 1 4 \n"
+  },
+  "r9-fs-build-cost": {},
+  "r9-fs-counting-parsons": {
+    "output": "0 1 2 2 "
+  },
+  "r9-fs-radix-predict": {
+    "output": "31 41 11 42 12 32 \n11 12 31 32 41 42 \n"
+  },
+  "r9-fs-radix-negative": {}
 }
