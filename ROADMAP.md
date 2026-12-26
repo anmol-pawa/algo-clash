@@ -274,10 +274,10 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D8b-1. Cogsorter Automaton 96x96 sprite (idle/attack/hurt/faint) on `/dev/sprites`.
     - [x] D8b-2. Sorting Steppes tileset on `/dev/sprites`.
     - [x] D8b-3. Sorting Steppes battle/gym backdrop and overworld map.
-  - [ ] D8c. Lessons and ~36 cards, one sub-box per lesson:
+  - [x] D8c. Lessons and ~36 cards, one sub-box per lesson:
     - [x] D8c-1. Lesson `r9-elementary-sorts` (insertion/selection/bubble sort with invariants, stability, the Ω(n log n) comparison lower bound) and 12 cards; links crate-order, parade-order. Also: card choices are now shuffled on screen.
     - [x] D8c-2. Lesson `r9-fast-sorts` (Lomuto vs Hoare, random pivot and three-way partition, heap sort, counting/radix/bucket sorts) and 12 cards; links three-herds, trail-rank, dry-stretch.
-    - [ ] D8c-3. Custom comparators (strict weak ordering) and sorting as a preprocessing step.
+    - [x] D8c-3. Lesson `r9-comparators` (strict weak ordering, multi-level orders, pairwise rules with the exchange argument, sorting as a preprocessing step) and 12 cards; links banner-number, bridge-clash, corral-call, caravan-zigzag.
   - [ ] D8d. Forge scrolls, visualiser, gym and world wiring, split:
     - [ ] D8d-1. Forge scrolls for the sorting templates in CUR §4 that are not built yet, with native trace cards.
     - [ ] D8d-2. Visualiser: step-through for every sort (CUR §6).

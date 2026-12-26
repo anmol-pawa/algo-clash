@@ -516,4 +516,246 @@ int main() {
       },
     ],
   },
+  {
+    id: "r9-comparators", region: "R9", section: "R9",
+    title: "Comparators, and sorting as a first move",
+    summary: "A comparator answers one question: must a come before b? Break its rules and `std::sort` may crash. Follow them and one line can express almost any order. Often the sort is not the answer at all, but the step that makes the rest easy.",
+    cardIds: ["r9-cmp-signal", "r9-cmp-valid", "r9-cmp-crash", "r9-cmp-member-error", "r9-cmp-tie-cloze", "r9-cmp-index-trace", "r9-cmp-set-predict", "r9-cmp-heap-predict", "r9-cmp-pairwise", "r9-cmp-subtract", "r9-cmp-gap-parsons", "r9-cmp-window"],
+    problemIds: ["banner-number", "bridge-clash", "corral-call", "caravan-zigzag"],
+    pages: [
+      {
+        title: "The rules behind the comparator",
+        blocks: [
+          { kind: "text", text: "`std::sort` knows nothing about your data. It only calls `comp(a, b)` and reads the reply as \"a must come before b\". If neither must come before the other, the two are tied, and they may end up in either order." },
+          { kind: "text", text: "The replies have to fit together. C++ calls the required shape a strict weak ordering, and it comes down to four checks. Self: nothing comes before itself. Both ways: a before b and b before a are never both true. Chain: if a is before b and b is before c, then a is before c. Ties: if a ties with b and b ties with c, then a ties with c." },
+          { kind: "code", run: true, caption: "Six candidate rules, tested on every pair and triple of the nine points with x and y from 0 to 2.", code: `#include <iomanip>
+#include <iostream>
+#include <vector>
+
+struct Point { int x, y; };
+
+template <typename Before>
+void check(const char* name, Before before) {
+    std::vector<Point> all;
+    for (int x = 0; x < 3; ++x)
+        for (int y = 0; y < 3; ++y) all.push_back({x, y});
+    auto tied = [&](const Point& a, const Point& b) { return !before(a, b) && !before(b, a); };
+
+    bool self = true, both = true, chain = true, ties = true;
+    for (const auto& a : all) {
+        if (before(a, a)) self = false;
+        for (const auto& b : all) {
+            const bool same = a.x == b.x && a.y == b.y;
+            if (!same && before(a, b) && before(b, a)) both = false;
+            for (const auto& c : all) {
+                if (before(a, b) && before(b, c) && !before(a, c)) chain = false;
+                if (tied(a, b) && tied(b, c) && !tied(a, c)) ties = false;
+            }
+        }
+    }
+    std::cout << std::left << std::setw(13) << name;
+    for (bool ok : {self, both, chain, ties}) std::cout << std::setw(6) << (ok ? "ok" : "FAIL");
+    std::cout << '\\n';
+}
+
+int main() {
+    std::cout << "rule         self  both  chain ties\\n";
+    check("x, then y", [](Point a, Point b) { return a.x != b.x ? a.x < b.x : a.y < b.y; });
+    check("x only", [](Point a, Point b) { return a.x < b.x; });
+    check("x with <=", [](Point a, Point b) { return a.x <= b.x; });
+    check("x or y", [](Point a, Point b) { return a.x < b.x || a.y < b.y; });
+    check("x and y", [](Point a, Point b) { return a.x < b.x && a.y < b.y; });
+    check("x + 1 < x", [](Point a, Point b) { return a.x + 1 < b.x; });
+}
+` },
+          { kind: "text", text: "Only the first two rules may be given to `sort`. \"x or y\" says that (0, 1) and (1, 0) each come first. \"x and y\" looks harmless, but (0, 0) ties with (0, 2), and (0, 2) ties with (1, 1), yet (0, 0) comes before (1, 1). The last rule treats values within 1 as equal: 0 ties with 1 and 1 ties with 2, but 0 comes before 2." },
+          { kind: "pitfall", title: "Never write <= in a comparator", text: "A partition loop such as `while (comp(v[i], pivot)) ++i;` has no bounds check, because it counts on the pivot to stop it. With `<=`, a value equal to the pivot does not stop the scan, so on many equal values it can run off the end of the array. The behaviour is undefined: it may work on small tests and crash on the hidden ones. The same goes for `>=`." },
+          { kind: "idiom", title: "A quick self-test", text: "Ask what the comparator returns for two identical elements. It must be `false`. This one question catches `<=`, `>=` and a final `return true`. When you test locally with GNU's library, `-D_GLIBCXX_DEBUG` makes `std::sort` check it for you." },
+        ],
+      },
+      {
+        title: "Writing the order you mean",
+        blocks: [
+          { kind: "text", text: "Say the order as a sentence first: \"most wins first, then the lighter one, then by name\". Each comma is one level. Compare the first level where the two elements differ, and let the last level decide. To reverse a level, swap a and b on that level; do not negate the result." },
+          { kind: "code", run: true, caption: "The same three-level order written twice, a sort of positions, and a set that uses a comparator.", code: `#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <set>
+#include <string>
+#include <tuple>
+#include <vector>
+
+struct Rider { std::string name; int wins, weight; };
+
+bool byLevels(const Rider& a, const Rider& b) {
+    if (a.wins != b.wins) return a.wins > b.wins;          // most wins first
+    if (a.weight != b.weight) return a.weight < b.weight;  // then the lighter one
+    return a.name < b.name;                                // then A to Z
+}
+
+bool byTie(const Rider& a, const Rider& b) {  // b.wins is on the left: that level is reversed
+    return std::tie(b.wins, a.weight, a.name) < std::tie(a.wins, b.weight, b.name);
+}
+
+int main() {
+    const std::vector<Rider> riders{{"Oro", 3, 61}, {"Pip", 5, 70}, {"Kes", 3, 58}, {"Ada", 5, 70}};
+    for (auto comp : {byLevels, byTie}) {
+        std::vector<Rider> v = riders;
+        std::sort(v.begin(), v.end(), comp);
+        for (const auto& r : v) std::cout << r.name << ' ';
+        std::cout << '\\n';
+    }
+
+    // Sort positions, not riders, when the answer needs the original index.
+    std::vector<int> order(riders.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::sort(order.begin(), order.end(), [&](int i, int j) { return byLevels(riders[i], riders[j]); });
+    for (int i : order) std::cout << i << ' ';
+    std::cout << '\\n';
+
+    // A set keeps one element of each group of ties.
+    auto fewerWins = [](const Rider& a, const Rider& b) { return a.wins < b.wins; };
+    std::set<Rider, decltype(fewerWins)> podium(riders.begin(), riders.end(), fewerWins);
+    std::cout << podium.size() << " of " << riders.size() << " riders in the set\\n";
+}
+` },
+          { kind: "text", text: "`std::tie` builds a tuple of references, and tuples compare level by level, so it cannot get the levels wrong. The if-chain is longer but easier to explain and to change. Both are fine in an interview. Corral Call needs an order like this for the animals that were not called." },
+          { kind: "pitfall", title: "Ties are duplicates in a set or map", text: "`std::set` and `std::map` never use `==`. Two keys that tie under the comparator count as the same key, so the second one is silently dropped. Add levels until only truly equal elements tie; an id or an index is a safe last level." },
+          { kind: "pitfall", title: "Priority queues look reversed", text: "`std::priority_queue` puts on top the element that would come last in sorted order. The default `less` therefore gives a max-heap, and a min-heap needs `greater`. A comparator that sorts a vector the way you want gives you the opposite end first in a queue." },
+          { kind: "idiom", title: "Cheap calls", text: "A sort calls the comparator about n log2 n times. Take parameters as `const auto&` so that strings and vectors are not copied, and capture lookup tables by reference: `[&rank]`. If a key is slow to compute, compute all keys once and sort pairs of (key, index)." },
+        ],
+      },
+      {
+        title: "When the order depends on the pair",
+        blocks: [
+          { kind: "text", text: "Sometimes no obvious key exists, but you can tell which of two neighbours should go first. Banner Number asks for the largest number made from all the plates. Numeric order fails, since 9 should go before 10. Text order fails too, since 3 should go before 30. What does work is trying both orders of the pair: a goes first if the text a + b is larger than b + a." },
+          { kind: "code", run: true, caption: "How often each rule finds the best banner, over every set of three different plates from 1 to 60.", code: `#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+std::string join(const std::vector<int>& v) {
+    std::string s;
+    for (int x : v) s += std::to_string(x);
+    return s;
+}
+
+// 10^digits - 1, for example 99 for a two-digit plate.
+long long nines(int x) {
+    long long p = 10;
+    while (p <= x) p *= 10;
+    return p - 1;
+}
+
+int main() {
+    auto numeric = [](int a, int b) { return a > b; };
+    auto text = [](int a, int b) { return std::to_string(a) > std::to_string(b); };
+    auto paired = [](int a, int b) {
+        const std::string s = std::to_string(a), t = std::to_string(b);
+        return s + t > t + s;
+    };
+
+    int sets = 0, hits[3]{};
+    for (int a = 1; a <= 60; ++a)
+        for (int b = a + 1; b <= 60; ++b)
+            for (int c = b + 1; c <= 60; ++c) {
+                ++sets;
+                std::vector<int> v{a, b, c};
+                std::string best;  // all six orders have equal length, so text order is numeric order
+                do best = std::max(best, join(v)); while (std::next_permutation(v.begin(), v.end()));
+                std::sort(v.begin(), v.end(), numeric); hits[0] += join(v) == best;
+                std::sort(v.begin(), v.end(), text);    hits[1] += join(v) == best;
+                std::sort(v.begin(), v.end(), paired);  hits[2] += join(v) == best;
+            }
+    std::cout << "sets:     " << sets << "\\nnumeric:  " << hits[0] << "\\ntext:     " << hits[1]
+              << "\\npaired:   " << hits[2] << '\\n';
+
+    // The hidden key: a goes before b exactly when a / nines(a) > b / nines(b).
+    bool same = true;
+    for (int a = 1; a <= 1200; ++a)
+        for (int b = 1; b <= 1200; ++b) same = same && paired(a, b) == (a * nines(b) > b * nines(a));
+    std::cout << "same as the hidden key: " << (same ? "yes" : "NO") << '\\n';
+}
+` },
+          { kind: "text", text: "A pairwise rule needs two arguments. First, is it a legal comparator? Here it is, because a hidden key exists. If a has p digits and b has q digits, then a + b is the number a * 10^q + b, and b + a is b * 10^p + a. Rearranged, a goes first exactly when a / (10^p - 1) is larger than b / (10^q - 1). Each plate has its own fixed number, so this is an ordinary sort by key, largest first." },
+          { kind: "text", text: "Second, does the sorted order give the best total? Use an exchange argument. Suppose the best answer had two neighbours in the wrong order. Swapping them changes nothing before or after the pair and makes the pair itself larger, so the answer was not the best. No wrong neighbours means the whole list is sorted." },
+          { kind: "pitfall", title: "Better for two is not always legal", text: "\"Beats\" can go round in a circle, as in rock, paper, scissors. A rule like that fails the chain check, and no sorted order exists. Before you trust a pairwise rule, find the key behind it, or at least test triples against a brute force." },
+          { kind: "interview", text: "Offer the exchange argument before you are asked: 'if two neighbours are out of order, swapping them improves the result and touches nothing else'. It takes ten seconds, and it separates a proof from a lucky guess. The same argument justifies most greedy solutions that start with a sort." },
+        ],
+      },
+      {
+        title: "Sort first, then solve",
+        blocks: [
+          { kind: "text", text: "Many problems never ask for sorted output but become easy once the data is in order. Sorting puts equal values side by side, puts close values side by side, and lets one index move only forward. An O(n^2) search over pairs then often shrinks to O(n log n) for the sort and O(n) for one sweep." },
+          { kind: "code", run: true, caption: "Two sweeps after a sort. Both keep the original positions, and both are checked against brute force.", code: `#include <algorithm>
+#include <climits>
+#include <cstdlib>
+#include <iostream>
+#include <random>
+#include <utility>
+#include <vector>
+
+// Smallest distance between two camps. In sorted order only neighbours can be the closest.
+int closest(const std::vector<int>& camps, int& first, int& second) {
+    std::vector<std::pair<int, int>> v;  // (place, original index)
+    for (int i = 0; i < static_cast<int>(camps.size()); ++i) v.push_back({camps[i], i});
+    std::sort(v.begin(), v.end());
+    int best = INT_MAX;
+    for (size_t i = 1; i < v.size(); ++i)
+        if (v[i].first - v[i - 1].first < best) {
+            best = v[i].first - v[i - 1].first;
+            first = v[i - 1].second;
+            second = v[i].second;
+        }
+    return best;
+}
+
+// For each question t: how many riders arrived by time t? Answers are in the order asked.
+std::vector<int> arrivedBy(std::vector<int> arrivals, const std::vector<int>& asked) {
+    std::vector<std::pair<int, int>> questions;  // (time, position of the answer)
+    for (int i = 0; i < static_cast<int>(asked.size()); ++i) questions.push_back({asked[i], i});
+    std::sort(arrivals.begin(), arrivals.end());
+    std::sort(questions.begin(), questions.end());
+    std::vector<int> answer(asked.size());
+    size_t seen = 0;  // only moves forward
+    for (const auto& [time, slot] : questions) {
+        while (seen < arrivals.size() && arrivals[seen] <= time) ++seen;
+        answer[slot] = static_cast<int>(seen);
+    }
+    return answer;
+}
+
+int main() {
+    int i = 0, j = 0;
+    const int gap = closest({40, 7, 22, 90, 25}, i, j);
+    std::cout << "gap " << gap << " between camps " << i << " and " << j << "\\narrived:";
+    for (int x : arrivedBy({5, 1, 9, 5}, {9, 0, 5, 4})) std::cout << ' ' << x;
+    std::cout << '\\n';
+
+    std::mt19937 rng(3);
+    bool ok = true;
+    for (int round = 0; round < 500; ++round) {
+        std::vector<int> a(2 + rng() % 9), q(1 + rng() % 6);
+        for (int& x : a) x = static_cast<int>(rng() % 40);
+        for (int& x : q) x = static_cast<int>(rng() % 40);
+        int best = INT_MAX;
+        for (size_t s = 0; s < a.size(); ++s)
+            for (size_t t = s + 1; t < a.size(); ++t) best = std::min(best, std::abs(a[s] - a[t]));
+        ok = ok && closest(a, i, j) == best && i != j && std::abs(a[i] - a[j]) == best;
+        const std::vector<int> got = arrivedBy(a, q);
+        for (size_t k = 0; k < q.size(); ++k)
+            ok = ok && got[k] == std::count_if(a.begin(), a.end(), [&](int x) { return x <= q[k]; });
+    }
+    std::cout << (ok ? "500 random rounds ok" : "BROKEN") << '\\n';
+}
+` },
+          { kind: "text", text: "The second function answers the questions offline: all of them are known in advance, so they can be handled in the most convenient order and written back to their own slots. If they arrived one at a time, you would sort the arrivals once and use `upper_bound` for each question." },
+          { kind: "text", text: "This region uses the move several times. Bridge Clash sorts crossings by start time, so the first clash is between neighbours. Caravan Zigzag sorts, cuts the list in half and deals from both halves. Later, two pointers, interval sweeps and most greedy methods start the same way." },
+          { kind: "idiom", title: "Which key?", text: "Ask what the sweep must already know when it reaches an element. To find overlaps, sort by start. To pick as many non-overlapping intervals as possible, sort by end. For duplicates, sort by the value itself: after `std::sort`, `v.erase(std::unique(v.begin(), v.end()), v.end())` keeps one of each." },
+          { kind: "pitfall", title: "What a sort destroys", text: "Sorting loses the original positions and every contiguous run. If the answer needs indices, sort pairs or positions. If the question is about a subarray, a substring or 'the next element to the right', do not sort: the arrival order is part of the problem. It also changes the caller's array, so say so or sort a copy." },
+          { kind: "interview", text: "Price the sort aloud: 'O(n log n) to sort, then one O(n) pass, so O(n log n) in total'. Then say whether you need it. If only equality matters, as in finding a duplicate, a hash set does it in O(n) expected time and O(n) space. Sorting wins when order matters or when extra memory is tight." },
+        ],
+      },
+    ],
+  },
 ];
