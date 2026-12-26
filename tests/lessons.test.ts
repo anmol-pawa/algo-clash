@@ -151,6 +151,42 @@ describe("content/lessons", () => {
     });
     expect(row).toEqual([...row].sort((a, b) => a - b));
     expect(radix).toContain("4 passes: ok");
+    // Comparator rules: recompute every ok/FAIL cell on the same nine points.
+    type Pt = [number, number];
+    const pts: Pt[] = [0, 1, 2].flatMap((x) => [0, 1, 2].map((y): Pt => [x, y]));
+    const rules: [string, (a: Pt, b: Pt) => boolean][] = [
+      ["x, then y", (a, b) => (a[0] !== b[0] ? a[0] < b[0] : a[1] < b[1])],
+      ["x only", (a, b) => a[0] < b[0]],
+      ["x with <=", (a, b) => a[0] <= b[0]],
+      ["x or y", (a, b) => a[0] < b[0] || a[1] < b[1]],
+      ["x and y", (a, b) => a[0] < b[0] && a[1] < b[1]],
+      ["x + 1 < x", (a, b) => a[0] + 1 < b[0]],
+    ];
+    const verdicts = outputs[lessonKey("r9-comparators", 0, 2)].trimEnd().split("\n").slice(1);
+    expect(verdicts).toHaveLength(rules.length);
+    rules.forEach(([name, r], i) => {
+      const tied = (a: Pt, b: Pt) => !r(a, b) && !r(b, a);
+      const triples = (bad: (a: Pt, b: Pt, c: Pt) => boolean) => !pts.some((a) => pts.some((b) => pts.some((c) => bad(a, b, c))));
+      const cells = [
+        !pts.some((a) => r(a, a)),
+        !pts.some((a) => pts.some((b) => a !== b && r(a, b) && r(b, a))),
+        triples((a, b, c) => r(a, b) && r(b, c) && !r(a, c)),
+        triples((a, b, c) => tied(a, b) && tied(b, c) && !tied(a, c)),
+      ];
+      expect(verdicts[i].startsWith(name)).toBe(true);
+      expect(verdicts[i].slice(13).trim().split(/\s+/)).toEqual(cells.map((ok) => (ok ? "ok" : "FAIL")));
+      expect(cells.every(Boolean), name).toBe(i < 2); // "Only the first two rules may be given to sort."
+    });
+    expect(outputs[lessonKey("r9-comparators", 1, 1)]).toBe("Ada Pip Kes Oro \nAda Pip Kes Oro \n3 1 2 0 \n2 of 4 riders in the set\n");
+    // Banner rules: only the pairwise one finds the best banner for all C(60, 3) sets, and it equals a sort by a fixed key.
+    const banner = outputs[lessonKey("r9-comparators", 2, 1)];
+    const [sets, numeric, text, paired] = [...banner.matchAll(/: +(\d+)/g)].map((m) => +m[1]);
+    expect(sets).toBe((60 * 59 * 58) / 6);
+    expect(paired).toBe(sets);
+    expect(numeric).toBeLessThan(sets);
+    expect(text).toBeLessThan(sets);
+    expect(banner).toContain("hidden key: yes");
+    expect(outputs[lessonKey("r9-comparators", 3, 1)]).toBe("gap 3 between camps 2 and 4\narrived: 4 0 3 1\n500 random rounds ok\n");
     const r9 = allCards.filter((c) => c.region === "R9" && c.id.startsWith("r9-")).map((c) => c.id).sort();
     const used = allLessons.filter((l) => l.region === "R9").flatMap((l) => l.cardIds).sort();
     expect(used).toEqual(r9);

@@ -99,5 +99,9 @@
   "r9-fast-sorts:0:3": "lomuto: 2 4 1 3 5 8 7 9  pivot at 4\nhoare:  3 2 1 4 9 8 7 5  cut after 3\naverage swaps\nlomuto: 4.50\nhoare:  1.71\nall sorted\n",
   "r9-fast-sorts:1:3": "pivot        random  sorted   equal\nlomuto last   25620 1999000 1999000\nlomuto rand   27419   26175 1999000\nhoare rand    30733   34068   25726\n3-way rand    27121   26035    2000\n",
   "r9-fast-sorts:2:2": "9 6 4 1 5 3 2 1 \n6 5 4 1 1 3 2 | 9 \n5 2 4 1 1 3 | 6 9 \n4 2 3 1 1 | 5 6 9 \n3 2 1 1 | 4 5 6 9 \n2 1 1 | 3 4 5 6 9 \n1 1 | 2 3 4 5 6 9 \n1 | 1 2 3 4 5 6 9 \nbottom-up build: 1013 swaps\none by one:      8194 swaps\n",
-  "r9-fast-sorts:3:2": "by 1s:   30 91 211 284 684 215 607\nby 10s:  607 211 215 30 284 684 91\nby 100s: 30 91 211 215 284 607 684\n100000 signed ints in 4 passes: ok\n"
+  "r9-fast-sorts:3:2": "by 1s:   30 91 211 284 684 215 607\nby 10s:  607 211 215 30 284 684 91\nby 100s: 30 91 211 215 284 607 684\n100000 signed ints in 4 passes: ok\n",
+  "r9-comparators:0:2": "rule         self  both  chain ties\nx, then y    ok    ok    ok    ok    \nx only       ok    ok    ok    ok    \nx with <=    FAIL  FAIL  ok    ok    \nx or y       ok    FAIL  FAIL  ok    \nx and y      ok    ok    ok    FAIL  \nx + 1 < x    ok    ok    ok    FAIL  \n",
+  "r9-comparators:1:1": "Ada Pip Kes Oro \nAda Pip Kes Oro \n3 1 2 0 \n2 of 4 riders in the set\n",
+  "r9-comparators:2:1": "sets:     34220\nnumeric:  23574\ntext:     33312\npaired:   34220\nsame as the hidden key: yes\n",
+  "r9-comparators:3:1": "gap 3 between camps 2 and 4\narrived: 4 0 3 1\n500 random rounds ok\n"
 }

@@ -977,5 +977,29 @@
   "r9-fs-radix-predict": {
     "output": "31 41 11 42 12 32 \n11 12 31 32 41 42 \n"
   },
-  "r9-fs-radix-negative": {}
+  "r9-fs-radix-negative": {},
+  "r9-cmp-signal": {},
+  "r9-cmp-valid": {},
+  "r9-cmp-crash": {},
+  "r9-cmp-member-error": {
+    "diagnostic": "line 10: invalid use of non-static member function 'bool Solution::larger(int, int)'"
+  },
+  "r9-cmp-tie-cloze": {
+    "output": "Bo Ada Cy \n"
+  },
+  "r9-cmp-index-trace": {
+    "output": "1 3 0 2 \n"
+  },
+  "r9-cmp-set-predict": {
+    "output": "ox tent camel 3\n"
+  },
+  "r9-cmp-heap-predict": {
+    "output": "8 2\n"
+  },
+  "r9-cmp-pairwise": {},
+  "r9-cmp-subtract": {},
+  "r9-cmp-gap-parsons": {
+    "output": "3"
+  },
+  "r9-cmp-window": {}
 }

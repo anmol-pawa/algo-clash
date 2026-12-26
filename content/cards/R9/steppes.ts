@@ -439,4 +439,201 @@ int main() {
     answer: 1,
     explanation: "In two's complement the negative numbers have the top bit set, so read as unsigned patterns they are the largest. Within the negatives the order is already right. Flipping the top bit swaps the two halves and changes nothing else. The digit size and the direction of the passes do not change what the top bit means.",
   },
+  // ---- Comparators and sorting as preprocessing
+  {
+    id: "r9-cmp-signal", kind: "mcq", region: "R9", tags: ["sorting", "intervals", "recognition"],
+    prompt: "You get up to 200,000 bookings (start, end) in no particular order and must say whether any two overlap. What is the best first move?",
+    choices: [
+      "Compare every booking with every other one",
+      "Put all bookings in a hash map keyed by start time",
+      "Sort by start time, then compare each booking with the one before it",
+      "Sort by length, so that the short bookings are checked first",
+    ],
+    answer: 2,
+    explanation: "After sorting by start, if any two bookings overlap, then some two neighbours do. One O(n) sweep after an O(n log n) sort is enough. Comparing all pairs means about 2 * 10^10 checks. A hash map finds equal start times, not overlaps, and an order by length says nothing about who is on the road at the same time.",
+  },
+  {
+    id: "r9-cmp-valid", kind: "multi", region: "R9", tags: ["sorting", "comparators", "strict-weak-ordering"],
+    prompt: "Which of these may be returned by a comparator `(a, b)` for `std::sort` on pairs of ints? Select all that are legal.",
+    choices: [
+      "`a.first < b.first`",
+      "`a.first <= b.first`",
+      "`a.second > b.second`",
+      "`a.first < b.first || a.second < b.second`",
+      "`a.first != b.first ? a.first < b.first : a.second > b.second`",
+    ],
+    answers: [0, 2, 4],
+    explanation: "Comparing one field is legal: pairs with the same field are ties. The conditional one is a proper two-level order with the second level reversed. With `<=`, an element comes before itself. The version with `||` puts (0, 1) before (1, 0) and also (1, 0) before (0, 1).",
+  },
+  {
+    id: "r9-cmp-crash", kind: "mcq", region: "R9", tags: ["sorting", "comparators", "bugs"],
+    prompt: "A solution sorts scores with `[](int a, int b) { return a >= b; }`. It passes the samples, then crashes on a hidden test with 100,000 equal scores. Why?",
+    choices: [
+      "Sorting equal values takes O(n^2) time, so the judge stops the program",
+      "The lambda should take its parameters by reference",
+      "Descending order needs `rbegin()` and `rend()`",
+      "The comparator says that equal elements come before each other, so a scan inside `sort` can run past the end of the array",
+    ],
+    answer: 3,
+    explanation: "`sort` relies on `comp(x, x)` being false. Its inner loops use that instead of a bounds check, so a comparator that is true for equal values can send them outside the array. That is undefined behaviour, and small tests often hide it. Write `a > b`.",
+  },
+  {
+    id: "r9-cmp-member-error", kind: "compilerError", region: "R9", tags: ["sorting", "comparators", "compiler-errors"],
+    prompt: "This class does not compile. What is the cause?",
+    code: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+class Solution {
+public:
+    bool larger(int a, int b) { return a > b; }
+
+    int second(std::vector<int> v) {
+        std::sort(v.begin(), v.end(), larger);
+        return v[1];
+    }
+};
+
+int main() {
+    std::cout << Solution().second({4, 9, 7}) << '\\n';
+}
+`,
+    choices: [
+      "`larger` is a non-static member function, so it needs an object to be called on. Make it `static` or use a lambda",
+      "`larger` must be written after `second`",
+      "A comparator has to return `int`, not `bool`",
+      "`std::sort` cannot sort a vector that was passed by value",
+    ],
+    answer: 0,
+    explanation: "A non-static member function has a hidden `this` parameter, so it cannot be used as a plain function of two ints. A `static` member function or a function outside the class has no `this`. A lambda such as `[](int a, int b) { return a > b; }` is the usual choice.",
+  },
+  {
+    id: "r9-cmp-tie-cloze", kind: "cloze", region: "R9", tags: ["sorting", "comparators", "cloze"],
+    prompt: "Highest score first; equal scores by name, A to Z. Fill the blanks so that it prints `Bo Ada Cy`.",
+    template: `#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Player { std::string name; int score; };
+
+int main() {
+    std::vector<Player> v{{"Cy", 4}, {"Bo", 9}, {"Ada", 4}};
+    std::sort(v.begin(), v.end(), [](const Player& a, const Player& b) {
+        if (a.score ___ b.score) return ___;
+        return ___;
+    });
+    for (const auto& p : v) std::cout << p.name << ' ';
+    std::cout << '\\n';
+}
+`,
+    blanks: [["!="], ["a.score > b.score", "b.score < a.score"], ["a.name < b.name", "b.name > a.name"]],
+    explanation: "Decide on the first level where the two players differ. If the scores differ, the higher one goes first. Only when they are equal does the name decide. For two identical players the last line returns `false`, as it must.",
+  },
+  {
+    id: "r9-cmp-index-trace", kind: "trace", region: "R9", tags: ["sorting", "comparators", "trace"],
+    prompt: "This program sorts positions, not values. Type what it prints.",
+    code: `#include <algorithm>
+#include <iostream>
+#include <vector>
+
+int main() {
+    const std::vector<int> v{30, 10, 40, 20};
+    std::vector<int> order{0, 1, 2, 3};
+    std::sort(order.begin(), order.end(), [&v](int i, int j) { return v[i] < v[j]; });
+    for (int i : order) std::cout << i << ' ';
+    std::cout << '\\n';
+}
+`,
+    explanation: "The elements being sorted are the positions, and the comparator looks up their values. The smallest value, 10, is at position 1, then 20 at 3, 30 at 0 and 40 at 2. The vector `v` never changes, so the original positions are not lost.",
+  },
+  {
+    id: "r9-cmp-set-predict", kind: "predict", region: "R9", tags: ["comparators", "set", "strict-weak-ordering"],
+    prompt: "A set of words with a comparator that looks only at the length. What does the program print?",
+    code: `#include <iostream>
+#include <set>
+#include <string>
+
+struct Shorter {
+    bool operator()(const std::string& a, const std::string& b) const { return a.size() < b.size(); }
+};
+
+int main() {
+    std::set<std::string, Shorter> words;
+    for (const char* w : {"tent", "ox", "goat", "camel", "by"}) words.insert(w);
+    for (const auto& w : words) std::cout << w << ' ';
+    std::cout << words.size() << '\\n';
+}
+`,
+    explanation: "A set treats two keys as the same when neither comes before the other. Words of equal length tie, so `goat` counts as a duplicate of `tent`, and `by` as a duplicate of `ox`. The first one inserted stays. Compare the words themselves as a second level to keep them all.",
+  },
+  {
+    id: "r9-cmp-heap-predict", kind: "predict", region: "R9", tags: ["comparators", "priority-queue"],
+    prompt: "The same comparator is used for a sort and for a priority queue. What does the program print?",
+    code: `#include <algorithm>
+#include <functional>
+#include <iostream>
+#include <queue>
+#include <vector>
+
+int main() {
+    std::vector<int> v{5, 8, 2};
+    std::priority_queue<int, std::vector<int>, std::greater<int>> pq(v.begin(), v.end());
+    std::sort(v.begin(), v.end(), std::greater<int>());
+    std::cout << v.front() << ' ' << pq.top() << '\\n';
+}
+`,
+    explanation: "`greater` sorts from large to small, so the vector starts with 8. A priority queue has on top the element that would come last in that order, which is 2. That is why `greater` gives a min-heap.",
+  },
+  {
+    id: "r9-cmp-pairwise", kind: "mcq", region: "R9", tags: ["sorting", "comparators", "greedy", "exchange-argument"],
+    prompt: "Plates must be ordered so that, read as one number, they are as large as possible. You sort with \"a goes first if the text a + b is larger than b + a\". Which argument shows that the sorted order is the best one?",
+    choices: [
+      "The rule is a comparison, and every comparison gives the best order",
+      "If two neighbours are in the wrong order, swapping them makes the number larger and leaves the rest as it was",
+      "Larger numbers always go first, so the largest digit is in front",
+      "All orders give a number of the same length, so it does not matter which one is chosen",
+    ],
+    answer: 1,
+    explanation: "This is an exchange argument: any order with a wrong pair of neighbours can be improved, so the best order has none. It also needs the rule to be a legal comparator, which holds because each plate has a hidden key, its value divided by 10^digits - 1. Larger plates do not always go first: 9 goes before 10.",
+  },
+  {
+    id: "r9-cmp-subtract", kind: "mcq", region: "R9", tags: ["comparators", "overflow", "bugs"],
+    prompt: "A comparator for arbitrary 32-bit ints is written as `return a - b < 0;`. What is the problem?",
+    choices: [
+      "It sorts in descending order",
+      "It returns true when `a` equals `b`",
+      "The subtraction can overflow, for example with a = 2,000,000,000 and b = -2,000,000,000. Write `a < b`",
+      "Nothing: it means exactly the same as `a < b` for every int",
+    ],
+    answer: 2,
+    explanation: "The true difference is 4,000,000,000, which does not fit in an `int`. Signed overflow is undefined behaviour, and in practice the result often wraps to a negative number, which gives the wrong order. A direct comparison cannot overflow. The habit comes from C's `qsort`, whose comparator returns a negative, zero or positive int.",
+  },
+  {
+    id: "r9-cmp-gap-parsons", kind: "parsons", region: "R9", tags: ["sorting", "parsons"],
+    prompt: "Order the lines so the program finds the smallest difference between any two numbers. It prints `3`.",
+    lines: [
+      "#include <bits/stdc++.h>",
+      "int main() {",
+      "    int a[] = {40, 7, 22, 90, 25}, best = 1000;",
+      "    std::sort(a, a + 5);",
+      "    for (int i = 1; i < 5; ++i)",
+      "        best = std::min(best, a[i] - a[i - 1]);",
+      "    std::cout << best;",
+      "}",
+    ],
+    explanation: "In sorted order, the closest partner of any value is one of its neighbours, so four subtractions replace all ten pairs. The sort has to come before the loop. Afterwards `a[i] - a[i - 1]` is never negative, so no absolute value is needed.",
+  },
+  {
+    id: "r9-cmp-window", kind: "mcq", region: "R9", tags: ["sorting", "recognition", "bugs"],
+    prompt: "For which of these tasks would sorting the input first destroy information that you need?",
+    choices: [
+      "Find the longest contiguous stretch of days with a total of at most k",
+      "Find whether any value appears twice",
+      "Find the k smallest values",
+      "Count the pairs of values with a sum below a limit",
+    ],
+    answer: 0,
+    explanation: "\"Contiguous\" refers to the arrival order, and a sort mixes the days up. That task calls for a sliding window or prefix sums. Duplicates, smallest values and pair counts depend only on which values exist, not on where they stand, so sorting is safe there, though not always the fastest way.",
+  },
 ];
