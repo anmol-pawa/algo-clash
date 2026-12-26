@@ -273,6 +273,8 @@ Mixed problems drawn from every region, weighted to the player's weak patterns, 
 45. Reservoir sampling
 46. Two-way map (bijection check: one map per direction)
 47. Zero-sentinel stack sweep (histogram; variant of #6)
+48. Three-way partition in one pass (three values or less/equal/greater, in place)
+49. Pairwise comparator (order two items by which arrangement of the pair is better)
 
 Each scroll: spec, reference, tests, par time, a common-bugs list, and the four Forge tiers (GAME_DESIGN §6.4).
 

@@ -16,6 +16,8 @@ import { meta as runeMeta } from "../problems/R7/rune-surge/meta";
 import { meta as toppledMeta } from "../problems/R7/toppled-pillars/meta";
 import { meta as ferryMeta } from "../problems/R8/ferry-ledger/meta";
 import { meta as tideMeta } from "../problems/R8/tide-span/meta";
+import { meta as bannerMeta } from "../problems/R9/banner-number/meta";
+import { meta as herdsMeta } from "../problems/R9/three-herds/meta";
 
 /** Everything the Forge UI needs to judge a scroll: the problem spec, statement, starter and (lazily loaded) hidden tests. */
 export interface ScrollKit {
@@ -372,6 +374,46 @@ Given the crate weights \`crates\` and the number of \`days\` available, return 
 - \`1 <= crates[i] <= 10^9\`
 `;
 
+/** Equals content/problems/R9/three-herds/problem.md (tested). */
+const HERDS_STATEMENT = `# Three Herds
+
+On the Sorting Steppes, three herds have wandered into one long line. Every animal wears a tag: \`0\` for a goat, \`1\` for a sheep and \`2\` for a yak. The gate at the front of the line needs all the goats first, then all the sheep, then all the yaks.
+
+Given the array \`line\` of tags, rearrange it **in place** into that order. The method returns nothing: the judge looks at \`line\` after your call. Do not call a library sort. Aim for a **single pass** over the line with only a constant amount of extra memory.
+
+## Examples
+
+- \`line = [2,0,1]\` becomes \`[0,1,2]\`.
+- \`line = [1,2,0,2,1,0]\` becomes \`[0,0,1,1,2,2]\`.
+- \`line = [1,0]\` becomes \`[0,1]\`.
+- \`line = [2,2,2,2]\` stays \`[2,2,2,2]\`.
+
+## Constraints
+
+- \`1 <= line.size() <= 100000\`
+- \`line[i]\` is \`0\`, \`1\` or \`2\`
+`;
+
+/** Equals content/problems/R9/banner-number/problem.md (tested). */
+const BANNER_STATEMENT = `# Banner Number
+
+The herders of the Sorting Steppes paint numbers on wooden plates and hang them side by side on one long pole. Read from left to right, the plates form a single huge number. Plates can be hung in any order, but a plate is never split or turned round, and every plate must be used.
+
+Given the plate numbers \`plates\`, return the **largest number** the pole can show, as a string (it can be far too long for any integer type). The result must not have extra leading zeros: if every plate is \`0\`, return \`"0"\`.
+
+## Examples
+
+- \`plates = [4,45,9]\` gives \`"9454"\` (\`9\`, \`45\`, \`4\`).
+- \`plates = [12,121]\` gives \`"12121"\` (\`12\` then \`121\`; the other order gives \`12112\`).
+- \`plates = [31,3,30,5]\` gives \`"533130"\`.
+- \`plates = [0,0,0]\` gives \`"0"\`.
+
+## Constraints
+
+- \`1 <= plates.size() <= 20000\`
+- \`0 <= plates[i] <= 10^9\`
+`;
+
 export const scrollKits: Record<string, ScrollKit> = {
   accumulate: {
     statement: POUCH_STATEMENT,
@@ -603,5 +645,33 @@ public:
     parSeconds: ferryMeta.parSeconds,
     timeLimitMs: ferryMeta.timeLimitMs,
     loadTests: async () => (await import("../problems/R8/ferry-ledger/tests.json")).default as TestCase[],
+  },
+  "three-way-partition": {
+    statement: HERDS_STATEMENT,
+    starter: `class Solution {
+public:
+    void threeHerds(vector<int>& line) {
+        // write the scroll from memory
+    }
+};
+`,
+    spec: herdsMeta.spec as FunctionSpec,
+    parSeconds: herdsMeta.parSeconds,
+    timeLimitMs: herdsMeta.timeLimitMs,
+    loadTests: async () => (await import("../problems/R9/three-herds/tests.json")).default as TestCase[],
+  },
+  "pairwise-order": {
+    statement: BANNER_STATEMENT,
+    starter: `class Solution {
+public:
+    string bannerNumber(const vector<int>& plates) {
+        // write the scroll from memory
+    }
+};
+`,
+    spec: bannerMeta.spec as FunctionSpec,
+    parSeconds: bannerMeta.parSeconds,
+    timeLimitMs: bannerMeta.timeLimitMs,
+    loadTests: async () => (await import("../problems/R9/banner-number/tests.json")).default as TestCase[],
   },
 };
