@@ -279,7 +279,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D8c-2. Lesson `r9-fast-sorts` (Lomuto vs Hoare, random pivot and three-way partition, heap sort, counting/radix/bucket sorts) and 12 cards; links three-herds, trail-rank, dry-stretch.
     - [x] D8c-3. Lesson `r9-comparators` (strict weak ordering, multi-level orders, pairwise rules with the exchange argument, sorting as a preprocessing step) and 12 cards; links banner-number, bridge-clash, corral-call, caravan-zigzag.
   - [ ] D8d. Forge scrolls, visualiser, gym and world wiring, split:
-    - [ ] D8d-1. Forge scrolls for the sorting templates in CUR §4 that are not built yet, with native trace cards.
+    - [x] D8d-1. Forge scrolls: Three Pens (one-pass three-way partition, Three Herds, CUR §4 #48) and Better Pair (pairwise comparator, Banner Number, #49), 10 native trace cards. Merge sort (#23) and quickselect (#22) already had scrolls in R7.
     - [ ] D8d-2. Visualiser: step-through for every sort (CUR §6).
     - [ ] D8d-3. Cogsorter Automaton gym (data + signature mechanic per GDD §5.5) wired to the steppes gate door.
     - [ ] D8d-4. Register the steppes map in `WorldCanvas`, warp from Bisect Bay's east beach, encounters, NPC dialogue, story beat, music.

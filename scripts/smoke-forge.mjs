@@ -1,11 +1,13 @@
 // Usage: node scripts/smoke-forge.mjs <baseUrl>. Forge smoke: trace tier, both cloze tiers (filled with the reference tokens), Blank tier with the reference solution.
+// Another scroll: SCROLL="Scroll of the Three Pens" PROBLEM=R9/three-herds. One device only: DEVICE=desktop or DEVICE=iphone.
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 const base = process.argv[2] ?? "http://localhost:3000";
 const shots = process.env.SHOT_DIR;
-const solution = readFileSync("content/problems/R0/pouch-sum/solution.cpp", "utf8");
+const title = process.env.SCROLL ?? "Scroll of the Running Total";
+const solution = readFileSync(`content/problems/${process.env.PROBLEM ?? "R0/pouch-sum"}/solution.cpp`, "utf8");
 /** The masked text is the reference with some tokens removed: put the removed tokens back by matching the gaps. */
 function recover(parts, full) {
   const n = parts.length - 1;
@@ -24,7 +26,7 @@ function recover(parts, full) {
 const browser = await chromium.launch();
 let failed = false;
 const fail = (m) => { console.error("FAIL", m); failed = true; };
-for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["iphone", devices["iPhone 14"]]]) {
+for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["iphone", devices["iPhone 14"]]].filter(([n]) => !process.env.DEVICE || n === process.env.DEVICE)) {
   const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
   const errors = [];
@@ -35,7 +37,7 @@ for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 }
   await page.goto(`${base}/forge/`);
   await page.getByRole("list", { name: "Scrolls" }).waitFor();
   await shot("list"); await overflow("list");
-  await page.getByRole("button", { name: /Scroll of the Running Total/ }).click();
+  await page.getByRole("button", { name: new RegExp(title) }).click();
   // locked tiers
   const tiers = page.getByRole("navigation", { name: "Tiers" });
   if (!(await tiers.getByRole("button", { name: /Cloze 30/ }).isDisabled())) fail(`${name}: Cloze 30% should be locked`);
