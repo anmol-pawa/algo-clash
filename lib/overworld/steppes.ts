@@ -41,7 +41,7 @@ export function mergeTree(leaves: readonly number[]): MergeJoin[] {
  * element O(log n) times. Uses the steppes tileset (game/sprites/steppesTiles.ts).
  *
  * Tall grass south of the brook will stir wild Structlings; the grass pockets in the mesas are scenery and
- * cannot be reached. Warps, encounters, NPCs and the gate door are wired in ROADMAP D8d-3 and D8d-4.
+ * cannot be reached. The gate leads to the gym (`/gym/steppes/`). Warps, encounters and NPCs are wired in ROADMAP D8d-4.
  *
  * Legend: g/G grass, p trail, m merge plate, h tall grass, w mesa, o brook, b bridge, c cairns, f pennants,
  * y tent, W windmill, v wagon, F campfire, D gate.
@@ -70,5 +70,6 @@ export const SORTING_STEPPES: MapDef = {
     c: "cairns", f: "pennants", y: "tent", W: "windmill", v: "wagon", F: "campfire", D: "door",
   },
   spawn: { x: 1, y: 11, facing: "right" },
+  doors: [{ x: 12, y: 0, href: "/gym/steppes/", label: "Entering the Cogsorter Works…", tag: "GYM" }],
   solid: ["mesa", "brook", "cairns", "pennants", "tent", "windmill", "wagon", "campfire"],
 };
