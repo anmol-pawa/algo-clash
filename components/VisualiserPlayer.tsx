@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ChainView, Frame, MarkKind, RangeView, Trace, TreeView } from "@/lib/visualiser/types";
+import type { ChainView, Frame, MarkKind, RangeView, StripView, Trace, TreeView } from "@/lib/visualiser/types";
 
 const MARK_STYLE: Record<MarkKind, string> = {
   compare: "border-amber-300 bg-amber-400/30",
@@ -126,7 +126,7 @@ function Tree({ tree }: { tree: TreeView }) {
     <div className="flex flex-col items-center gap-1">
       <div className="w-full overflow-x-auto" data-testid="vis-tree">
         <svg className="mx-auto block" width="100%" style={{ maxWidth: W * 1.6, minWidth: Math.min(W, Math.max(340, W * 0.75)) }} viewBox={`0 0 ${W} ${H}`} role="img"
-          aria-label={`Recursion tree with ${tree.nodes.length} calls: ${tree.nodes.map((n) => `${n.label}${n.memo ? " memo hit" : ""}${n.value !== undefined ? ` returns ${n.value}` : " running"}`).join(", ")}`}>
+          aria-label={tree.heap ? `Heap as a tree, level by level: ${tree.nodes.map((n) => n.label).join(", ") || "empty"}` : `Recursion tree with ${tree.nodes.length} calls: ${tree.nodes.map((n) => `${n.label}${n.memo ? " memo hit" : ""}${n.value !== undefined ? ` returns ${n.value}` : " running"}`).join(", ")}`}>
           {tree.nodes.map((n) => {
             const p = n.parent === null ? undefined : byId.get(n.parent);
             if (!p) return null;
@@ -141,14 +141,14 @@ function Tree({ tree }: { tree: TreeView }) {
               <g key={`n${n.id}`} data-tree-node={n.id} data-mark={n.kind ?? ""} data-memo={n.memo ? "1" : ""}>
                 {focus && <rect x={x - 3} y={y - 3} width={NW + 6} height={NH + 6} fill="none" stroke="var(--gold)" strokeWidth={1.5} />}
                 <rect x={x} y={y} width={NW} height={NH} fill={fill} stroke={stroke} strokeWidth={1.8} />
-                <text x={cx(n.x)} y={y + NH / 2 + 4} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize={12} fill="#f9fafb">{n.label}</text>
+                <text x={cx(n.x)} y={y + NH / 2 + 4} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize={n.label.length > 4 ? 10 : 12} fill="#f9fafb">{n.label}</text>
                 {n.value !== undefined && <text x={cx(n.x)} y={y + NH + 11} textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize={10} fill={n.memo ? "#c4b5fd" : "#6ee7b7"}>={n.value}</text>}
               </g>
             );
           })}
         </svg>
       </div>
-      <p className="text-center text-[10px] opacity-70">Amber: still running (on the stack). Green: returned, value below. Violet dashed: memo hit, no subtree.</p>
+      <p className="text-center text-[10px] opacity-70">{tree.heap ? "The heap part of the array as a tree. No parent is smaller than its children once the heap is built." : "Amber: still running (on the stack). Green: returned, value below. Violet dashed: memo hit, no subtree."}</p>
     </div>
   );
 }
@@ -187,6 +187,23 @@ function RangeBar({ range }: { range: RangeView }) {
   );
 }
 
+/** Compact indexed cells (counters, output array); they wrap, so 16 of them fit on a phone. */
+function Strip({ strip }: { strip: StripView }) {
+  return (
+    <div className="flex flex-col gap-1" data-testid="vis-strip">
+      <p className="text-xs uppercase opacity-70">{strip.label}</p>
+      <div className="flex flex-wrap gap-1" role="list" aria-label={strip.label}>
+        {strip.cells.map((c, i) => (
+          <div key={i} role="listitem" className="flex flex-col items-center" aria-label={`${strip.heads[i]}: ${c || "empty"}`}>
+            <span className="text-[10px] opacity-70">{strip.heads[i]}</span>
+            <span className={`flex h-8 min-w-8 items-center justify-center border-2 px-1 font-mono text-sm ${i === strip.hot ? "border-amber-300 bg-amber-400/30" : "border-white/25"}`} data-hot={i === strip.hot ? "1" : ""}>{c}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Table({ frame }: { frame: Frame }) {
   if (!frame.table?.length) return null;
   return (
@@ -219,14 +236,17 @@ export default function VisualiserPlayer({ trace }: { trace: Trace }) {
   return (
     <section className="panel flex flex-col gap-3 p-3" data-testid="vis-player" aria-label="Visualiser">
       {frame.range && <RangeBar range={frame.range} />}
-      {frame.tree ? <Tree tree={frame.tree} /> : frame.chain ? <Chain chain={frame.chain} /> : <Cells frame={frame} />}
+      {frame.tree && !frame.tree.heap ? <Tree tree={frame.tree} /> : frame.chain ? <Chain chain={frame.chain} /> : <Cells frame={frame} />}
+      {trace.legend && <p className="text-center text-[10px] opacity-70" data-testid="vis-legend">{trace.legend}</p>}
+      {frame.tree?.heap && <Tree tree={frame.tree} />}
       {frame.marks.some((m) => m.kind === "no" || m.kind === "yes") && (
         <p className="text-center text-[10px] opacity-70" data-testid="vis-bisect-legend">Red: proved &quot;no&quot; (left of lo). Cyan: proved &quot;yes&quot; (hi and right). Plain: still unknown. Amber: the probe.</p>
       )}
+      {frame.strips?.map((s, i) => <Strip key={i} strip={s} />)}
       <Table frame={frame} />
       {frame.state && (
-        <p className="text-center font-mono text-xs" data-testid="vis-state">
-          {Object.entries(frame.state).map(([k, v]) => `${k} = ${v}`).join("   ")}
+        <p className="flex flex-wrap justify-center gap-x-4 font-mono text-xs" data-testid="vis-state">
+          {Object.entries(frame.state).map(([k, v]) => <span key={k} className="whitespace-nowrap">{k} = {v}</span>)}
         </p>
       )}
       <p className="min-h-12 text-sm leading-snug" data-testid="vis-note" aria-live="polite">{frame.note}</p>

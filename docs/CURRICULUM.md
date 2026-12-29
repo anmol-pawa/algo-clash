@@ -310,7 +310,7 @@ Blitz cards show only a statement plus constraints, and the player picks a patte
 
 ## 6. Visualisers (Library, all driven by tested solver code)
 
-1. Array and sort stepper.
+1. Array and sort stepper: bubble, selection and insertion sort; quicksort with the Lomuto, Hoare and three-way partitions, heap sort (array and tree side by side), counting, radix and bucket sort (Sorting Steppes). Merge sort is under 5.
 2. Two-pointer and sliding-window animator.
 3. Linked-list pointer diagram.
 4. Stack/queue/monotonic stack animator.
