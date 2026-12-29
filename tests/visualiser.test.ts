@@ -4,6 +4,7 @@ import { clampRecursionArg, recursionCallCount, traceRecursionTree } from "@/lib
 import { mergeSortInversions, traceMergeSort } from "@/lib/visualiser/mergesort";
 import { crossingGroups, maxBoundProbes, traceAnswerSearch, traceBound } from "@/lib/visualiser/bisect";
 import { traceSort, type SortKind } from "@/lib/visualiser/sort";
+import { BUCKET_MAX, COUNTING_MAX_KEYS, traceFastSort, type FastSortKind } from "@/lib/visualiser/fastsorts";
 import { traceLongestDistinct, tracePairSum, traceWindowMax } from "@/lib/visualiser/window";
 
 function rng(seed: number) {
@@ -455,5 +456,140 @@ describe("binary search invariant view (Bisect Bay)", () => {
     expect(traceAnswerSearch([0, 3], 3).result).toBeNull();
     expect(traceAnswerSearch([5, 5], 0).result).toBe(10);
     expect(traceAnswerSearch([5, 5], 99).result).toBe(5);
+  });
+});
+
+describe("fast sorts and key-based sorts (Sorting Steppes)", () => {
+  const kinds: FastSortKind[] = ["lomuto", "hoare", "threeway", "heap", "counting", "radix", "bucket"];
+  const asc = (a: number[]) => [...a].sort((x, y) => x - y);
+  const last = (k: FastSortKind, a: number[]) => traceFastSort(k, a).frames.at(-1)!;
+  const allArrays = (len: number, values: number): number[][] => len === 0 ? [[]] : allArrays(len - 1, values).flatMap((a) => Array.from({ length: values }, (_, v) => [...a, v]));
+
+  it("sorts, keeps a permutation in every frame, and never points outside the array", () => {
+    const r = rng(91);
+    for (const kind of kinds) for (let t = 0; t < 150; t++) {
+      const input = randArr(r, Math.floor(r() * 17), t % 3 === 0 ? 4 : 16);
+      const tr = traceFastSort(kind, input);
+      expect(tr.result).toEqual(asc(input));
+      expect(tr.frames.at(-1)!.array).toEqual(tr.result);
+      expect(tr.frames.at(-1)!.marks.filter((m) => m.kind === "sorted")).toHaveLength(input.length);
+      for (const f of tr.frames) {
+        expect(sameMultiset(f.array, input)).toBe(true);
+        for (const p of [...f.marks, ...f.pointers]) expect(p.index >= 0 && p.index < input.length).toBe(true);
+        expect(f.note).not.toMatch(/undefined|NaN|null/);
+      }
+    }
+  });
+  it("sorts every array of length up to 5 over 0..3, and wide values with every sort except counting", () => {
+    for (const kind of kinds) for (let n = 0; n <= 5; n++) for (const a of allArrays(n, 4)) expect(traceFastSort(kind, a).result).toEqual(asc(a));
+    const wide = [9999, -9999, 0, 17, -4, 512, 9999, 1000];
+    for (const kind of kinds) expect(traceFastSort(kind, wide).result).toEqual(kind === "counting" ? null : asc(wide));
+  });
+  it("a cell marked green really is in its final place", () => {
+    const r = rng(17);
+    for (const kind of kinds) for (let t = 0; t < 80; t++) {
+      const input = randArr(r, 2 + Math.floor(r() * 12), 12);
+      const want = asc(input);
+      for (const f of traceFastSort(kind, input).frames) for (const m of f.marks) if (m.kind === "sorted") expect(f.array[m.index]).toBe(want[m.index]);
+    }
+  });
+  it("comparison and swap counters match independent versions of the lesson's partitions", () => {
+    const count = (kind: string, input: number[]) => {
+      const v = [...input];
+      let c = 0, s = 0;
+      const sw = (i: number, j: number) => { const t = v[i]; v[i] = v[j]; v[j] = t; s++; };
+      const go = (lo: number, hi: number): void => {
+        if (lo >= hi) return;
+        const p = v[(lo + hi) >> 1];
+        if (kind === "lomuto") {
+          let b = lo;
+          for (let i = lo; i < hi; i++) { c++; if (v[i] < v[hi]) sw(i, b++); }
+          sw(b, hi); go(lo, b - 1); go(b + 1, hi);
+        } else if (kind === "hoare") {
+          let i = lo, j = hi;
+          while (true) {
+            while (c++, v[i] < p) i++;
+            while (c++, v[j] > p) j--;
+            if (i >= j) break;
+            sw(i++, j--);
+          }
+          go(lo, j); go(j + 1, hi);
+        } else {
+          let lt = lo, i = lo, gt = hi;
+          while (i <= gt) { c++; if (v[i] < p) sw(lt++, i++); else if (v[i] > p) sw(i, gt--); else i++; }
+          go(lo, lt - 1); go(gt + 1, hi);
+        }
+      };
+      go(0, v.length - 1);
+      return { c, s };
+    };
+    const r = rng(5);
+    for (const kind of ["lomuto", "hoare", "threeway"] as const) for (let t = 0; t < 150; t++) {
+      const a = randArr(r, 2 + Math.floor(r() * 14), 10);
+      const { c, s } = count(kind, a);
+      expect(last(kind, a).state).toMatchObject({ comparisons: c, swaps: s });
+    }
+    const rising = Array.from({ length: 12 }, (_, i) => i);
+    const equal = new Array<number>(12).fill(4);
+    expect(last("lomuto", rising).state!.comparisons).toBe(66); // n(n - 1) / 2
+    expect(last("lomuto", equal).state!.comparisons).toBe(66);
+    expect(last("threeway", equal).state!.comparisons).toBe(12); // one pass
+    expect(Number(last("hoare", equal).state!.comparisons)).toBeLessThan(66);
+  });
+  it("heap sort: heap part and green suffix are correct after the build, and the tree mirrors the array", () => {
+    const r = rng(33);
+    for (let t = 0; t < 120; t++) {
+      const n = 2 + Math.floor(r() * 15);
+      const { frames } = traceFastSort("heap", randArr(r, n, 20));
+      const built = frames.findIndex((f) => f.note.startsWith("The heap is built"));
+      expect(built).toBeGreaterThan(0);
+      const isHeap = (v: number[]) => v.every((x, i) => i === 0 || v[(i - 1) >> 1] >= x);
+      expect(isHeap(frames[built].array)).toBe(true);
+      frames.forEach((f, k) => {
+        const size = Number(f.state!["heap size"]);
+        const nodes = f.tree!.nodes;
+        expect(nodes.map((v) => Number(v.label))).toEqual(f.array.slice(0, size));
+        for (const v of nodes) if (v.parent !== null) expect(v.parent).toBe((v.id - 1) >> 1);
+        for (const v of nodes) for (const w of nodes) if (v.id < w.id && v.depth === w.depth) expect(Math.abs(v.x - w.x)).toBeGreaterThanOrEqual(1); // boxes never overlap
+        // Each extraction starts from a heap whose only fault can be at the root.
+        if (k > built && f.note.startsWith("Swap the root")) expect(nodes.every((v) => !v.parent || f.array[v.parent] >= f.array[v.id])).toBe(true);
+      });
+      expect(Number(frames.at(-1)!.state!.comparisons)).toBeLessThanOrEqual(2 * n + 2 * n * Math.floor(Math.log2(n)));
+    }
+  });
+  it("counting sort counts, turns counts into start positions, and refuses a huge range", () => {
+    const { frames } = traceFastSort("counting", [3, 1, 4, 1, 5]);
+    const strip = (start: string) => frames.find((f) => f.note.startsWith(start))!.strips![0];
+    expect(strip("Turn counts").heads).toEqual(["1", "2", "3", "4", "5"]);
+    expect(strip("Turn counts").cells).toEqual(["0", "2", "2", "3", "4"]);
+    expect(frames[5].strips![0].cells).toEqual(["2", "0", "1", "1", "1"]);
+    expect(traceFastSort("counting", [0, COUNTING_MAX_KEYS - 1]).result).toEqual([0, COUNTING_MAX_KEYS - 1]);
+    const refused = traceFastSort("counting", [0, COUNTING_MAX_KEYS]);
+    expect(refused.result).toBeNull();
+    expect(refused.frames[0].note).toContain(`${COUNTING_MAX_KEYS + 1} counters`);
+  });
+  it("radix sort: after pass d the array equals a stable sort by the last d digits", () => {
+    const r = rng(77);
+    for (let t = 0; t < 80; t++) {
+      const input = randArr(r, 2 + Math.floor(r() * 14), 3000);
+      const off = Math.max(0, -Math.min(...input));
+      const joins = traceFastSort("radix", input).frames.filter((f) => f.note.startsWith("Join"));
+      expect(joins).toHaveLength(String(Math.max(...input) + off).length);
+      joins.forEach((f, d) => expect(f.array).toEqual([...input].sort((x, y) => ((x + off) % 10 ** (d + 1)) - ((y + off) % 10 ** (d + 1)))));
+    }
+  });
+  it("bucket sort: every value lies in the range its bucket's label states", () => {
+    const r = rng(88);
+    for (let t = 0; t < 120; t++) {
+      const input = randArr(r, 2 + Math.floor(r() * 14), 5 + Math.floor(r() * 300));
+      for (const f of traceFastSort("bucket", input).frames) {
+        expect(f.table!.length).toBeLessThanOrEqual(BUCKET_MAX);
+        for (const row of f.table!) {
+          const [lo, hi = lo] = row.label.split(" to ").map(Number);
+          for (const it of row.items) expect(Number(it) >= lo && Number(it) <= hi).toBe(true);
+        }
+      }
+    }
+    expect(last("bucket", [1, 2, 3, 4, 5, 6, 7, 999]).note).toContain("needs an even spread");
   });
 });

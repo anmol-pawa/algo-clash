@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import VisualiserPlayer from "@/components/VisualiserPlayer";
 import { parseNumbers } from "@/lib/visualiser/parse";
+import { traceFastSort, type FastSortKind } from "@/lib/visualiser/fastsorts";
 import { SORT_COMPLEXITY, SORT_NAMES, traceSort, type SortKind } from "@/lib/visualiser/sort";
 import type { Trace } from "@/lib/visualiser/types";
 import { traceKadane, tracePrefixCount, traceTwoSumMap } from "@/lib/visualiser/hashprefix";
@@ -16,7 +17,7 @@ import { traceMergeSort } from "@/lib/visualiser/mergesort";
 import { ANSWER_LIMITS, traceAnswerSearch, traceBound } from "@/lib/visualiser/bisect";
 import { traceLongestDistinct, tracePairSum, traceWindowMax } from "@/lib/visualiser/window";
 
-type VisId = SortKind | "pair" | "window" | "distinct" | "hashpair" | "prefix" | "kadane" | "shortest" | "deque" | "chain" | "rolling" | "stack" | "queue" | "nextgreater" | "reverse" | "fastslow" | "merge" | "fib" | "fibMemo" | "power" | "mergesort" | "lowerbound" | "upperbound" | "answersearch";
+type VisId = SortKind | FastSortKind | "pair" | "window" | "distinct" | "hashpair" | "prefix" | "kadane" | "shortest" | "deque" | "chain" | "rolling" | "stack" | "queue" | "nextgreater" | "reverse" | "fastslow" | "merge" | "fib" | "fibMemo" | "power" | "mergesort" | "lowerbound" | "upperbound" | "answersearch";
 
 interface VisDef {
   id: VisId;
@@ -84,6 +85,20 @@ const DEFS: VisDef[] = [
     blurb: "The same loop with one character changed: a[mid] <= target sends lo right, so equal values join the \"no\" side. The boundary is one past the last target, and upper - lower is how many times it appears.", cost: "Time O(log n) · space O(1)" },
   { id: "answersearch", title: "Binary search on the answer: ship within D days", group: "Bisect Bay", sample: "3 2 2 4 1 4 6 5", hasParam: { label: `Days D (1 to ${ANSWER_LIMITS.maxDays})`, sample: 3 },
     blurb: `Crate weights (1 to ${ANSWER_LIMITS.maxWeight}) ship in order. A capacity that works keeps working when it grows, so search the capacities from the heaviest crate to the total. Each probe runs the greedy fill and counts crossings (Ferry Ledger).`, cost: "Time O(n log(sum)) · space O(1)" },
+  { id: "lomuto", title: "Quicksort: Lomuto partition", group: "Sorting Steppes", sample: "5 2 9 1 7 3 8 4",
+    blurb: "One scan and one border: every value smaller than the pivot is swapped to the left of the border, then the pivot lands on it for good. The pivot is the last value here, so try 1 2 3 4 5 6 7 8 and count the comparisons.", cost: "Time O(n log n) average, O(n^2) worst · space O(log n) stack if the smaller side goes first · not stable" },
+  { id: "hoare", title: "Quicksort: Hoare partition", group: "Sorting Steppes", sample: "5 2 9 1 7 3 8 4",
+    blurb: "Two fingers walk toward each other and swap the values that are on the wrong side. The result is a cut, not a finished pivot, so the parts are [lo, j] and [j + 1, hi]. Try 4 4 4 4 4 4 4 4: the swaps look pointless, but they keep the cut in the middle.", cost: "Time O(n log n) average, O(n^2) worst · space O(log n) stack if the smaller side goes first · not stable" },
+  { id: "threeway", title: "Quicksort: three-way partition", group: "Sorting Steppes", sample: "4 2 4 7 4 1 4 9",
+    blurb: "Smaller, equal, larger. The whole equal block is final after one pass, so many duplicates make it faster, not slower. A value swapped in from the back has not been checked yet, so i must wait (Three Herds).", cost: "Time O(n log n) average, O(n) when all values are equal, O(n^2) worst · space O(log n) stack if the smaller side goes first · not stable" },
+  { id: "heap", title: "Heap sort", group: "Sorting Steppes", sample: "3 1 4 1 5 9 2 6",
+    blurb: "Build a max-heap from the last parent up to the root, then move the root to the back and let the new root sink. The array is always a heap followed by its finished suffix. The tree and the array show the same memory.", cost: "Time O(n log n) in every case · space O(1) · not stable" },
+  { id: "counting", title: "Counting sort", group: "Sorting Steppes", sample: "3 1 4 1 5 2 3 1",
+    blurb: "Count each key, turn the counts into starting positions, then place the values in arrival order. The key is the address, so the n log n limit for comparisons does not apply.", cost: "Time O(n + K) for K possible keys · space O(n + K) · stable" },
+  { id: "radix", title: "Radix sort (decimal digits)", group: "Sorting Steppes", sample: "284 91 607 215 684 30 211",
+    blurb: "Sort by one digit at a time, the ones digit first. Each pass must be stable: values with the same digit keep the order of the earlier passes. Real code uses a counting pass per digit, often in base 256.", cost: "Time O(d (n + b)) for d digits in base b · space O(n + b) · stable" },
+  { id: "bucket", title: "Bucket sort", group: "Sorting Steppes", sample: "29 25 3 49 9 37 21 43",
+    blurb: "Split the value range into equal buckets, sort each bucket, then join them. An even spread leaves about one value per bucket. Try 1 2 3 4 5 6 7 999 to see it fail.", cost: "Time O(n) expected for evenly spread values and about n buckets, O(n^2) worst · space O(n) · stable with a stable inner sort" },
 ];
 
 function build(def: VisDef, values: number[], param: number): Trace {
@@ -109,6 +124,7 @@ function build(def: VisDef, values: number[], param: number): Trace {
     case "lowerbound": return traceBound("lower", values, param);
     case "upperbound": return traceBound("upper", values, param);
     case "answersearch": return traceAnswerSearch(values, param);
+    case "lomuto": case "hoare": case "threeway": case "heap": case "counting": case "radix": case "bucket": return traceFastSort(def.id, values);
     default: return traceSort(def.id, values);
   }
 }
@@ -121,7 +137,9 @@ export default function LibraryScreen() {
   const [param, setParam] = useState(def.hasParam?.sample ?? 0);
   const parsed = parseNumbers(text);
   const trace = useMemo(() => (parsed.ok ? build(def, parsed.values, param) : null), [def, parsed.ok, text, param]); // eslint-disable-line react-hooks/exhaustive-deps
-  const choose = (d: VisDef) => { setId(d.id); setText(d.sample); setParam(d.hasParam?.sample ?? 0); };
+  const details = useRef<HTMLElement>(null);
+  // The picker is taller than a phone screen, so jump to the chosen visualiser.
+  const choose = (d: VisDef) => { setId(d.id); setText(d.sample); setParam(d.hasParam?.sample ?? 0); details.current?.scrollIntoView({ block: "start" }); };
   const groups = [...new Set(DEFS.map((d) => d.group))];
   return (
     <main className="min-h-dvh p-3 sm:p-6">
@@ -141,7 +159,7 @@ export default function LibraryScreen() {
             </div>
           </div>
         ))}
-        <section className="panel flex flex-col gap-2 p-3">
+        <section ref={details} className="panel flex scroll-mt-3 flex-col gap-2 p-3">
           <h2 className="font-display text-lg text-[var(--gold)]">{def.title}</h2>
           <p className="text-sm">{def.blurb}</p>
           <p className="text-xs opacity-80">{def.cost}</p>

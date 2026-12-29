@@ -30,8 +30,18 @@ export interface Frame {
   chain?: ChainView;
   /** Optional recursion tree; when present the player draws it instead of the array. */
   tree?: TreeView;
+  /** Optional rows of small indexed cells under the array (counters, an output array). */
+  strips?: StripView[];
   /** Optional number line for a binary search on the answer, drawn above the array. */
   range?: RangeView;
+}
+
+/** One row of cells; `heads[i]` is the small caption above `cells[i]`, `hot` the cell being touched. */
+export interface StripView {
+  label: string;
+  heads: string[];
+  cells: string[];
+  hot?: number;
 }
 
 /** A searched answer range [min, max]: values below lo are known to fail, values from hi on are known to work. */
@@ -60,6 +70,8 @@ export interface TreeNodeView {
 }
 
 export interface TreeView {
+  /** The nodes are the array read as a binary heap: the array is drawn too, and the call-tree wording is dropped. */
+  heap?: boolean;
   nodes: TreeNodeView[];
   /** Leaf columns and rows of the finished tree, so the layout never moves between frames. */
   width: number;
@@ -95,6 +107,8 @@ export interface Trace {
   frames: Frame[];
   /** The final answer, so tests can compare it with an independent brute force. */
   result: number | string | number[] | null;
+  /** What the cell colours mean, shown under the array in every frame. */
+  legend?: string;
 }
 
 export const MAX_VIS_LENGTH = 16;
