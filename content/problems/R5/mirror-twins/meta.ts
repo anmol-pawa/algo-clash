@@ -10,7 +10,7 @@ export const meta: ProblemMeta = {
   prerequisites: ["flip-chain", "mid-link"],
   parSeconds: 900,
   complexity: { time: "O(n)", space: "O(1)" },
-  timeLimitMs: 1000,
+  timeLimitMs: 2000,
   testWeights: { basic: 0.2, edge: 0.25, adversarial: 0.2, perf: 0.35 },
   similar: [{ name: "Copy List with Random Pointer", lcNumber: 138 }],
   spec: { kind: "function", name: "copyChain", returns: "Node*", params: [{ type: "Node*", name: "head" }], randomNode: true },

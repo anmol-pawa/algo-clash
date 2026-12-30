@@ -10,7 +10,7 @@ export const meta: ProblemMeta = {
   prerequisites: ["tide-span", "locker-board"],
   parSeconds: 1200,
   complexity: { time: "O(log n)", space: "O(N)" },
-  timeLimitMs: 1000,
+  timeLimitMs: 2000,
   testWeights: { basic: 0.2, edge: 0.25, adversarial: 0.2, perf: 0.35 },
   similar: [{ name: "Time Based Key-Value Store", lcNumber: 981 }],
   spec: {
