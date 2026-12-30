@@ -1,7 +1,7 @@
 /** Level-order tree literals for problem generators (pure; seeded by the caller's Rng). */
 import type { Rng } from "./rng";
 
-interface N { val: number; left: N | null; right: N | null }
+export interface N { val: number; left: N | null; right: N | null }
 
 /** LeetCode level-order literal: `null` for missing children, trailing nulls trimmed. */
 export function treeLiteral(root: N | null): string {
@@ -42,4 +42,24 @@ export function makeTree(r: Rng, n: number, shape: TreeShape, lo: number, hi: nu
     if (parent.left && parent.right) open.splice(open.indexOf(parent), 1);
   }
   return nodes[0];
+}
+
+/** A chain of `stem` nodes with a complete tree of `bush` nodes hanging from its last node. Recomputing heights at every node costs about stem * bush. */
+export function makeStemTree(r: Rng, stem: number, bush: number, shape: "left" | "right" | "zigzag", lo: number, hi: number): N | null {
+  const root = makeTree(r, stem, shape, lo, hi);
+  const crown = makeTree(r, bush, "complete", lo, hi);
+  if (!root) return crown;
+  let end = root;
+  for (let next = end.left ?? end.right; next; next = end.left ?? end.right) end = next;
+  if (shape === "right") end.right = crown;
+  else end.left = crown;
+  return root;
+}
+
+/** A node with the given subtrees. */
+export const joinTree = (val: number, left: N | null, right: N | null): N => ({ val, left, right });
+
+/** A mirrored copy: left and right swapped at every node. */
+export function mirrorTree(root: N | null): N | null {
+  return root ? { val: root.val, left: mirrorTree(root.right), right: mirrorTree(root.left) } : null;
 }

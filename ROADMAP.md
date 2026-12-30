@@ -283,7 +283,29 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D8d-2. Visualiser: step-through for every sort (CUR §6): quicksort (Lomuto, Hoare, three-way), heap, counting, radix and bucket sort join the elementary and merge sorts.
     - [x] D8d-3. Cogsorter Automaton gym (data + signature mechanic per GDD §5.5) wired to the steppes gate door.
     - [x] D8d-4. Register the steppes map in `WorldCanvas`, warp from Bisect Bay's east beach, encounters, NPC dialogue, story beat, music.
-- [ ] D9. Treetop Grove (R10)
+- [ ] D9. Treetop Grove (R10), split by the region recipe (Maximum Depth already exists as Tree Height and Tree Depth, R0). Trees stay at height 3,000 or less, because the browser allows about 5,000 stack frames (ADR 0001):
+  - [x] D9a-1. Problems batch 1, answers returned bottom-up: Flipped Crown (Invert Binary Tree, E), Pond Reflection (Symmetric Tree, E), Squirrel Run (Diameter of Binary Tree, M) and Swaying Forks (Balanced Binary Tree made medium: count the forks beyond a given slack, so there is no early exit).
+  - [ ] D9a-1b. Judge follow-up: finish `scripts/audit-judge.mjs` over every region in the browser (references were all accepted on 2026-12-30; the TLE half is only partly done, see PROGRESS), and strengthen the tests of any problem whose TLE solution is still accepted.
+  - [ ] D9a-1c. Site size: the static export is 663 MB, mostly hidden tests, and GitHub Pages allows 1 GB per site. Shrink `tests.json` (for example compress it, or store big perf inputs as seeded generators run in the worker) before the remaining regions push it over.
+  - [ ] D9a-2. Problems batch 2 (M), whole trees and levels: Subtree of Another Tree (with Same Tree as its helper), Level Order Traversal, Right Side View and Zigzag Level Order.
+  - [ ] D9a-3. Problems batch 3 (M), paths and ancestors: Count Good Nodes, Path Sum III, LCA of a Binary Tree and All Nodes Distance K.
+  - [ ] D9a-4. Problems batch 4 (M), BSTs: Validate BST, Kth Smallest in a BST, LCA of a BST and BST Iterator (design driver).
+  - [ ] D9a-5. Problems batch 5 (M): Construct from Preorder and Inorder, Flatten Binary Tree to Linked List and House Robber III.
+  - [ ] D9b. Problems batch 6 (H): Binary Tree Maximum Path Sum, Serialize and Deserialize Binary Tree, Vertical Order Traversal and Binary Tree Cameras (split in two if needed).
+  - [ ] D9c. Art: Elder Sproutree sprite, Grove tileset, backdrop and map, split:
+    - [ ] D9c-1. Elder Sproutree 96x96 sprite (idle/attack/hurt/faint) on `/dev/sprites`.
+    - [ ] D9c-2. Treetop Grove tileset on `/dev/sprites`.
+    - [ ] D9c-3. Treetop Grove battle/gym backdrop and overworld map.
+  - [ ] D9d. Lessons and ~48 cards, one sub-box per lesson:
+    - [ ] D9d-1. Lesson on traversals (recursive, stack-based, Morris, level order) and 12 cards.
+    - [ ] D9d-2. Lesson on returning answers bottom-up against passing state down (height, diameter, balance, paths, LCA, tree DP) and 12 cards.
+    - [ ] D9d-3. Lesson on BSTs (invariant, search/insert/delete, in-order rank, why balance matters: AVL and red-black, conceptual) and 12 cards.
+    - [ ] D9d-4. Lesson on building and serialising trees and 12 cards.
+  - [ ] D9e. Forge scrolls, visualiser, gym and world wiring, split:
+    - [ ] D9e-1. Forge scrolls: tree traversals (iterative in/pre/post, CUR §4 #26) and the other tree templates of CUR §4 that belong here.
+    - [ ] D9e-2. Visualiser: BST insert/delete/rotate (CUR §6 #7) and a traversal stepper.
+    - [ ] D9e-3. Elder Sproutree gym (data + signature mechanic per GDD §5.5) wired to the grove gate door.
+    - [ ] D9e-4. Register the grove map in `WorldCanvas`, warp from the steppes' east trail end, encounters, NPC dialogue, story beat, music.
 - [ ] D10. Heap Highlands (R11)
 - [ ] D11. Mid-game set piece: Team Undefined admin *Segfault* (a debugging gauntlet) and the Team Undefined debugging encounter type (GDD §5.1)
 - [ ] D12. Trie Thicket (R12)
