@@ -37,13 +37,14 @@ export function pierWindows(lo: number, hi: number, target: number): PierWindow[
  * Bisect Sage's tidehouse gate stands in the cliff above it (14,0). The halves not taken are dead-end piers.
  * The tide gauge stands in the shallows at the west end of the first walkway; a sorted sand terrace sits on
  * the beach. Stairs in the south cliff lead back up to Recursion Ruins, and the beach runs off the east edge
- * toward the Sorting Steppes. Uses the bay tileset (game/sprites/bayTiles.ts).
+ * to the Sorting Steppes. Uses the bay tileset (game/sprites/bayTiles.ts).
  *
  * The stairs (2,13) climb back to Recursion Ruins' south-east stairs; both arrivals sit off the stairs' column,
  * so holding "down" through a warp never bounces the player straight back. Wet flats stir wild Structlings. Tidewatcher
  * Nell (the pier as a search, the lo/hi invariant, the overflow-safe midpoint) waits on the flats by the beach
  * and Pier-hand Corin (the Off-By-One story beat, one template per loop, the Counted probes rule) on the last
- * walkway below the gate. The east beach waits for the Sorting Steppes (R9).
+ * walkway below the gate. Both tiles of the east beach (x=23, y=11 and 12) lead to the Sorting
+ * Steppes caravan trail.
  *
  * Legend: s/S sand, b boardwalk, c chart plaque (a probe), f wet flats, w cliff, d deep water, o shallows,
  * g tide gauge, u buoy, r rocks, h reeds, t terrace, L beacon, a stairs, D gate.
@@ -76,7 +77,11 @@ export const BISECT_BAY: MapDef = {
     { id: "tidewatcher-nell", x: 3, y: 11, facing: "down", sprite: "tidewatcher", dialogue: "bay-nell" },
     { id: "pierhand-corin", x: 15, y: 1, facing: "left", sprite: "pierhand", dialogue: "bay-corin" },
   ],
-  warps: [{ x: 2, y: 13, to: "recursion-ruins", tx: 20, ty: 11, facing: "left" }],
+  warps: [
+    { x: 2, y: 13, to: "recursion-ruins", tx: 20, ty: 11, facing: "left" },
+    { x: 23, y: 11, to: "sorting-steppes", tx: 1, ty: 11, facing: "right" },
+    { x: 23, y: 12, to: "sorting-steppes", tx: 1, ty: 11, facing: "right" },
+  ],
   encounterRate: 0.25,
   encounterPool: "bay-flats",
   doors: [{ x: 14, y: 0, href: "/gym/bay/", label: "Entering the Bisect Sage's tidehouse…", tag: "GYM" }],

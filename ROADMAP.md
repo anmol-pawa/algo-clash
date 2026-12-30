@@ -266,7 +266,7 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D7e-3. Interactive-judge harness: a driver mode where the solution calls a judge-provided probe (First Bad Version style), with a probe budget of at most ⌈log₂ n⌉ enforced and reported; then the Sage's interactive problem package.
     - [x] D7e-4. Bisect Sage gym (data + signature mechanic per GDD §5.5) wired to the bay gate door.
     - [x] D7e-5. Register the bay map in `WorldCanvas`, warp from the ruins stairs, encounters, NPC dialogue, story beat, music.
-- [ ] D8. Sorting Steppes (R9), split by the region recipe (merge sort, counting inversions and quickselect already have packages in R7; CUR §3 lists no H for this region):
+- [x] D8. Sorting Steppes (R9), split by the region recipe (merge sort, counting inversions and quickselect already have packages in R7; CUR §3 lists no H for this region):
   - [x] D8a-1. Problems batch 1: Three Herds (Sort Colors, M; in place, `void` signature), Banner Number (Largest Number, custom comparator, M) and Bridge Clash (Meeting Rooms variant that reports the first clash, E).
   - [x] D8a-2. Problems batch 2 (M): Trail Rank (H-Index, counting in O(n)), Parade Order (Custom Sort String; unlisted letters keep their arrival order, so an unstable sort fails) and Corral Call (Relative Sort Array made medium: the rest go by frequency, then by smaller value).
   - [x] D8a-3. Problems batch 3 (M): Dry Stretch (Maximum Gap, buckets, linear time) and Caravan Zigzag (Wiggle Sort II, any valid order, judged by the new `strict-wiggle` property checker, ARCH §2.3).
@@ -278,11 +278,11 @@ Goal: a new player can start a game, walk Mainville, get the starter, take the f
     - [x] D8c-1. Lesson `r9-elementary-sorts` (insertion/selection/bubble sort with invariants, stability, the Ω(n log n) comparison lower bound) and 12 cards; links crate-order, parade-order. Also: card choices are now shuffled on screen.
     - [x] D8c-2. Lesson `r9-fast-sorts` (Lomuto vs Hoare, random pivot and three-way partition, heap sort, counting/radix/bucket sorts) and 12 cards; links three-herds, trail-rank, dry-stretch.
     - [x] D8c-3. Lesson `r9-comparators` (strict weak ordering, multi-level orders, pairwise rules with the exchange argument, sorting as a preprocessing step) and 12 cards; links banner-number, bridge-clash, corral-call, caravan-zigzag.
-  - [ ] D8d. Forge scrolls, visualiser, gym and world wiring, split:
+  - [x] D8d. Forge scrolls, visualiser, gym and world wiring, split:
     - [x] D8d-1. Forge scrolls: Three Pens (one-pass three-way partition, Three Herds, CUR §4 #48) and Better Pair (pairwise comparator, Banner Number, #49), 10 native trace cards. Merge sort (#23) and quickselect (#22) already had scrolls in R7.
     - [x] D8d-2. Visualiser: step-through for every sort (CUR §6): quicksort (Lomuto, Hoare, three-way), heap, counting, radix and bucket sort join the elementary and merge sorts.
     - [x] D8d-3. Cogsorter Automaton gym (data + signature mechanic per GDD §5.5) wired to the steppes gate door.
-    - [ ] D8d-4. Register the steppes map in `WorldCanvas`, warp from Bisect Bay's east beach, encounters, NPC dialogue, story beat, music.
+    - [x] D8d-4. Register the steppes map in `WorldCanvas`, warp from Bisect Bay's east beach, encounters, NPC dialogue, story beat, music.
 - [ ] D9. Treetop Grove (R10)
 - [ ] D10. Heap Highlands (R11)
 - [ ] D11. Mid-game set piece: Team Undefined admin *Segfault* (a debugging gauntlet) and the Team Undefined debugging encounter type (GDD §5.1)

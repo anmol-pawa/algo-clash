@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { parseMap } from "@/lib/overworld/map";
+import { parseWorldMaps } from "@/lib/overworld/registry";
 import { MAINVILLE } from "@/lib/overworld/mainville";
-import { ROUTE_1 } from "@/lib/overworld/route1";
-import { ARRAY_ATOLL } from "@/lib/overworld/atoll";
-import { WINDOW_WOODS } from "@/lib/overworld/woods";
-import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
-import { STACKSPIRE } from "@/lib/overworld/spire";
-import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
-import { RECURSION_RUINS } from "@/lib/overworld/ruins";
-import { BISECT_BAY } from "@/lib/overworld/bay";
 import { STEP_MS, newWorld, playerDrawPos, press, tapTo, tickWorld } from "@/lib/overworld/mover";
 
-const maps = { mainville: parseMap(MAINVILLE), "route-1": parseMap(ROUTE_1), "array-atoll": parseMap(ARRAY_ATOLL), "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE), "chainlink-caves": parseMap(CHAINLINK_CAVES), "recursion-ruins": parseMap(RECURSION_RUINS), "bisect-bay": parseMap(BISECT_BAY) };
+const maps = parseWorldMaps();
 const never = () => 1;
 
 describe("overworld mover", () => {

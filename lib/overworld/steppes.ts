@@ -40,8 +40,11 @@ export function mergeTree(leaves: readonly number[]): MergeJoin[] {
  * bridge the player takes, the walk crosses exactly log2(8) = 3 plates, which is why merge sort touches every
  * element O(log n) times. Uses the steppes tileset (game/sprites/steppesTiles.ts).
  *
- * Tall grass south of the brook will stir wild Structlings; the grass pockets in the mesas are scenery and
- * cannot be reached. The gate leads to the gym (`/gym/steppes/`). Warps, encounters and NPCs are wired in ROADMAP D8d-4.
+ * Tall grass south of the brook stirs wild Structlings; the grass pockets in the mesas are scenery and cannot be
+ * reached. The gate leads to the gym (`/gym/steppes/`). The west end of the trail (0,11) returns to Bisect Bay's
+ * east beach; the east end (23,11) waits for Treetop Grove (R10). Drover Bex (the canyon as a merge sort, the
+ * comparison bound, stability) stands north of the trail near the bay end, and Wagoner Maude (the Iterator
+ * Invalidator story beat, the Stopped comparator rule) by her wagon below the middle bridges.
  *
  * Legend: g/G grass, p trail, m merge plate, h tall grass, w mesa, o brook, b bridge, c cairns, f pennants,
  * y tent, W windmill, v wagon, F campfire, D gate.
@@ -70,6 +73,13 @@ export const SORTING_STEPPES: MapDef = {
     c: "cairns", f: "pennants", y: "tent", W: "windmill", v: "wagon", F: "campfire", D: "door",
   },
   spawn: { x: 1, y: 11, facing: "right" },
+  npcs: [
+    { id: "drover-bex", x: 4, y: 10, facing: "down", sprite: "drover", dialogue: "steppes-bex" },
+    { id: "wagoner-maude", x: 11, y: 10, facing: "down", sprite: "wagoner", dialogue: "steppes-maude" },
+  ],
+  warps: [{ x: 0, y: 11, to: "bisect-bay", tx: 22, ty: 12, facing: "left" }],
+  encounterRate: 0.25,
+  encounterPool: "steppes-grass",
   doors: [{ x: 12, y: 0, href: "/gym/steppes/", label: "Entering the Cogsorter Works…", tag: "GYM" }],
   solid: ["mesa", "brook", "cairns", "pennants", "tent", "windmill", "wagon", "campfire"],
 };

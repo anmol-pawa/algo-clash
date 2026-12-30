@@ -137,6 +137,23 @@ export const PIERHAND: CharacterLook = {
   tuft: true,
 };
 
+/** Sorting Steppes drover: tufted black hair, a rust-red riding jacket over cream, dusty tan trousers. */
+export const DROVER: CharacterLook = {
+  name: "drover",
+  colors: ["#a8683e", "#824c2a", "#2c2430", "#1a1420", "#b8482c", "#86301c", "#f2e6c9", "#cdbd96",
+    "#b0905a", "#86693c", "#4a2e20", "#ffffff", "#141018", "#f0c040", "#c87858", "#5a2020"],
+  tuft: true,
+};
+
+/** Sorting Steppes wagoner: grey hair, reading glasses, a long teal travelling coat with a brass clasp. */
+export const WAGONER: CharacterLook = {
+  name: "wagoner",
+  colors: ["#e2b48c", "#bc8a62", "#b4aeb4", "#86808c", "#2c7470", "#1c504e", "#ecd8a4", "#c4a874",
+    "#5a4060", "#3e2a44", "#4a2e20", "#ffffff", "#141018", "#d8a838", "#e0a088", "#6a2a2a"],
+  coat: true,
+  glasses: true,
+};
+
 export function lookPalette(l: CharacterLook): string[] {
   // index 0 transparent, 1 outline, 2..17 from look
   return ["", "#1a1420", ...l.colors];

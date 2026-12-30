@@ -1,24 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ARRAY_ATOLL } from "@/lib/overworld/atoll";
-import { MAINVILLE } from "@/lib/overworld/mainville";
-import { ROUTE_1 } from "@/lib/overworld/route1";
-import { WINDOW_WOODS } from "@/lib/overworld/woods";
 import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
-import { STACKSPIRE } from "@/lib/overworld/spire";
-import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
-import { RECURSION_RUINS } from "@/lib/overworld/ruins";
-import { BISECT_BAY } from "@/lib/overworld/bay";
-import { parseMap, tileAt } from "@/lib/overworld/map";
+import { tileAt } from "@/lib/overworld/map";
+import { parseWorldMaps } from "@/lib/overworld/registry";
 import { newWorld, tickWorld, STEP_MS } from "@/lib/overworld/mover";
 import { HARBOR_DIALOGUES } from "@/lib/dialogue/harbor";
 import { WORLD_DIALOGUES } from "@/lib/dialogue/world";
 import { validateScript } from "@/lib/dialogue/script";
 import { SONGS } from "@/lib/audio/songs";
 
-const maps = {
-  mainville: parseMap(MAINVILLE), "route-1": parseMap(ROUTE_1), "array-atoll": parseMap(ARRAY_ATOLL),
-  "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE), "chainlink-caves": parseMap(CHAINLINK_CAVES), "recursion-ruins": parseMap(RECURSION_RUINS), "bisect-bay": parseMap(BISECT_BAY),
-};
+const maps = parseWorldMaps();
 
 describe("Hashwood Harbor in the world", () => {
   it("every warp lands on a walkable tile of a known map", () => {

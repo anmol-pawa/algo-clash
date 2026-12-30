@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ARRAY_ATOLL } from "@/lib/overworld/atoll";
-import { MAINVILLE } from "@/lib/overworld/mainville";
-import { ROUTE_1 } from "@/lib/overworld/route1";
-import { WINDOW_WOODS } from "@/lib/overworld/woods";
-import { HASHWOOD_HARBOR } from "@/lib/overworld/harbor";
-import { STACKSPIRE } from "@/lib/overworld/spire";
-import { CHAINLINK_CAVES } from "@/lib/overworld/chain";
-import { RECURSION_RUINS } from "@/lib/overworld/ruins";
 import { BAY_PIER, BISECT_BAY, pierWindows } from "@/lib/overworld/bay";
-import { DELTA, DIRS, ENCOUNTER_TILES, isBlocked, parseMap, tileAt } from "@/lib/overworld/map";
+import { DELTA, DIRS, ENCOUNTER_TILES, isBlocked, tileAt } from "@/lib/overworld/map";
+import { parseWorldMaps } from "@/lib/overworld/registry";
 import { newWorld, tickWorld, STEP_MS } from "@/lib/overworld/mover";
 import { BAY_DIALOGUES } from "@/lib/dialogue/bay";
 import { WORLD_DIALOGUES } from "@/lib/dialogue/world";
@@ -17,11 +10,7 @@ import { SONGS } from "@/lib/audio/songs";
 import { loopSeconds, stepCount } from "@/lib/audio/tracker";
 import { buildCharacter, PIERHAND, TIDEWATCHER } from "@/game/sprites/character";
 
-const maps = {
-  mainville: parseMap(MAINVILLE), "route-1": parseMap(ROUTE_1), "array-atoll": parseMap(ARRAY_ATOLL),
-  "window-woods": parseMap(WINDOW_WOODS), "hashwood-harbor": parseMap(HASHWOOD_HARBOR), stackspire: parseMap(STACKSPIRE),
-  "chainlink-caves": parseMap(CHAINLINK_CAVES), "recursion-ruins": parseMap(RECURSION_RUINS), "bisect-bay": parseMap(BISECT_BAY),
-};
+const maps = parseWorldMaps();
 const bay = maps["bisect-bay"];
 const ruins = maps["recursion-ruins"];
 

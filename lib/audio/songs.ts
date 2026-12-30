@@ -385,5 +385,56 @@ export const BAY_THEME: Song = {
   ],
 };
 
-export const SONGS = { mainville: MAINVILLE_THEME, atoll: ATOLL_THEME, woods: WOODS_THEME, harbor: HARBOR_THEME, spire: SPIRE_THEME, caves: CAVES_THEME, ruins: RUINS_THEME, bay: BAY_THEME, battle: BATTLE_THEME } as const;
+/** The melody of the Sorting Steppes theme before it is sorted: the eight notes of its first bar. */
+export const STEPPES_MOTIF = ["E5", "D5", "G5", "B4", "A5", "G4", "B5", "A4"] as const;
+
+/**
+ * Sorting Steppes: a galloping G-major pentatonic trail song that sorts itself. Bar 1 plays eight notes out of order,
+ * bar 2 has merged them into sorted pairs, bar 3 into sorted fours, and bar 4 climbs all eight in order: a
+ * bottom-up merge sort, one pass per bar, like the canyon (4 bars, 64 steps).
+ */
+export const STEPPES_THEME: Song = {
+  id: "steppes",
+  bpm: 116,
+  stepsPerBeat: 2,
+  channels: [
+    {
+      wave: "square",
+      gain: 0.15,
+      pattern: [
+        "E5 _ D5 _ G5 _ B4 _  A5 _ G4 _ B5 _ A4 _",
+        "D5 _ E5 _ B4 _ G5 _  G4 _ A5 _ A4 _ B5 _",
+        "B4 _ D5 _ E5 _ G5 _  G4 _ A4 _ A5 _ B5 _",
+        "G4 _ A4 _ B4 _ D5 _  E5 _ G5 _ A5 _ B5 _",
+      ].join(" "),
+    },
+    {
+      wave: "triangle",
+      gain: 0.3,
+      pattern: [
+        "G4 - B4 D5 G4 - B4 D5  A4 - D5 F#5 A4 - D5 F#5",
+        "G4 - B4 D5 G4 - B4 D5  E4 - G4 B4 E4 - G4 B4",
+        "E4 - G4 B4 E4 - G4 B4  C4 - E4 G4 C4 - E4 G4",
+        "G4 - B4 D5 G4 - B4 D5  C4 - E4 G4 D4 - F#4 A4",
+      ].join(" "),
+    },
+    {
+      wave: "triangle",
+      gain: 0.8,
+      pattern: [
+        "G2 _ _ - D2 _ G2 _  D2 _ _ - A2 _ D2 _",
+        "G2 _ _ - D2 _ G2 _  E2 _ _ - B2 _ E2 _",
+        "E2 _ _ - B2 _ E2 _  C2 _ _ - G2 _ C2 _",
+        "G2 _ _ - D2 _ G2 _  C2 _ _ - D2 _ _ -",
+      ].join(" "),
+    },
+    {
+      wave: "noise",
+      gain: 0.04,
+      pattern: Array.from({ length: 8 }, () => "A5 - A5 A5 A5 - A5 A5").join(" "),
+    },
+  ],
+};
+
+export const SONGS = { mainville: MAINVILLE_THEME, atoll: ATOLL_THEME, woods: WOODS_THEME, harbor: HARBOR_THEME, spire: SPIRE_THEME, caves: CAVES_THEME, ruins: RUINS_THEME, bay: BAY_THEME, steppes: STEPPES_THEME, battle: BATTLE_THEME } as const;
 export type SongId = keyof typeof SONGS;
