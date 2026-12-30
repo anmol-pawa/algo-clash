@@ -10,7 +10,7 @@ export const meta: ProblemMeta = {
   prerequisites: ["flip-chain", "mirror-twins"],
   parSeconds: 1200,
   complexity: { time: "O(1)", space: "O(k)" },
-  timeLimitMs: 2000,
+  timeLimitMs: 1000,
   testWeights: { basic: 0.2, edge: 0.25, adversarial: 0.2, perf: 0.35 },
   similar: [{ name: "LRU Cache", lcNumber: 146 }],
   spec: {

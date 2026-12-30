@@ -10,7 +10,7 @@ export const meta: ProblemMeta = {
   prerequisites: ["chart-grid", "ferry-ledger"],
   parSeconds: 1500,
   complexity: { time: "O(n log R)", space: "O(1)" },
-  timeLimitMs: 2000,
+  timeLimitMs: 1000,
   testWeights: { basic: 0.2, edge: 0.2, adversarial: 0.25, perf: 0.35 },
   similar: [
     { name: "Kth Smallest Element in a Sorted Matrix", lcNumber: 378 },
