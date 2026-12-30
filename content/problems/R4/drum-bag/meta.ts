@@ -10,7 +10,7 @@ export const meta: ProblemMeta = {
   prerequisites: ["twin-scripts"],
   parSeconds: 900,
   complexity: { time: "O(1)", space: "O(n)" },
-  timeLimitMs: 2000,
+  timeLimitMs: 1000,
   testWeights: { basic: 0.2, edge: 0.2, adversarial: 0.2, perf: 0.4 },
   similar: [{ name: "Insert Delete GetRandom O(1)", lcNumber: 380 }],
   spec: { kind: "design", className: "DrumBag", ctor: [], methods: [{ name: "insert", returns: "bool", params: [{ type: "int", name: "val" }] }, { name: "erase", returns: "bool", params: [{ type: "int", name: "val" }] }, { name: "slot", returns: "int", params: [{ type: "int", name: "i" }] }, { name: "size", returns: "int", params: [] }] },
