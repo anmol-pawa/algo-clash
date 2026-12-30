@@ -20,10 +20,12 @@ const deps: JudgeDeps = {
     return { ok: r.status === 0, wasm: r.status === 0 ? handle : undefined, diagnostics: r.stderr, timings: { compileMs: 1 } };
   },
   async run(wasm, stdin, timeoutMs) {
+    const t0 = performance.now();
     const r = spawnSync(bins.get(wasm)!, [], { input: stdin, encoding: "utf8", timeout: timeoutMs });
+    const wallMs = Math.round(performance.now() - t0);
     if (r.error || r.signal === "SIGTERM") return { status: "TLE", exitCode: -1, stdout: "", stderr: "", wallMs: timeoutMs, detail: "timeout", memPages: 0 };
-    if (r.status !== 0) return { status: "RE", exitCode: r.status ?? -1, stdout: r.stdout, stderr: r.stderr, wallMs: 1, detail: "non-zero exit", memPages: 0 };
-    return { status: "ok", exitCode: 0, stdout: r.stdout, stderr: r.stderr, wallMs: 1, detail: "", memPages: 0 };
+    if (r.status !== 0) return { status: "RE", exitCode: r.status ?? -1, stdout: r.stdout, stderr: r.stderr, wallMs, detail: "non-zero exit", memPages: 0 };
+    return { status: "ok", exitCode: 0, stdout: r.stdout, stderr: r.stderr, wallMs, detail: "", memPages: 0 };
   },
 };
 
@@ -53,6 +55,19 @@ describe("judgeProblem", () => {
     expect(r.verdict).toBe("WA");
     expect(r.failedAt).toBe(1);
     expect(r.outcomes[1]).toMatchObject({ got: "[0,1]", expected: "[1,2]" });
+  });
+  const burn = (ms: string) => `const auto t0 = chrono::steady_clock::now(); while (chrono::steady_clock::now() - t0 < chrono::milliseconds(${ms})) {} for (int i = 0; ; ++i) for (int j = 0; j < i; ++j) if (nums[i] + nums[j] == target) return {j, i};`;
+  it("rejects one slow test although the whole batch fits its larger budget", async () => {
+    // 700 ms on test 1 only: under the batch budget of 1500 ms, over the per-test limit of 500 ms.
+    const r = await judgeProblem(spec, wrap(burn("nums.size() == 3 ? 700 : 0")), tests, { timeLimitMs: 500 }, deps);
+    expect(r.verdict).toBe("TLE");
+    expect(r.failedAt).toBe(1);
+  });
+  it("accepts a batch over one test's limit when every single test is within it", async () => {
+    const r = await judgeProblem(spec, wrap(burn("250")), tests, { timeLimitMs: 600 }, deps);
+    expect(r.verdict).toBe("AC");
+    expect(r.outcomes).toHaveLength(3);
+    expect(r.maxMs).toBeGreaterThanOrEqual(250);
   });
   it("blames the crashing test, not the batch", async () => {
     const r = await judgeProblem(spec, wrap("if (nums.size() == 3) return {nums.at(9)}; return {0, 1};"), tests, opts, deps);
