@@ -10,7 +10,10 @@ export interface JudgeDeps {
 }
 
 export interface JudgeOptions {
-  /** Per-test limit; the batch run gets `timeLimitMs` per test, capped at `batchCapMs`. */
+  /**
+   * Limit for every single test. The batch run may take `timeLimitMs` per test, capped at `batchCapMs`; if an accepted
+   * batch needs more than one test's worth of time, the tests are timed one by one.
+   */
   timeLimitMs: number;
   batchCapMs?: number;
   floatTol?: number;
@@ -53,7 +56,10 @@ function lines(t: TestCase): string[] {
   return t.input.split("\n");
 }
 
-/** Judge `userCode` against `tests`. Runs all tests in one process; on a crash or timeout re-runs them one by one to blame the right test. */
+/**
+ * Judge `userCode` against `tests`. Runs all tests in one process first. On a crash or timeout, or when the batch was
+ * slow enough to hide a test over its limit, re-runs them one by one to blame the right test.
+ */
 export async function judgeProblem(spec: DriverSpec, userCode: string, tests: TestCase[], opts: JudgeOptions, deps: JudgeDeps): Promise<JudgeResult> {
   const source = generateSource(spec, userCode);
   const compiled = await deps.compile(source);
@@ -64,7 +70,16 @@ export async function judgeProblem(spec: DriverSpec, userCode: string, tests: Te
   const oneOpts = { floatTol: opts.floatTol, checker: spec.kind === "function" ? spec.checker : undefined };
   const cap = opts.batchCapMs ?? 20000;
   const batch = await deps.run(wasm, encodeInput(tests.map(lines)), Math.min(cap, opts.timeLimitMs * tests.length));
-  const outcomes: TestOutcome[] = [];
+  let outcomes: TestOutcome[] = [];
+  const oneByOne = async () => {
+    const timed: TestOutcome[] = [];
+    for (const t of tests) {
+      const o = judgeOne(t, await deps.run(wasm, encodeInput([lines(t)]), opts.timeLimitMs), oneOpts);
+      timed.push(o);
+      if (o.verdict !== "AC") break;
+    }
+    return timed;
+  };
   const probes = spec.kind === "interactive" && batch.status === "ok" ? parseProbeUsage(batch.stderr) : undefined;
   if (batch.status === "ok") {
     const outs = batch.stdout.split("\n");
@@ -74,14 +89,12 @@ export async function judgeProblem(spec: DriverSpec, userCode: string, tests: Te
       const missing = outcomes.findIndex((o, i) => o.verdict === "AC" && (outs[i] ?? "") === "" && tests[i].expected.trim() !== "");
       if (missing >= 0) outcomes[missing] = { verdict: "RE", wallMs: each, reason: "The program produced no output for this test." };
     }
+    // A batch within one test's limit proves that every test was. A slower one may hide a single slow test among fast
+    // ones, so measure each test. Wrong answers keep their verdict.
+    if (batch.wallMs > opts.timeLimitMs && outcomes.every((o) => o.verdict === "AC")) outcomes = await oneByOne();
   } else {
     // A crash or timeout kills the whole batch: find which test did it, one process per test.
-    for (const t of tests) {
-      const r = await deps.run(wasm, encodeInput([lines(t)]), opts.timeLimitMs);
-      const o = judgeOne(t, r, oneOpts);
-      outcomes.push(o);
-      if (o.verdict !== "AC") break;
-    }
+    outcomes = await oneByOne();
   }
   return { ...summarise(outcomes), outcomes, compileMs: compiled.timings.compileMs, ...(probes ? { probes } : {}) };
 }

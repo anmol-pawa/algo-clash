@@ -53,6 +53,7 @@ export const gen: GenModule = {
     basic: [["[3,9,20,null,null,15,7]"], ["[1,null,2]"], ["[5]"], ["[1,2,3,4,5]"], (r) => random(r, 12)],
     edge: [["[]"], chain(2, "left"), chain(2, "right"), ["[1,2,null,3,null,4]"]],
     adversarial: [(r) => random(r, 300, 3), chain(200, "left"), chain(200, "right"), ["[1,2,3,4,5,6,7]"]],
-    perf: [chain(10000, "left"), chain(10000, "right"), (r) => random(r, 10000), (r) => random(r, 10000, 4)],
+    // Height stays at 3000 or less: the browser allows about 5000 stack frames (ADR 0001).
+    perf: [chain(3000, "left"), chain(3000, "right"), (r) => random(r, 10000), (r) => random(r, 10000, 12)],
   },
 };

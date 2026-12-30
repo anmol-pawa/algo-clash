@@ -25,4 +25,5 @@ The input shows the tree in level order, with `null` for a missing child, for ex
 ## Constraints
 
 - `0 <= number of nodes <= 10000`
+- The height of the tree is at most `3000`
 - `-1000000000 <= val <= 1000000000`
