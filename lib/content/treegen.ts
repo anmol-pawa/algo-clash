@@ -38,6 +38,7 @@ export function makeTree(r: Rng, n: number, shape: TreeShape, lo: number, hi: nu
     else side = parent.left === null && (parent.right !== null || r.next() < 0.5) ? "left" : parent.right === null ? "right" : "left";
     parent[side] = c;
     nodes.push(c);
+    if (shape !== "random") continue; // only random trees pick from `open`; keeping it up to date is quadratic
     open.push(c);
     if (parent.left && parent.right) open.splice(open.indexOf(parent), 1);
   }

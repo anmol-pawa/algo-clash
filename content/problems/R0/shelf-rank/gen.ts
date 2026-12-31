@@ -28,6 +28,8 @@ export const gen: GenModule = {
       (r) => { const s = sorted(r.ints(100000, -BIG, BIG)); return t(s, r.ints(100000, -BIG, BIG)); },
       (r) => { const s = sorted(r.ints(100000, 0, 50)); return t(s, mixedQueries(r, s, 100000, -1, 51)); },
       (r) => t(Array(100000).fill(BIG), r.ints(100000, BIG - 1, BIG)),
+      // The full size with one-digit values (a small file): copying the shelves for every query moves 160 GB.
+      (r) => t(sorted(r.ints(200000, 0, 9)), r.ints(200000, 0, 9)),
     ],
   },
 };

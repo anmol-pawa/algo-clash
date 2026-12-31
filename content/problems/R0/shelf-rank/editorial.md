@@ -2,7 +2,7 @@
 A large array that never changes, a long list of queries about it, and a "sorted" promise in the constraints. Sorted data plus many lookups means binary search; many calls on a big container means you must not copy it.
 
 ## Brute force
-For each query, scan all shelves and count the lower ones. That is O(n * m) = 10^10 steps at the limits, far too slow, but it makes a trustworthy checker on small inputs.
+For each query, scan all shelves and count the lower ones. That is O(n * m) = 4 * 10^10 steps at the limits, far too slow, but it makes a trustworthy checker on small inputs.
 
 ## Key insight
 Strictly lower than `h` is exactly the elements before the first element that is `>= h`. That position is what `lower_bound` finds, in O(log n). The second lesson is about calls: a helper declared `int f(vector<int> v, int h)` copies the vector every time it is called, so an O(log n) search silently becomes O(n) per query and the program times out even though the algorithm is right.

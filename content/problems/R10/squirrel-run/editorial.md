@@ -2,7 +2,7 @@
 "Longest path between any two nodes" together with "does not have to pass through the root" means every node is a possible turning point. The value at a node depends only on facts about its two subtrees, which points to a **bottom-up** (post-order) traversal.
 
 ## Brute force
-For each node, compute the height of its left and right subtree from scratch and add them up. A node is measured again by each of its ancestors, so the cost is O(n * h): about n log n on a balanced tree, but about 760 million steps on a stem of 2900 nodes that carries a crown of 262143.
+For each node, compute the height of its left and right subtree from scratch and add them up. A node is measured again by each of its ancestors, so the cost is O(n * h): about n log n on a balanced tree, but about 3 billion steps on a stem of 2900 nodes that carries a crown of 1048575.
 
 ## Key insight
 A course has exactly one highest node. For a fixed highest node the best course has `height(left) + height(right)` branches. A single post-order pass that returns heights can evaluate this sum at every node along the way.

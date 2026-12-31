@@ -26,6 +26,21 @@ const session = (r: Rng, n: number, keyMax: number, valMax: number, collide = 0)
   return enc(calls);
 };
 
+/**
+ * `lockers` distinct keys that all share a residue mod 8, then `asks` questions that mostly name absent keys of the
+ * same residue: a table that never grows walks one chain of `lockers` entries for each of them.
+ */
+const oneChain = (r: Rng, lockers: number, asks: number): string[] => {
+  const calls: Call[] = [E("LockerBoard")];
+  for (let i = 0; i < lockers; ++i) calls.push(E("put", i * 8, r.int(0, 9)));
+  for (let i = 0; i < asks; ++i) {
+    const k = (r.next() < 0.8 ? r.int(lockers, 2 * lockers) : r.int(0, lockers - 1)) * 8;
+    calls.push(r.next() < 0.9 ? E("get", k) : E("remove", k));
+  }
+  calls.push(E("count"));
+  return enc(calls);
+};
+
 export const gen: GenModule = {
   small: (r) => session(r, r.int(1, 14), r.int(0, 6), r.int(0, 5)),
   groups: {
@@ -46,7 +61,7 @@ export const gen: GenModule = {
       (r) => session(r, 199999, 1000000000, 1000000000),
       // All keys are multiples of 1031 * 8: any fixed-size table with a small bucket count collapses into one chain.
       (r) => session(r, 199999, 1000000000, 1000000000, 8248),
-      (r) => session(r, 199999, 100000, 1000000000, 8),
+      (r) => oneChain(r, 100000, 99998),
     ],
   },
 };

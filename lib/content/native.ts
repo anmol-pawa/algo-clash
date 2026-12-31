@@ -50,6 +50,25 @@ export function runNative(bin: string, tests: string[][], timeoutMs: number): Ru
   return { status: "ok", outputs: lines, wallMs, detail: "" };
 }
 
+export interface SingleRun extends RunResult {
+  /** Index of the test this run belongs to (-1 without tests). */
+  test: number;
+}
+
+/**
+ * Run every test in its own process with `timeoutMs` for each, as the browser judge does, and return the slowest run.
+ * Stops at the first timeout or crash. The last tests (the perf group) go first, so a slow solution is caught early.
+ */
+export function slowestTest(bin: string, tests: string[][], timeoutMs: number): SingleRun {
+  let worst: SingleRun = { status: "ok", outputs: [], wallMs: 0, detail: "", test: -1 };
+  for (let i = tests.length - 1; i >= 0; --i) {
+    const r = runNative(bin, [tests[i]], timeoutMs);
+    if (r.status !== "ok") return { ...r, test: i };
+    if (r.wallMs >= worst.wallMs) worst = { ...r, test: i };
+  }
+  return worst;
+}
+
 /** Generator contract for `gen.ts`: each test is one stdin line per parameter. */
 export interface GenModule {
   /** Random small case for stress tests against the brute force. */

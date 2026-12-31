@@ -49,9 +49,9 @@ export const gen: GenModule = {
       (r: Rng) => q(expr(r, 14, 9, "+-*")),
     ],
     perf: [
-      // 18 numbers: 17 operators and Catalan(17) = 129,644,790 bracketings.
-      (r: Rng) => q(expr(r, 18, 9, "-*")),
-      (r: Rng) => q(expr(r, 18, 9, "+-*")),
+      // 20 numbers: 19 operators and Catalan(19) = 1,767,263,190 bracketings; recursion without a memo makes 3^19 calls.
+      (r: Rng) => q(expr(r, 20, 5, "-*")),
+      (r: Rng) => q(expr(r, 20, 5, "+-*")),
       (r: Rng) => q(expr(r, 18, 99, "-*")),
       (r: Rng) => q(expr(r, 18, 3, "-*")),
       (r: Rng) => q(expr(r, 17, 9, "*-+")),

@@ -22,7 +22,7 @@ export const gen: GenModule = {
       (r) => mk(r, 300, "complete", 0),
     ],
     perf: [
-      (r) => lit(makeStemTree(r, 2900, 262143, "left", 0, 9), 1),
+      (r) => lit(makeStemTree(r, 2900, 1048575, "left", 0, 9), 1),
       (r) => lit(makeStemTree(r, 2900, 262143, "zigzag", 0, 9), 0),
       (r) => lit(makeStemTree(r, 2900, 8191, "right", 0, 9), 1000),
       (r) => mk(r, 65000, "complete", 0),

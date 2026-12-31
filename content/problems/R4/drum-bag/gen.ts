@@ -78,7 +78,8 @@ export const gen: GenModule = {
     perf: [
       (r) => bigSession(r, 199999, 1000000000, 0.6, 0.15),
       (r) => bigSession(r, 199999, 100000, 0.5, 0.3),
-      (r) => bigSession(r, 199999, 1000000000, 0.75, 0.05),
+      // Almost only new tickets: searching the row for each one costs about 2 * 10^10 steps.
+      (r) => bigSession(r, 199999, 1000000000, 0.97, 0.01),
     ],
   },
 };

@@ -28,7 +28,7 @@ export const gen: GenModule = {
       (r) => lit(makeStemTree(r, 20, 127, "left", 0, 9)),
     ],
     perf: [
-      (r) => lit(makeStemTree(r, 2900, 262143, "left", 0, 9)),
+      (r) => lit(makeStemTree(r, 2900, 1048575, "left", 0, 9)),
       (r) => lit(makeStemTree(r, 2900, 262143, "zigzag", 0, 9)),
       (r) => lit(lowFork(r, 1000, 1900)),
     ],

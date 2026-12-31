@@ -59,6 +59,8 @@ export const gen: GenModule = {
     perf: [
       [q(rep("2[a]", 25000))],
       [q(rep("1[ab]", 20000))],
+      // 50000 nested groups around a long body: rebuilding the string for each group is quadratic.
+      [q(rep("1[", 50000) + rep("x", 50000) + rep("]", 50000))],
       [q(rep("1[", 16000) + rep("x", 50000) + rep("]", 16000))],
       [q("300[" + rep("a", 300) + "]")],
       [q("30[10[10[xyz]]]")],
