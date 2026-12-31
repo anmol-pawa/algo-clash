@@ -27,7 +27,7 @@ export function friendlyRuntimeReason(detail: string, stderr: string): string {
   const text = `${detail}\n${stderr}`.toLowerCase();
   if (text.includes("stack overflow") || text.includes("call stack")) return "Stack overflow: your recursion is too deep or never stops.";
   if (text.includes("out of bounds") || text.includes("memory access")) return "Out-of-bounds access: an index or iterator went outside its container.";
-  if (text.includes("unreachable") || text.includes("abort") || text.includes("assert")) return "The program aborted (an assertion failed, or something like .at()/pop on an empty container).";
+  if (text.includes("unreachable") || text.includes("abort") || text.includes("assert")) return "The program aborted: a null pointer was used, an assertion failed, or something like .at()/pop ran on an empty container.";
   if (text.includes("divide") || text.includes("division")) return "Division by zero.";
   if (text.includes("memory") && text.includes("grow")) return "Out of memory.";
   return "Runtime error: the program crashed. Check indices, null pointers and empty containers.";

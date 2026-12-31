@@ -13,7 +13,7 @@ const bad = `class Solution {
 public:
   int foldLedger(string ledger) { int i = 0; return expr(ledger, i); }
 };`;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 let failed = false;
 const fail = (m) => { console.error("FAIL", m); failed = true; };
 for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["iphone", devices["iPhone 14"]]]) {

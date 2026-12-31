@@ -8,7 +8,7 @@ const shots = process.env.SHOT_DIR;
 const answers = [...readFileSync("content/gyms/r4.ts", "utf8").matchAll(/answer: "((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\"/g, '"'));
 const sol = (id) => readFileSync(`content/problems/R4/${id}/solution.cpp`, "utf8");
 const bad = readFileSync("content/problems/R4/longest-echo/wrong/overflow-hash-no-verify.cpp", "utf8");
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 let failed = false;
 const fail = (m) => { console.error("FAIL", m); failed = true; };
 for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["iphone", devices["iPhone 14"]]]) {

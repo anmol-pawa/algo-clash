@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 const base = process.argv[2] ?? "http://localhost:3000";
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 let failed = false;
 for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["iphone", devices["iPhone 14"]]]) {
   const ctx = await browser.newContext(opts);

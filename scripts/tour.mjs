@@ -5,7 +5,7 @@ const { chromium, devices } = require("playwright");
 const base = process.argv[2] ?? "http://localhost:3000";
 const dir = process.env.SHOT_DIR ?? ".";
 const routes = ["", "play", "learn", "forge", "gym", "dev/lesson", "dev/cards", "dev/problem", "dev/sprites"];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 let bad = 0;
 for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["iphone", devices["iPhone 14"]]]) {
   const ctx = await browser.newContext(opts);

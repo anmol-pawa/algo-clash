@@ -25,17 +25,26 @@ export default function DevProblem() {
   const [error, setError] = useState("");
   useEffect(() => {
     let alive = true;
-    const id = new URLSearchParams(window.location.search).get("id") ?? DEFAULT_ID;
     const load = async () => {
+      const id = new URLSearchParams(window.location.search).get("id") ?? DEFAULT_ID;
       if (!Object.hasOwn(problemCatalog, id)) throw new Error(`Unknown problem "${id}"`);
       const kit = problemCatalog[id];
       const tests = await kit.loadTests();
       if (alive) setLoaded({ kit, tests });
     };
+    const open = () => {
+      setLoaded(null);
+      load().catch((e) => alive && setError(String(e)));
+    };
+    // `scripts/audit-judge.mjs` changes the id through the history, which keeps the loaded compiler.
+    window.addEventListener("popstate", open);
     load().catch((e) => alive && setError(String(e)));
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+      window.removeEventListener("popstate", open);
+    };
   }, []);
-  return loaded ? <Playground kit={loaded.kit} allTests={loaded.tests} /> : <main className="p-3"><p role="status">{error || "Loading the problem…"}</p></main>;
+  return loaded ? <Playground key={loaded.kit.meta.id} kit={loaded.kit} allTests={loaded.tests} /> : <main className="p-3"><p role="status">{error || "Loading the problem…"}</p></main>;
 }
 
 /** Statement + editor + Run (visible tests) / Submit (all hidden tests). */

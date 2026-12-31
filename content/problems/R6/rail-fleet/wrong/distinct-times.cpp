@@ -6,7 +6,7 @@ public:
         for (size_t i = 0; i < start.size(); ++i) {
             const long long d = depot - start[i];
             const long long v = speed[i];
-            const long long g = __gcd(d, v);
+            const long long g = gcd(d, v);
             times.insert({d / g, v / g});
         }
         return static_cast<int>(times.size());

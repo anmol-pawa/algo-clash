@@ -18,7 +18,7 @@ public:
     return nodes.empty() ? nullptr : nodes[0];
   }
 };`;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 let failed = false;
 const fail = (m) => { console.error("FAIL", m); failed = true; };
 for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["iphone", devices["iPhone 14"]]]) {
