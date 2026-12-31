@@ -15,5 +15,5 @@ Given the string `expression`, return a two-element array `[smallest, largest]`:
 ## Constraints
 
 - `expression` consists of digits and the characters `+`, `-` and `*`, with no spaces.
-- It holds between 1 and 18 numbers, each a non-negative integer from `0` to `99` written without leading zeros, with exactly one operator between neighbours (no unary minus).
+- It holds between 1 and 20 numbers, each a non-negative integer from `0` to `99` written without leading zeros, with exactly one operator between neighbours (no unary minus).
 - If the numbers are `x1, ..., xn`, then `(x1 + 1) * ... * (xn + 1) <= 10^18`. This guarantees that every value of every sub-expression fits in a signed 64-bit integer.

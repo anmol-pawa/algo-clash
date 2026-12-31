@@ -13,7 +13,7 @@ Given the shortened `banner`, return the full banner.
 
 ## Constraints
 
-- `0 <= banner.length() <= 100000`
+- `0 <= banner.length() <= 200000`
 - `banner` contains lowercase letters, digits, `[` and `]`. Every `[` has exactly one digit string directly before it (a count from `1` to `300`, no leading zeros) and exactly one matching `]`.
 - Digits never appear except as a count in front of `[`.
-- The full banner has at most `100000` characters.
+- The full banner has at most `200000` characters.

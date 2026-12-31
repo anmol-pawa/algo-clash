@@ -2,7 +2,7 @@
 The condition at a node compares facts about its two subtrees, and the question covers **all** nodes. Whenever a node's test needs something its children can compute, let the children report it: a bottom-up traversal.
 
 ## Brute force
-Visit each node, compute the height of both subtrees with a separate function, and compare. Each node is measured once for every ancestor it has, which is O(n * h). On a balanced tree this is a harmless n log n. On a stem of 2900 nodes with a crown of 262143 nodes it is about 760 million steps, nearly all of them repeats.
+Visit each node, compute the height of both subtrees with a separate function, and compare. Each node is measured once for every ancestor it has, which is O(n * h). On a balanced tree this is a harmless n log n. On a stem of 2900 nodes with a crown of 1048575 nodes it is about 3 billion steps, nearly all of them repeats.
 
 ## Key insight
 The height function already visits every node and holds both child heights at the moment it combines them. Put the test at that spot, and counting costs nothing extra.

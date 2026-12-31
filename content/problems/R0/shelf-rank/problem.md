@@ -12,6 +12,6 @@ Given the sorted `shelves` and a list of `queries`, return an array where entry 
 
 ## Constraints
 
-- `0 <= shelves.size() <= 100000`, sorted in non-decreasing order
-- `0 <= queries.size() <= 100000`
+- `0 <= shelves.size() <= 200000`, sorted in non-decreasing order
+- `0 <= queries.size() <= 200000`
 - `-1000000000 <= shelves[i], queries[j] <= 1000000000`

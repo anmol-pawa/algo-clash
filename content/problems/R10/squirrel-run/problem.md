@@ -21,6 +21,6 @@ struct TreeNode {
 
 ## Constraints
 
-- `1 <=` number of nodes `<= 270000`
+- `1 <=` number of nodes `<= 1100000`
 - The height of the tree is at most `3000`
 - `-100 <= val <= 100`
