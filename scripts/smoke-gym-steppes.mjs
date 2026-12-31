@@ -18,7 +18,7 @@ public:
     return longest;
   }
 };`;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 let failed = false;
 const fail = (m) => { console.error("FAIL", m); failed = true; };
 for (const [name, opts] of [["desktop", { viewport: { width: 1280, height: 800 } }], ["iphone", devices["iPhone 14"]]].filter(([n]) => !process.env.DEVICE || n === process.env.DEVICE)) {

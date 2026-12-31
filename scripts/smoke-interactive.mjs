@@ -9,7 +9,7 @@ const dir = "content/problems/R8/first-flood";
 const CASES = [["solution.cpp", /verdict AC[\s\S]*probes 31\/31/], ["wrong/closed-range-extra-probe.cpp", /verdict WA failedAt=1[\s\S]*probe budget exceeded: more than 2 calls/], ["wrong/overflow-mid.cpp", /verdict WA failedAt=3[\s\S]*outside the allowed range/]];
 let failed = false;
 for (const [name, ctx] of [["desktop", { viewport: { width: 1280, height: 900 } }], ["iphone14", devices["iPhone 14"]]]) {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: "chromium" });
   const page = await (await browser.newContext(ctx)).newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));

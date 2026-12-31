@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 const base = process.argv[2] ?? "http://localhost:3000";
 const dir = process.env.SHOT_DIR ?? ".";
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 let bad = 0;
 const step = async (page, k) => { await page.keyboard.down(k); await page.waitForTimeout(80); await page.keyboard.up(k); await page.waitForTimeout(450); };
 const text = (page) => page.locator("body").innerText();

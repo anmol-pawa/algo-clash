@@ -9,7 +9,7 @@ const { chromium, devices } = require(require.resolve("playwright", { paths: [pr
 const [base, ...paths] = process.argv.slice(2);
 if (!base || paths.length === 0) throw new Error("usage: smoke-problem.mjs <baseUrl> <region/problem-id>...");
 const sizes = [["desktop", { viewport: { width: 1280, height: 800 }, permissions: ["clipboard-read", "clipboard-write"] }], ["iphone", devices["iPhone 14"]]];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 const results = await Promise.all(sizes.map(async ([name, opts]) => {
   let ok = true;
   const ctx = await browser.newContext(opts);

@@ -15,7 +15,7 @@ const CASES = [[GOOD, /verdict AC/], [BAD, /verdict WA/], [BROKEN, /verdict CE[\
 let failed = false;
 
 for (const [name, ctx] of [["desktop", {}], ["iphone14", devices["iPhone 14"]]]) {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: "chromium" });
   const page = await (await browser.newContext(ctx)).newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));

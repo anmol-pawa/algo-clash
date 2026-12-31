@@ -4,7 +4,7 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
 const base = process.argv[2] ?? "http://localhost:3000";
 const shots = process.env.SHOT_DIR;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chromium" });
 let failed = false;
 const fail = (m) => { console.error("FAIL", m); failed = true; };
 const SOLVED = ["#include <iostream>", "#include <vector>", "int main() {", "    std::vector<int> v = {4, 8, 15, 16};", "    long long sum = 0;", "    for (int x : v) sum += x;", '    std::cout << sum << "\\n";', "}"];

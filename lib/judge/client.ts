@@ -29,8 +29,10 @@ function compileWorker(): Worker {
 /**
  * `-fwrapv`: signed overflow wraps instead of being undefined. Without it clang -O2 can optimise an
  * overflowing `(lo + hi) / 2` into the right answer and accept code that g++ (content:verify) rejects.
+ * `-fsanitize=null`: address 0 is readable memory in WebAssembly, so without the check a missing null test reads zeros
+ * and can even be accepted. With `-fsanitize-trap` a null dereference traps and needs no runtime library.
  */
-export const JUDGE_FLAGS: readonly string[] = ["-O2", "-fwrapv"];
+export const JUDGE_FLAGS: readonly string[] = ["-O2", "-fwrapv", "-fsanitize=null", "-fsanitize-trap=null"];
 
 export function compileCpp(source: string, flags: readonly string[] = JUDGE_FLAGS): Promise<CompileResult> {
   const w = compileWorker();
