@@ -12,7 +12,7 @@ Return that largest total. You must pick at least one day, so if every day is a 
 
 ## Constraints
 
-- `1 <= gains.size() <= 100000`
+- `1 <= gains.size() <= 200000`
 - `-1000000000 <= gains[i] <= 1000000000`
 
 The total can exceed the range of a 32-bit integer. Aim for O(n) time.

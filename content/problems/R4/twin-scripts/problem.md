@@ -12,5 +12,5 @@ Given strings `a` and `b` of equal length, return `true` if they are twins.
 
 ## Constraints
 
-- `0 <= a.length() == b.length() <= 100000`
+- `0 <= a.length() == b.length() <= 200000`
 - Both strings contain only lowercase letters and digits.

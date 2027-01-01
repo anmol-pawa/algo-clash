@@ -53,7 +53,7 @@ export const gen: GenModule = {
         const ids = distinct(r, 100000, BIG);
         return one(r.shuffle(ids), r.shuffle(ids).slice(0, 50000));
       },
-      (r: Rng) => one(r.ints(100000, 0, 30000), distinct(r, 100000, BIG)),
+      (r: Rng) => one(r.ints(200000, 0, 9), distinct(r, 100000, BIG)),
       (r: Rng) => one(r.ints(100000, 0, 50000), [BIG]),
     ],
   },

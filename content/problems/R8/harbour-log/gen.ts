@@ -84,7 +84,7 @@ export const gen: GenModule = {
       (r) => session(r, 500, 200, 5, 10, 0.7),
     ],
     perf: [
-      (r) => longHistoryEarlyQuestions(r, 60000, 60000),
+      (r) => longHistoryEarlyQuestions(r, 80000, 90000),
       (r) => session(r, 120000, 1000, 500, 8000, 0.5),
       (r) => session(r, 120000, 30000, 2000, 8000, 0.6),
     ],

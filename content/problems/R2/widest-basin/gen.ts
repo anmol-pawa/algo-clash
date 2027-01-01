@@ -17,7 +17,7 @@ export const gen: GenModule = {
     ],
     perf: [
       (r) => t(r.ints(100000, 0, 100000)),
-      t(Array(100000).fill(100000)),
+      t(Array(200000).fill(9)),
       t(Array.from({ length: 100000 }, (_, i) => 100000 - i)),
       (r) => t([100000, ...r.ints(99998, 0, 1000), 100000]),
       t(Array.from({ length: 100000 }, (_, i) => i + 1)),

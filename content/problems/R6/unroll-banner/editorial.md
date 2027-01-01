@@ -14,7 +14,7 @@ State: `out`, `count` (digits seen since the last bracket) and a stack of `(star
 `vector<pair<size_t, int>>` is the stack; storing an index instead of a saved string means entering a bracket copies nothing, and a group with count 1 costs only the body copy. Convert digits with `isdigit` on an `unsigned char` and accumulate in an `int` (counts are at most 300). Reset `count` after `[`, otherwise the next group inherits it. Take `body` as a copy before appending (and only when the count is above 1, so a count of 1 costs nothing): appending a string to itself is a bug waiting to happen.
 
 ## Common bugs
-Reading only one digit of the count; not saving the outer text (the result loses everything before the first bracket); repeating the text before the bracket together with the body; forgetting to reset the count; using recursion without care for 50000-deep nesting (stack overflow), which is a good reason to prefer the explicit stack.
+Reading only one digit of the count; not saving the outer text (the result loses everything before the first bracket); repeating the text before the bracket together with the body; forgetting to reset the count; using recursion without care for 75000-deep nesting (stack overflow), which is a good reason to prefer the explicit stack.
 
 ## Follow-ups
 Do it with recursive descent and discuss the depth limit. Return the length of the unrolled banner without building it (then the stack holds lengths and a count, and the limit on output length no longer matters, but use `long long`). Support a letter with no count meaning once, as it does here, plus uppercase letters.

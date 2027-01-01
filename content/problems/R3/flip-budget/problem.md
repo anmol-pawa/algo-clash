@@ -12,6 +12,6 @@ After the flips, what is the length of the longest run of consecutive lamps that
 
 ## Constraints
 
-- `0 <= lamps.size() <= 100000`
+- `0 <= lamps.size() <= 200000`
 - `lamps[i]` is `0` or `1`.
-- `0 <= budget <= 100000`
+- `0 <= budget <= 200000`

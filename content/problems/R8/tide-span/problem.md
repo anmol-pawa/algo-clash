@@ -14,6 +14,6 @@ The log is long and the questions are many, and a single reading can repeat for 
 
 ## Constraints
 
-- `0 <= readings.size() <= 100000`, sorted in non-decreasing order
+- `0 <= readings.size() <= 200000`, sorted in non-decreasing order
 - `0 <= queries.size() <= 100000`
 - `-10^9 <= readings[i], queries[j] <= 10^9`

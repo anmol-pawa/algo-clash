@@ -2,7 +2,7 @@
 Lots of "add a value to every cell in a range" updates, and the question is only about the array after all of them. When queries and updates are not interleaved, the difference array is the tool.
 
 ## Brute force
-For each job, loop from `l` to `r` and add `v`. O(lanes * jobs) = 10^10 in the worst case, which times out.
+For each job, loop from `l` to `r` and add `v`. O(lanes * jobs) = 2 * 10^10 in the worst case, which times out.
 
 ## Key insight
 Store differences instead of values: `delta[i] = level[i] - level[i-1]`. A range add changes only two differences: `+v` at `l` (the level jumps up) and `-v` at `r + 1` (it jumps back). Recovering levels is a prefix sum over `delta`, which is the inverse of taking differences.

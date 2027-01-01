@@ -12,7 +12,7 @@ Return the largest capacity you can get. If there are fewer than two posts, the 
 
 ## Constraints
 
-- `0 <= heights.size() <= 100000`
+- `0 <= heights.size() <= 200000`
 - `0 <= heights[i] <= 100000`
 
 Note that the answer can exceed the range of a 32-bit integer. Aim for O(n) time.

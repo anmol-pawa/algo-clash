@@ -12,7 +12,7 @@ Given `coins` and a list of `queries`, where each query is a pair `[l, r]`, retu
 
 ## Constraints
 
-- `1 <= coins.size() <= 100000`
+- `1 <= coins.size() <= 200000`
 - `-1000000000 <= coins[i] <= 1000000000`
 - `0 <= queries.size() <= 100000`
 - `0 <= l <= r < coins.size()` for every query

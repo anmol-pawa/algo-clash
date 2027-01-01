@@ -24,7 +24,7 @@ export const gen: GenModule = {
     perf: [
       // few colours and k above the colour count: every start extends to the end
       (r) => t(beads(r, 100000, 3), 3),
-      t(Array(100000).fill(9), 1),
+      t(Array(200000).fill(9), 1),
       (r) => t(beads(r, 100000, 100000), 1000),
       (r) => t(beads(r, 100000, 50), 25),
       // k = 1 on a few long runs: huge exact counts

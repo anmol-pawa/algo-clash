@@ -12,6 +12,6 @@ Return the largest floor area you can get from any stretch of consecutive walls.
 
 ## Constraints
 
-- `0 <= heights.length <= 100000`
+- `0 <= heights.length <= 200000`
 - `0 <= heights[i] <= 10^9`
 - The answer can exceed 32 bits.

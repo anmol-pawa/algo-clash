@@ -16,7 +16,7 @@ Use `O(1)` extra memory: do not copy the grid.
 
 ## Constraints
 
-- `1 <= n <= 1000`; the grid is `n x n`
+- `1 <= n <= 1200`; the grid is `n x n`
 - every row and every column is non-decreasing
 - `-10^9 <= grid[r][c] <= 10^9`
 - `1 <= k <= n * n`

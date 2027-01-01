@@ -17,7 +17,7 @@ A herd always enters together. Return the brand numbers in the order the animals
 
 ## Constraints
 
-- `1 <= brands.size() <= 100000`
+- `1 <= brands.size() <= 200000`
 - `1 <= called.size() <= 100000`
 - `0 <= brands[i], called[i] <= 10^9`
 - the values in `called` are distinct

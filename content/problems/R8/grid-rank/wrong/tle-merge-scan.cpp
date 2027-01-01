@@ -1,5 +1,5 @@
 // Merges the n sorted rows by scanning every row's front for the smallest, k times.
-// Correct, but O(k * n): about 10^9 steps for n = 1000 and k near n * n.
+// Correct, but O(k * n): about 1.7 * 10^9 steps for n = 1200 and k near n * n.
 class Solution {
 public:
     int gridRank(const vector<vector<int>>& grid, int k) {

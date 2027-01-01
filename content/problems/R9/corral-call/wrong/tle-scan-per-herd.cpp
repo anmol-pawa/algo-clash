@@ -1,4 +1,4 @@
-// Correct, but scans every animal again for each called brand: 10^10 steps at full size.
+// Correct, but scans every animal again for each called brand: 2 * 10^10 steps at full size.
 class Solution {
 public:
     vector<int> corralCall(const vector<int>& brands, const vector<int>& called) {

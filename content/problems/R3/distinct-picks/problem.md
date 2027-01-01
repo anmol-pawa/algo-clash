@@ -12,7 +12,7 @@ Count the k-coloured stretches. Two stretches are different when they start or e
 
 ## Constraints
 
-- `0 <= beads.size() <= 100000`
+- `0 <= beads.size() <= 200000`
 - `1 <= beads[i] <= 100000`
 - `1 <= k <= 100000`
 - The answer can exceed the range of a 32-bit integer.

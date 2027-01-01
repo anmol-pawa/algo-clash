@@ -12,7 +12,7 @@ Given the list `nums`, return how many **distinct** balanced trios exist. Two tr
 
 ## Constraints
 
-- `0 <= nums.size() <= 3000`
+- `0 <= nums.size() <= 4000`
 - `-100000 <= nums[i] <= 100000`
 
 A cubic scan over all trios is too slow; aim for O(n^2).

@@ -15,5 +15,5 @@ Return the rocks that remain after all collisions, in their original left-to-rig
 
 ## Constraints
 
-- `0 <= rocks.length <= 100000`
+- `0 <= rocks.length <= 200000`
 - `1 <= abs(rocks[i]) <= 1000000000`

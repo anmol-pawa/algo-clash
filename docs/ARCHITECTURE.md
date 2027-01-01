@@ -59,7 +59,7 @@ Never fall back to a C++ *interpreter* that lacks real STL semantics; it would t
 1. Compiles `solution.cpp`, `brute.cpp` and `wrong/*.cpp` with `g++ -std=c++20 -O2 -Wall` using the same harness.
 2. Regenerates `tests.json` from `gen.ts` (seeded) with outputs from the reference. Generated files are committed, and the test fails if they're stale.
 3. Stress-tests reference vs brute on 200 random small cases.
-4. Asserts every `wrong/*.cpp` fails at least one hidden test (WA, or TLE beyond the safety-factored limit).
+4. Asserts every `wrong/*.cpp` fails at least one hidden test (WA, or TLE beyond the safety-factored limit). A solution with `tle` in its name must also agree with the reference on the small cases, so that it is rejected for its speed and not for a bug.
 5. Validates `meta.ts` (patterns exist in the taxonomy, prerequisites exist, par time is set) and markdown structure (editorial sections present).
 
 CI installs g++ (present on `ubuntu-latest`). Native compile results are cached by content hash in `.cache/` (gitignored) so the suite stays fast. On a cold cache, split the run across processes with `CONTENT_SHARD=1/3`, `2/3`, `3/3` (each shard verifies its own packages; together they cover all of them).

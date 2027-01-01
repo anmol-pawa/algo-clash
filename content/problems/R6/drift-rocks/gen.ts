@@ -37,7 +37,8 @@ export const gen: GenModule = {
     ],
     perf: [
       [arr([...range(50000, (i) => i + 1), ...range(50000, (i) => -(i + 50001))])],
-      [arr([...range(99999, (i) => 99999 - i), -100000])],
+      // One big left-mover breaks everything: a rescan from the front costs O(n) per collision.
+      [arr([...range(199999, () => 7), -8])],
       [arr([...range(50000, () => -1), ...range(50000, () => 1)])],
       (r) => [arr(signed(r, 100000, 1000000000))],
       (r) => [arr(signed(r, 100000, 3, 0.55))],

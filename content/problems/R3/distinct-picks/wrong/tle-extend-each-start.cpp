@@ -6,12 +6,13 @@ public:
         long long total = 0;
         for (int i = 0; i < n; ++i) {  // correct but O(n^2): extends from every start
             int kinds = 0;
-            for (int j = i; j < n; ++j) {
+            int j = i;
+            for (; j < n; ++j) {
                 if (!seen[beads[j]]) { seen[beads[j]] = 1; ++kinds; }
                 if (kinds > k) break;
                 if (kinds == k) ++total;
             }
-            for (int j = i; j < n && seen[beads[j]]; ++j) seen[beads[j]] = 0;
+            for (int c = i; c < min(j + 1, n); ++c) seen[beads[c]] = 0;  // clear every colour of this walk
         }
         return total;
     }

@@ -27,8 +27,10 @@ export const gen: GenModule = {
     perf: [
       (r: Rng) => one(r.ints(100000, -1e9, 1e9)),
       (r: Rng) => one(asc(r.ints(100000, -1e9, 1e9))),
-      (r: Rng) => one(asc(r.ints(100000, -1e9, 1e9)).reverse()),
-      (r: Rng) => one(new Array<number>(100000).fill(r.int(-1e9, 1e9))),
+      // Ten falling steps: insertion sort shifts almost every earlier element, and the file stays small.
+      one(Array.from({ length: 200000 }, (_, i) => 9 - Math.floor(i / 20000))),
+      // All equal: a first-element pivot splits off one element at a time.
+      one(new Array<number>(200000).fill(5)),
       (r: Rng) => one(r.ints(100000, -3, 3)),
     ],
   },

@@ -13,5 +13,5 @@ Given the array `shards`, return it sorted in non-decreasing order. Write the so
 
 ## Constraints
 
-- `1 <= shards.length <= 100000`
+- `1 <= shards.length <= 200000`
 - `-10^9 <= shards[i] <= 10^9`

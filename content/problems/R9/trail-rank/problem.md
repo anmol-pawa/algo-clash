@@ -13,5 +13,5 @@ Guides on the Sorting Steppes are ranked by the caravans they have led. A guide 
 
 ## Constraints
 
-- `1 <= wagons.size() <= 100000`
+- `1 <= wagons.size() <= 200000`
 - `0 <= wagons[i] <= 10^9`

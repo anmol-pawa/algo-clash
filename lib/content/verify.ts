@@ -116,6 +116,15 @@ export function verifyPackage(pkg: ProblemPackage, opts: VerifyOptions = {}): Ve
     if (bad >= 0) fail(`reference and brute disagree on small case ${bad}: input ${JSON.stringify(small[bad])} reference ${a.outputs[bad]} brute ${b.outputs[bad]}`);
   }
 
+  // A TLE solution stands for "right idea, too slow": it must be correct on small cases, or its rejection proves nothing about speed.
+  for (const w of wrongBins.filter((x) => /tle/i.test(x.name) && spec.kind !== "interactive")) {
+    const r = runNative(w.bin, small, 5000);
+    if (r.status === "TLE") continue; // too slow even here: Rune Surge inverts the base with 10^9 multiplications
+    const bad = r.status === "ok" && a.status === "ok" ? small.findIndex((t, i) => reject(t.join("\n"), a.outputs[i], r.outputs[i]) !== null) : -1;
+    if (r.status !== "ok") fail(`wrong/${w.name}.cpp is meant to be slow but correct, yet ends with ${r.status} on small cases: ${r.detail}`);
+    else if (bad >= 0) fail(`wrong/${w.name}.cpp is meant to be slow but correct, yet differs on small case ${bad}: input ${JSON.stringify(small[bad])} expected ${a.outputs[bad]} got ${r.outputs[bad]}`);
+  }
+
   // The brute must also agree with the reference on the hidden tests it can finish.
   // 4. Every wrong solution must fail at least one hidden test (WA, RE, or TLE beyond the time limit).
   for (const w of wrongBins) {

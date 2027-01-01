@@ -12,7 +12,7 @@ Count the lucky picks. Two stretches are different when they start or end at dif
 
 ## Constraints
 
-- `0 <= nums.size() <= 100000`
+- `0 <= nums.size() <= 200000`
 - `1 <= nums[i] <= 1000000000`
-- `1 <= k <= 100000`
+- `1 <= k <= 200000`
 - The answer can exceed the range of a 32-bit integer.

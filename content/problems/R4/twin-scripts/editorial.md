@@ -2,7 +2,7 @@
 "Rename symbols" and "same shape" mean the actual symbols do not matter, only the pattern of repeats. That pattern is a canonical form, and comparing canonical forms is a hash design problem.
 
 ## Brute force
-For every pair of positions `(i, j)`, require `a[i] == a[j]` exactly when `b[i] == b[j]`. This is correct but O(n²) time, too slow for 100,000 characters.
+For every pair of positions `(i, j)`, require `a[i] == a[j]` exactly when `b[i] == b[j]`. This is correct but O(n²) time, too slow for 200,000 characters.
 
 ## Key insight
 The pairing is valid iff it is a bijection between the symbols that occur. Two symbols that must be paired always first appear at the same index, and every later appearance of one is an appearance of the other. Tracking the last position of each symbol in each string checks that without building the maps explicitly.

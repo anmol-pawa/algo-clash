@@ -2,7 +2,7 @@
 Three ordering rules are stacked on top of each other: a given list, then a frequency, then a value to break ties. That is a **multi-level sort key**. "How many animals share a brand" means counting first, and values up to 10^9 mean counting in a hash map, not in an array.
 
 ## Brute force
-For each called brand, scan all the animals and copy the matches. Then repeatedly recount the remaining herds to find the next largest. With up to 100000 called brands and 100000 animals, the first part alone is O(n^2), about 10^10 steps.
+For each called brand, scan all the animals and copy the matches. Then repeatedly recount the remaining herds to find the next largest. With up to 100000 called brands and 200000 animals, the first part alone is quadratic, about 2 * 10^10 steps.
 
 ## Key insight
 Order **herds**, not animals. A herd is fully described by its brand and its size, so once the sizes are counted, the called herds need no sorting at all: the list already gives their order. Only the uncalled herds are sorted, by size descending and then brand ascending.
