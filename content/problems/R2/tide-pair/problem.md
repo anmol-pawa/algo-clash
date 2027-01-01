@@ -13,6 +13,6 @@ Several pairs may exist. Return `{i, j}` for the pair that finishes **earliest**
 
 ## Constraints
 
-- `0 <= readings.size() <= 100000`
+- `0 <= readings.size() <= 200000`
 - `-1000000000 <= readings[i] <= 1000000000`
 - `-1000000000 <= target <= 1000000000`

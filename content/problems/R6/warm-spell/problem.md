@@ -14,5 +14,5 @@ Return an array `wait` of the same length where `wait[i]` is that number of days
 
 ## Constraints
 
-- `0 <= forecast.size() <= 100000`
+- `0 <= forecast.size() <= 200000`
 - `-1000000000 <= forecast[i] <= 1000000000`

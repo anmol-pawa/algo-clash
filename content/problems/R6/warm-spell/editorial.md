@@ -2,7 +2,7 @@
 "For each element, how far to the next larger one" is the textbook next-greater-element query. Whenever each item must be matched with the nearest later item that beats it, think of a stack of items that are still unmatched.
 
 ## Brute force
-For every day, scan forward until a warmer day appears. Fine for short forecasts, but a long cooling streak (`n, n-1, ..., 1`) makes every scan run to the end: O(n²) time, too slow for 100,000 days.
+For every day, scan forward until a warmer day appears. Fine for short forecasts, but a long cooling streak (`n, n-1, ..., 1`) makes every scan run to the end: O(n²) time, too slow for 200,000 days.
 
 ## Key insight
 Days that are still waiting always form a non-increasing run of temperatures. If a waiting day were colder than the one above it, the upper day would already have settled it. So when a new day arrives, only the top of the stack can be settled first, then the next one, and so on until a day at least as warm is found. That day (and everything beneath it) keeps waiting.

@@ -2,7 +2,7 @@
 "Find two items that add up to a target" plus "seen before" is a hash lookup: you are really asking "does the missing partner exist among earlier elements?".
 
 ## Brute force
-Try every pair (i, j) with i < j. That is O(n^2) time and O(1) space. At n = 100000 it performs about five billion additions, far past the limit.
+Try every pair (i, j) with i < j. That is O(n^2) time and O(1) space. At n = 200000 it performs about 20 billion additions, far past the limit.
 
 ## Key insight
 For a fixed j the partner value is forced: `target - readings[j]`. A hash map answers "has that value appeared before, and where?" in O(1) expected time, so each hour needs only one lookup instead of a scan.

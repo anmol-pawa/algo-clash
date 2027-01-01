@@ -20,7 +20,7 @@ describe("statement markdown", () => {
     expect(st.title).toBe("Crate Brackets");
     expect(st.sections.map((s) => s.heading)).toEqual(["", "Examples", "Constraints"]);
     const stats = constraintStats(st.sections[2]);
-    expect(stats[0].value).toBe("0 <= s.length() <= 100000");
+    expect(stats[0].value).toBe("0 <= s.length() <= 200000");
     expect(stats.length).toBe(3);
   });
   it("keeps a prose constraint in reading order", () => {

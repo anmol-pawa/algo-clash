@@ -2,7 +2,7 @@
 `n + 1` values in the range `1..n` forces a repeat (pigeonhole), and the statement bans the easy tools: no modifying the input, no extra memory proportional to n. When values are valid indices into the same array, `i -> a[i]` is a functional graph, and "find the repeat" becomes "find where the walk loops".
 
 ## Brute force
-Compare every pair: O(n^2), about 5 * 10^9 comparisons at 100000. Sorting a copy and scanning neighbours is O(n log n) but needs O(n) memory (sorting the original is banned). A hash set or a `vector<bool>` of seen values is O(n) time and O(n) memory. A summation trick (`sum - n(n+1)/2`) only works if the duplicate appears exactly twice, and the statement allows any number of copies.
+Compare every pair: O(n^2), about 2 * 10^10 comparisons at 200000. Sorting a copy and scanning neighbours is O(n log n) but needs O(n) memory (sorting the original is banned). A hash set or a `vector<bool>` of seen values is O(n) time and O(n) memory. A summation trick (`sum - n(n+1)/2`) only works if the duplicate appears exactly twice, and the statement allows any number of copies.
 
 ## Key insight
 Start at index 0 and repeatedly jump `i = a[i]`. Because every value is in `1..n`, the walk never returns to 0 and never leaves the array, so it must eventually revisit an index: it ends in a cycle. The cycle entry is the first node reached by two different predecessors, i.e. a value stored at two indices. That value is the duplicate.

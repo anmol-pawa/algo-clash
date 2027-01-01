@@ -10,8 +10,8 @@ You are given a list of integers `nums`, which may include negatives and zeros, 
 
 ## Constraints
 
-- `0 <= nums.size() <= 100000`
+- `0 <= nums.size() <= 200000`
 - `-1000 <= nums[i] <= 1000`
 - `-1000000000 <= target <= 1000000000`
 
-The count can exceed the range of a 32-bit integer (an array of zeros with target 0 has about 5 * 10^9 stretches). Aim for O(n) time.
+The count can exceed the range of a 32-bit integer (an array of zeros with target 0 has about 2 * 10^10 stretches). Aim for O(n) time.

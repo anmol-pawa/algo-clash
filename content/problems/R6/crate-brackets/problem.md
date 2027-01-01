@@ -12,6 +12,6 @@ Given the label `s`, return `true` if it is balanced and `false` otherwise.
 
 ## Constraints
 
-- `0 <= s.length() <= 100000`
+- `0 <= s.length() <= 200000`
 - `s` contains only the six bracket characters.
 - The empty label is balanced.

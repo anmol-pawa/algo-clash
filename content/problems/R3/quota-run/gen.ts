@@ -31,7 +31,7 @@ export const gen: GenModule = {
     ],
     perf: [
       // nothing reaches the quota: a per-start scan runs to the end every time
-      t(Array(100000).fill(-1), 1),
+      t(Array(200000).fill(-1), 1),
       // a quota beyond 32 bits over a row whose prefixes climb to 10^10: int prefix sums overflow
       t(Array(100000).fill(100000), 5000000000),
       (r) => t(vals(r, 100000, -100000, 100000), 1000000000),

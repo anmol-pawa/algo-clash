@@ -13,6 +13,6 @@ Return that number as a string. Write it with no leading zeros; if nothing is le
 
 ## Constraints
 
-- `0 <= code.length() <= 100000`, and `code` contains only digits (it may start with `0`).
+- `0 <= code.length() <= 200000`, and `code` contains only digits (it may start with `0`).
 - `0 <= k <= code.length()`
 - For an empty `code` the answer is `"0"`.

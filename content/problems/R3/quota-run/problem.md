@@ -13,7 +13,7 @@ Return the length of the **shortest** non-empty run of consecutive days whose ch
 
 ## Constraints
 
-- `1 <= change.size() <= 100000`
+- `1 <= change.size() <= 200000`
 - `-100000 <= change[i] <= 100000`
 - `1 <= quota <= 10000000000`
 - Sums of a run can exceed the range of a 32-bit integer.

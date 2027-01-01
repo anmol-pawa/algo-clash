@@ -18,6 +18,6 @@ Return the sum of all scores left on the tape at the end, or `0` if the tape is 
 
 ## Constraints
 
-- `0 <= commands.length <= 100000`.
+- `0 <= commands.length <= 200000`.
 - Commands are always valid: `"+"` needs at least two scores on the tape, and `"D"`, `"H"` and `"C"` need at least one.
 - Every score that ever lands on the tape has absolute value at most `1000000000`, so scores fit in `int`; the final sum may not.

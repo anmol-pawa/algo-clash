@@ -52,7 +52,7 @@ export const gen: GenModule = {
       [q(Array.from({ length: 200 }, () => "1000000000").join("+") + "-(" + Array.from({ length: 100 }, () => "999999999").join("-") + ")")],
     ],
     perf: [
-      [q(nest(49990, "7"))],
+      [q(nest(99990, "7"))],
       [q(nest(33000, "5", "-("))],
       [q("1" + "-(1".repeat(24000) + ")".repeat(24000))],
       (r) => [q(slip(r, 10000, 3, 9, true))],

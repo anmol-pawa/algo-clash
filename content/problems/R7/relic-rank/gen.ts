@@ -32,7 +32,7 @@ export const gen: GenModule = {
     ],
     perf: [
       (r: Rng) => tc(r.ints(100000, -1e9, 1e9), r.int(40000, 60000)),
-      (r: Rng) => tc(new Array<number>(100000).fill(r.int(-1e9, 1e9)), 50000),
+      (r: Rng) => tc(new Array<number>(200000).fill(r.int(1, 9)), 100000),
       (r: Rng) => tc(r.ints(100000, -2, 2), 70000),
       (r: Rng) => tc(asc(r.ints(100000, -1e9, 1e9)), 50000),
       (r: Rng) => tc(asc(r.ints(100000, -1e9, 1e9)).reverse(), 100000),

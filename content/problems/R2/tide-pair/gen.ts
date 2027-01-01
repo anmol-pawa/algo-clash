@@ -24,7 +24,7 @@ export const gen: GenModule = {
       (r) => [arr(r.ints(100000, -1000000000, 1000000000)), "1000000000"],
       [arr(Array.from({ length: 100000 }, (_, i) => i * 2)), "1"],
       [arr([...Array.from({ length: 99998 }, (_, i) => i * 2), 3, 5]), "8"],
-      [arr(new Array<number>(100000).fill(1)), "3"],
+      [arr(new Array<number>(200000).fill(1)), "3"],
     ],
   },
 };

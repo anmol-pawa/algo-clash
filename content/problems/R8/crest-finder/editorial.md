@@ -2,7 +2,7 @@
 "Strictly rises, then strictly falls" means the array is two sorted runs glued at one crest. "Smallest index" plus "a height can appear once on each slope" says the two runs must be searched in a fixed order. "Many queries" rules out a scan per query and says to find the crest once.
 
 ## Brute force
-For each query, scan the readings from the left and return the first match. That is O(n) per query and O(n * q) in total, about `10^10` steps at the limits.
+For each query, scan the readings from the left and return the first match. That is O(n) per query and O(n * q) in total, about `4 * 10^10` steps at the limits.
 
 ## Key insight
 At any `mid < n - 1`, compare `wave[mid]` with `wave[mid + 1]`. If the next reading is higher, `mid` is on the rising slope and the crest is strictly to its right. Otherwise `mid` is on the falling slope or is the crest itself. That comparison is monotone along the array (true, ..., true, false, ..., false), so a binary search finds the first false, which is the crest. The same neighbour test is why Find Peak Element works on any array: walking uphill always reaches *some* peak. Here there is exactly one, so the answer is unique. After that, both slopes are sorted (one up, one down) and each query is a standard lower-bound search.

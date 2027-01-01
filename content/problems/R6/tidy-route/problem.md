@@ -17,5 +17,5 @@ Return the **tidy** form of the route: it starts with a single `/`, names are se
 
 ## Constraints
 
-- `1 <= route.length() <= 100000`
+- `1 <= route.length() <= 200000`
 - `route` starts with `/` and contains only lowercase letters, `.` and `/`.

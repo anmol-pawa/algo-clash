@@ -2,7 +2,7 @@
 "The k-th largest" of an unsorted array is a single order statistic. Sorting answers a bigger question than the one asked. When only one position matters, partitioning around a pivot (quicksort's divide step) tells you which side the answer is on, and you never have to look at the other side again. The statement's "equal values occupy separate positions" settles what duplicates mean.
 
 ## Brute force
-Pull out the maximum `k` times: O(n * k), up to 5 * 10^9 steps when `k` is about `n / 2`. Sorting a copy and indexing is O(n log n) and passes; it is a fine first answer to say out loud. A min-heap of size `k` is O(n log k) and is the right tool when the data streams in.
+Pull out the maximum `k` times: O(n * k), about 1.5 * 10^10 steps when `n` is 200000 and `k` is `n / 2`. Sorting a copy and indexing is O(n log n) and passes; it is a fine first answer to say out loud. A min-heap of size `k` is O(n log k) and is the right tool when the data streams in.
 
 ## Key insight
 Partition around a pivot `p` so that the array reads `[< p][== p][> p]`. If the block of `p`s covers positions `lt..gt` and the target index `t = n - k` falls inside it, the answer is `p`. Otherwise only one of the two outer parts can contain position `t`, so recurse into that part alone. Quicksort recurses into both sides; quickselect into one, which turns `T(n) = 2T(n/2) + n` (n log n) into `T(n) = T(n/2) + n` (linear).

@@ -55,9 +55,10 @@ export const gen: GenModule = {
       (r: Rng) => randomCase(r, 300, -BIG, BIG, 300),
     ],
     perf: [
-      // One long slope each way and 10^5 queries: a scan per query is O(n * q).
+      // One long slope each way and many queries: a scan per query is O(n * q).
       (r: Rng) => { const w = mountain(r, 50000, 49999, -BIG, BIG); return t(w, mixedQueries(r, w, 100000, -BIG, BIG)); },
-      (r: Rng) => { const w = mountain(r, 0, 99999, -BIG, BIG); return t(w, mixedQueries(r, w, 100000, -BIG, BIG)); },
+      // Only a falling slope, at both size limits, and every query is found at its far end: the worst case for a scan.
+      (r: Rng) => t(Array.from({ length: 200000 }, (_, i) => 200000 - i), r.ints(200000, 1, 9)),
       (r: Rng) => { const w = mountain(r, 99999, 0, -BIG, BIG); return t(w, mixedQueries(r, w, 100000, -BIG, BIG)); },
       (r: Rng) => { const w = mountain(r, 70000, 29999, 0, 100000); return t(w, Array.from({ length: 100000 }, () => w[w.length - 1 - r.int(0, 29999)])); },
     ],

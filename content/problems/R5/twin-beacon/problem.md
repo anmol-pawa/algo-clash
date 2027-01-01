@@ -15,6 +15,6 @@ Do it **without changing the array** and with only a constant amount of extra me
 
 ## Constraints
 
-- `1 <= n <= 100000`, and the array has `n + 1` elements
+- `1 <= n <= 200000`, and the array has `n + 1` elements
 - `1 <= beacons[i] <= n`
 - Exactly one value is repeated; it can occur two or more times

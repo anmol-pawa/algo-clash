@@ -8,7 +8,7 @@ export const meta: ProblemMeta = {
   patterns: ["recursion", "sorting"],
   signals: [
     "count pairs i < j with a[i] > k * a[j]",
-    "n up to 10^5, so no O(n^2) pair scan",
+    "n up to 2 * 10^5, so no O(n^2) pair scan",
     "k * a[j] overflows 32 bits",
     "the counting condition is not the sorting order: count and merge in separate passes",
   ],

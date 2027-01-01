@@ -12,6 +12,6 @@ Return the number of panels in the shortest patch that works, or `0` if even the
 
 ## Constraints
 
-- `0 <= power.size() <= 100000`
+- `0 <= power.size() <= 200000`
 - `1 <= power[i] <= 1000`
 - `1 <= need <= 1000000000`
