@@ -25,7 +25,7 @@ export const gen: GenModule = {
     ],
     perf: [
       (r: Rng) => one(r.ints(100000, 0, 100000)),
-      (r: Rng) => one(r.ints(100000, 0, 40)),
+      (r: Rng) => one(r.ints(200000, 0, 9)),
       (r: Rng) => one(r.ints(100000, 0, BIG)),
     ],
   },

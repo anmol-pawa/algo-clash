@@ -39,7 +39,8 @@ export const gen: GenModule = {
     ],
     perf: [
       (r) => make(r, 100000, 100000, -BIG, BIG),
-      () => t(Array(100000).fill(BIG), Array.from({ length: 100000 }, () => [0, 99999])),
+      // Every query covers every coin: adding coin by coin costs n * q.
+      () => t(Array(200000).fill(7), Array.from({ length: 100000 }, () => [0, 199999])),
       (r) => t(r.ints(100000, -BIG, BIG), Array.from({ length: 100000 }, () => [r.int(0, 10), r.int(99980, 99999)])),
     ],
   },

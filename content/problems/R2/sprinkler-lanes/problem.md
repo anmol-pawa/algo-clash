@@ -12,7 +12,7 @@ Return the final water level of every lane, after all jobs have been applied.
 
 ## Constraints
 
-- `1 <= lanes <= 100000`
+- `1 <= lanes <= 200000`
 - `0 <= jobs.size() <= 100000`
 - `0 <= l <= r < lanes` and `-1000000000 <= v <= 1000000000` for each job
 

@@ -2,7 +2,7 @@
 "Sort it yourself" plus "O(n log n) on every input, including sorted, reversed or all-equal" is a request for a comparison sort with a worst-case guarantee: merge sort, heapsort, or a carefully pivoted quicksort. Merge sort is the canonical divide-and-conquer example: split in half, solve each half, combine.
 
 ## Brute force
-Insertion sort or selection sort: O(n^2), about 5 * 10^9 element moves on 100000 reversed values. A textbook quicksort that always takes the first (or last) element as the pivot is O(n log n) on random data but O(n^2) on sorted or reversed input, and its recursion goes n levels deep, which can overflow the call stack.
+Insertion sort or selection sort: O(n^2), about 2 * 10^10 element moves on 200000 reversed values. A textbook quicksort that always takes the first (or last) element as the pivot is O(n log n) on random data but O(n^2) on sorted or reversed input, and its recursion goes n levels deep, which can overflow the call stack.
 
 ## Key insight
 If both halves are sorted, the smallest remaining element of the whole range is the smaller of the two fronts. So two sorted runs of total length `m` merge in O(m) with two indices. Recursion makes the halves sorted: by induction on the range length, a range of length 0 or 1 is sorted, and if the calls on both halves are correct, the merge is correct.

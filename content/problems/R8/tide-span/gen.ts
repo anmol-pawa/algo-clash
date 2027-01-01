@@ -41,7 +41,7 @@ export const gen: GenModule = {
     ],
     perf: [
       // One huge run: expanding outwards from a hit costs O(n) per query.
-      (r) => t(Array(100000).fill(42), Array.from({ length: 100000 }, () => r.pick([42, 42, 42, 41, 43]))),
+      (r) => t(Array(200000).fill(4), Array.from({ length: 100000 }, () => (r.int(0, 9) === 0 ? r.pick([3, 5]) : 4))),
       (r) => { const s = sorted(r.ints(100000, 0, 3)); return t(s, mixedQueries(r, s, 100000, -1, 4)); },
       (r) => { const s = sorted(r.ints(100000, -BIG, BIG)); return t(s, mixedQueries(r, s, 100000, -BIG, BIG)); },
     ],

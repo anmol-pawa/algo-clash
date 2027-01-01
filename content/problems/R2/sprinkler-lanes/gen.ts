@@ -27,7 +27,8 @@ export const gen: GenModule = {
     ],
     perf: [
       (r) => t(100000, randomJobs(r, 100000, 100000, -BIG, BIG)),
-      t(100000, Array.from({ length: 100000 }, () => [0, 99999, BIG])),
+      // Every job covers every lane: filling lane by lane costs lanes * jobs.
+      t(200000, Array.from({ length: 100000 }, () => [0, 199999, 7])),
       (r) => t(100000, Array.from({ length: 100000 }, () => [r.int(0, 5), r.int(99990, 99999), BIG])),
     ],
   },

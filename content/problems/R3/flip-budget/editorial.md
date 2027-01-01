@@ -2,7 +2,7 @@
 "Longest run after changing at most `k` items." Reword it: the longest window containing at most `k` bad items (zeros), since each bad item can be fixed with one change. Contiguity plus a monotone budget is the variable sliding window again, this time counting one kind of element instead of letters.
 
 ## Brute force
-Try every window and count its zeros. O(n^3), or O(n^2) with a running count and early break. For `n = 100000` with an effectively unlimited budget the quadratic version does about 5 * 10^9 steps.
+Try every window and count its zeros. O(n^3), or O(n^2) with a running count and early break. For `n = 200000` with an effectively unlimited budget the quadratic version does about 2 * 10^10 steps.
 
 ## Key insight
 A window can be made all-on iff `zeros <= budget`. Validity is preserved when shrinking, so a two-pointer scan that only moves right finds the longest valid window.

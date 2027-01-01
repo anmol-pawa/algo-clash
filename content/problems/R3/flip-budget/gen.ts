@@ -12,7 +12,7 @@ export const gen: GenModule = {
     edge: [t([], 0), t([], 5), t([0], 0), t([0], 1), t([1], 0), t([1, 1, 1], 0), t([0, 0, 0, 0], 2), t([0, 0, 0, 0], 9), t([1, 0, 0, 1, 0, 1], 1)],
     adversarial: [(r) => t(bits(r, 300, 50), r.int(0, 20)), (r) => t(bits(r, 300, 80), r.int(0, 5)), (r) => t(bits(r, 300, 20), r.int(0, 50)), () => t(Array.from({ length: 300 }, (_, i) => i % 2), 7)],
     perf: [
-      t(Array(100000).fill(1), 100000),
+      t(Array(200000).fill(1), 200000),
       (r) => t(bits(r, 100000, 50), 100000),
       (r) => t(bits(r, 100000, 70), 5000),
       t(Array(100000).fill(0), 50000),

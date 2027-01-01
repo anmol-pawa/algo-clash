@@ -62,4 +62,14 @@ describe("content:verify pipeline (fixture package)", () => {
       rmSync(dir, { recursive: true });
     }
   });
+
+  it("flags a TLE solution that is rejected for a bug instead of its speed", async () => {
+    const dir = scratch();
+    try {
+      cpSync(join(dir, "wrong", "counts-self.cpp"), join(dir, "wrong", "tle-buggy.cpp"));
+      expect(verifyPackage(await loadPackage(dir)).errors.join("\n")).toMatch(/tle-buggy\.cpp is meant to be slow but correct, yet differs/);
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
 });

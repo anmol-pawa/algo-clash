@@ -21,12 +21,12 @@ export const gen: GenModule = {
       t(Array.from({ length: 300 }, (_, i) => i + 1), 40),
     ],
     perf: [
-      t(Array(100000).fill(2), 1),
+      t(Array(200000).fill(2), 1),
       (r) => t(cards(r, 100000, 1), 1),
       (r) => t(cards(r, 100000, 50), 100000),
       (r) => t(cards(r, 100000, 30), 2000),
-      // k = 1 over a row that is almost all even: ~10^9 answers would not fit in int
-      t(Array.from({ length: 100000 }, (_, i) => (i === 50000 ? 1 : 2)), 1),
+      // k = 1 over a row that is almost all even: about 10^10 answers do not fit in an int
+      t(Array.from({ length: 200000 }, (_, i) => (i === 100000 ? 1 : 2)), 1),
     ],
   },
 };

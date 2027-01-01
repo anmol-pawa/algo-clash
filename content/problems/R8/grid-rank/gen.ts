@@ -62,8 +62,8 @@ export const gen: GenModule = {
       (r) => randomCase(r, 25, -300, 1),
     ],
     perf: [
-      // k near n * n: merging the rows by scanning every front is O(k * n), about 10^9 steps.
-      (r) => { const n = 1000; return t(sortedGrid(r, n, 0, 3), n * n - r.int(0, 50)); },
+      // k near n * n: merging the rows by scanning every front is O(k * n), about 1.7 * 10^9 steps.
+      (r) => { const n = 1200; return t(sortedGrid(r, n, 0, 3), n * n - r.int(0, 50)); },
       (r) => { const n = 1000; return t(sortedGrid(r, n, -3000, 3), (n * n) / 2 + r.int(0, 1000)); },
       (r) => { const n = 600; return t(wideGrid(r, n), r.int(1, n * n)); },
     ],

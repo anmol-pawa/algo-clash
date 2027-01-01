@@ -13,6 +13,6 @@ Return the total modulo `1000000007`.
 
 ## Constraints
 
-- `0 <= depths.size() <= 100000`
+- `0 <= depths.size() <= 200000`
 - `1 <= depths[i] <= 1000000000`
 - Stretches are counted by position, so equal stretches at different places count separately.

@@ -2,7 +2,7 @@
 Items on a line that cancel each other when they meet head-on, and the question asks what is left in order. The "most recent survivor" is the only one a new item can touch, which is a stack.
 
 ## Brute force
-Repeatedly scan for the first adjacent pair (right-mover followed by left-mover), resolve it, delete the loser(s), and rescan from the start until no pair remains. Correct, but a big left-mover behind 50000 right-movers causes 50000 rescans plus array erases: O(n²) time, O(1) extra space.
+Repeatedly scan for the first adjacent pair (right-mover followed by left-mover), resolve it, delete the loser(s), and rescan from the start until no pair remains. Correct, but a big left-mover behind 199999 right-movers causes 199999 rescans, about 2 * 10^10 steps, plus array erases: O(n²) time, O(1) extra space.
 
 ## Key insight
 Resolve collisions the moment a rock arrives. A new left-moving rock can only meet the nearest surviving right-mover before it, which is the top of the stack. Left-movers already on the stack have nothing to their left that moves right (or they would have collided), so they never interact with later rocks except as the stack's bottom.

@@ -80,7 +80,7 @@ Return the largest capacity you can get. If there are fewer than two posts, the 
 
 ## Constraints
 
-- \`0 <= heights.size() <= 100000\`
+- \`0 <= heights.size() <= 200000\`
 - \`0 <= heights[i] <= 100000\`
 
 Note that the answer can exceed the range of a 32-bit integer. Aim for O(n) time.
@@ -201,7 +201,7 @@ Return the largest floor area you can get from any stretch of consecutive walls.
 
 ## Constraints
 
-- \`0 <= heights.length <= 100000\`
+- \`0 <= heights.length <= 200000\`
 - \`0 <= heights[i] <= 10^9\`
 - The answer can exceed 32 bits.
 `;
@@ -348,7 +348,7 @@ The log is long and the questions are many, and a single reading can repeat for 
 
 ## Constraints
 
-- \`0 <= readings.size() <= 100000\`, sorted in non-decreasing order
+- \`0 <= readings.size() <= 200000\`, sorted in non-decreasing order
 - \`0 <= queries.size() <= 100000\`
 - \`-10^9 <= readings[i], queries[j] <= 10^9\`
 `;

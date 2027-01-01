@@ -20,7 +20,7 @@ export const gen: GenModule = {
       (r) => t(r.ints(100000, -BIG, BIG)),
       t(Array(100000).fill(BIG)),
       t(Array(100000).fill(-BIG)),
-      (r) => t(r.ints(100000, -100, 100)),
+      (r) => t(r.ints(200000, -9, 9)),
     ],
   },
 };

@@ -2,7 +2,7 @@
 "Evict the least recently used", "every operation O(1)" and "an item in the middle becomes the newest". You need two things at once: find an item by key (a hash map), and keep all items ordered by recency with cheap removal from the middle and from the end (a doubly linked list). A vector or a plain array cannot move an item to the front in O(1).
 
 ## Brute force
-Keep a vector ordered stalest-first. Every `get` and `put` scans for the key, erases it from the middle and appends it to the back; eviction erases the front. Correct, but each operation costs O(k) for capacity k. With k = 50000 and 200000 operations that is billions of element moves.
+Keep a vector ordered stalest-first. Every `get` and `put` scans for the key, erases it from the middle and appends it to the back; eviction erases the front. Correct, but each operation costs O(k) for capacity k. With k = 100000 and 200000 operations that is billions of element moves.
 
 ## Key insight
 Split the work between two structures that point at each other.

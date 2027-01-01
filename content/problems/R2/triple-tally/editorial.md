@@ -2,7 +2,7 @@
 "Three values that sum to a target" with "distinct combinations" asked for. Reducing "three" to "one plus a pair" and sorting to make pair search linear is the classic two-pointer reduction.
 
 ## Brute force
-Try every index triple, insert the sorted values into a set, and return its size. O(n^3) time: 4.5 billion trios at n = 3000, far beyond the limit.
+Try every index triple, insert the sorted values into a set, and return its size. O(n^3) time: about 10.7 billion trios at n = 4000, far beyond the limit.
 
 ## Key insight
 After sorting, once the smallest value is fixed, the pair search is monotone: a sum that is too small can only be fixed by raising the low end, and one that is too large only by lowering the high end. That makes the pair search O(n) instead of O(n^2).

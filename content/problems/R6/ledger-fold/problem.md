@@ -22,7 +22,7 @@ Return the value of the line.
 
 ## Constraints
 
-- `1 <= ledger.size() <= 200000`
+- `1 <= ledger.size() <= 400000`
 - The line is always a valid expression made only of digits, `+ - * /`, `(`, `)` and spaces. Spaces may appear anywhere between tokens but never inside a number.
 - Every number is between `0` and `2147483647`.
 - No division by zero ever happens, and **every value computed along the way** (each number, each intermediate result, the final answer) fits in a signed 32-bit integer.

@@ -1,4 +1,4 @@
-// Correct, but recounts all the caravans for every candidate rank: 10^10 steps for 100000 caravans.
+// Correct, but recounts all the caravans for every candidate rank: 4 * 10^10 steps for 200000 caravans.
 class Solution {
 public:
     int trailRank(const vector<int>& wagons) {

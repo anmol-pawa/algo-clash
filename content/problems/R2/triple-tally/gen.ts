@@ -21,7 +21,7 @@ export const gen: GenModule = {
       (r) => t(rich(r, 3000, 100000)),
       (r) => t(rich(r, 3000, 60)),
       t(Array(3000).fill(0)),
-      (r) => t(r.shuffle(Array.from({ length: 3000 }, (_, i) => i - 1500))),
+      (r) => t(r.shuffle(Array.from({ length: 4000 }, (_, i) => i - 2000))),
     ],
   },
 };

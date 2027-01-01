@@ -2,7 +2,7 @@
 "At least `r` items that are each at least `r`" ties a **count** to a **value**. Questions of that shape become easy once the items are in order, because in descending order the position already is a count. The second clue is the range of the answer: it can never exceed the number of caravans, however large the sizes get.
 
 ## Brute force
-For every candidate rank from 1 to n, count the caravans with at least that many wagons. That is n passes over n values, O(n^2), or 10^10 steps for 100000 caravans.
+For every candidate rank from 1 to n, count the caravans with at least that many wagons. That is n passes over n values, O(n^2), or 4 * 10^10 steps for 200000 caravans.
 
 ## Key insight
 Sort in descending order and number the positions from 1. Position `r` holds the `r`-th largest caravan, so rank `r` holds exactly when that caravan has at least `r` wagons. Going down the line, sizes never rise while `r` always does, so the test passes for a while, fails once, and fails from then on. The last position that passes is the answer.

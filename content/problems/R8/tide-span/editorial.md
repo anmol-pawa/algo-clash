@@ -2,7 +2,7 @@
 A **sorted** array with **repeats**, a question about the **first and last** position of a value, and up to `10^5` queries. Sorted plus "where does this value start or end" is a boundary search: the answer is the point where a yes/no test flips from no to yes. The note that one reading can fill most of the log is a warning that anything linear in the length of a run is too slow.
 
 ## Brute force
-Scan the whole log for every query and remember the first and last match: O(n * q), about `10^10` steps at the limits. A smarter-looking version finds one match with binary search and then walks left and right to the ends of the run. It is fast on random data, but when the log is one long run of `h` every query walks O(n), so it is still O(n * q) in the worst case. Interviewers ask this problem largely to see whether you spot that trap.
+Scan the whole log for every query and remember the first and last match: O(n * q), about `2 * 10^10` steps at the limits. A smarter-looking version finds one match with binary search and then walks left and right to the ends of the run. It is fast on random data, but when the log is one long run of `h` every query walks O(n), so it is still O(n * q) in the worst case. Interviewers ask this problem largely to see whether you spot that trap.
 
 ## Key insight
 "First index with `readings[i] >= h`" is a monotone predicate over the indices: false, false, ..., true, true. Binary search finds where it flips in O(log n), no matter how many equal values there are, because it never stops on a match. The last index of the run is one before the flip of a second predicate, `readings[i] > h`. Two boundary searches answer each query.

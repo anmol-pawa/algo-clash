@@ -36,6 +36,6 @@ export const gen: GenModule = {
     basic: [t("paper", "title"), t("foo", "bar"), t("ab", "cc"), t("egg", "add"), (r) => pair(r, 20, 6, true)],
     edge: [t("", ""), t("a", "a"), t("a", "b"), t("aa", "bb"), t("ab", "aa"), t("ab", "ba"), t("12", "ab"), t("abab", "cdcd"), t("abab", "cccc")],
     adversarial: [(r) => pair(r, 300, 2, true), (r) => pair(r, 300, 36, false), (r) => pair(r, 36, 36, true), t("ab".repeat(100), "xy".repeat(99) + "xx")],
-    perf: [(r) => pair(r, 100000, 36, true), (r) => pair(r, 100000, 36, false), (r) => pair(r, 100000, 2, true), t("a".repeat(100000), "b".repeat(99999) + "c")],
+    perf: [(r) => pair(r, 100000, 36, true), (r) => pair(r, 100000, 36, false), (r) => pair(r, 200000, 2, true), t("a".repeat(100000), "b".repeat(99999) + "c")],
   },
 };

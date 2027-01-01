@@ -18,7 +18,7 @@ export const gen: GenModule = {
       (r) => [arr(r.ints(500, 1, 3))],
     ],
     perf: [
-      [arr(flat(100000, 1000000000))],
+      [arr(flat(200000, 9))],
       [arr(down(100000))],
       [arr(up(100000))],
       (r) => [arr(r.ints(100000, 1, 1000000000))],
