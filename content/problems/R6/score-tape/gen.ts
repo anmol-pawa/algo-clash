@@ -66,7 +66,7 @@ export const gen: GenModule = {
       // 100000 scores of 1e9 each: the sum needs 64 bits.
       arr(many(100000, "1000000000")),
       (r) => arr(session(r, 100000, -1000000000, 1000000000)),
-      arr(["1", ...many(99999, "+").map((_, i) => (i % 2 === 0 ? "1" : "+"))]),
+      arr(["1", ...many(199999, "+").map((_, i) => (i % 2 === 0 ? "1" : "+"))]),
     ],
   },
 };

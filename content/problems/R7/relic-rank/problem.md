@@ -15,5 +15,5 @@ Sorting everything works, but you only need one position. Aim for expected `O(n)
 
 ## Constraints
 
-- `1 <= k <= relics.length <= 100000`
+- `1 <= k <= relics.length <= 200000`
 - `-10^9 <= relics[i] <= 10^9`

@@ -15,6 +15,6 @@ There are many queries. Answer each one in `O(log n)`.
 
 ## Constraints
 
-- `1 <= marks.size() <= 100000`; the values are distinct and form a rotation of a strictly increasing array
-- `0 <= queries.size() <= 100000`
+- `1 <= marks.size() <= 200000`; the values are distinct and form a rotation of a strictly increasing array
+- `0 <= queries.size() <= 200000`
 - `-10^9 <= marks[i], queries[j] <= 10^9`

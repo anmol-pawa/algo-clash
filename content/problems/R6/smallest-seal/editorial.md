@@ -2,7 +2,7 @@
 "Delete exactly k elements so the remaining sequence is as small (or large) as possible, order preserved." A bigger value before a smaller one is the thing to get rid of: that is a monotonic stack with a budget.
 
 ## Brute force
-Try every subset of `n - k` digits to keep, strip leading zeros, and compare as numbers (shorter is smaller, then lexicographic). Correct, but there are C(n, k) subsets: exponential. A smarter brute force deletes, k times, the first digit that is larger than its right neighbour: O(n · k), still 10^10 steps for n = 100000 and k = 50000.
+Try every subset of `n - k` digits to keep, strip leading zeros, and compare as numbers (shorter is smaller, then lexicographic). Correct, but there are C(n, k) subsets: exponential. A smarter brute force deletes, k times, the first digit that is larger than its right neighbour: O(n · k), still 2 * 10^10 steps for n = 200000 and k = 100000.
 
 ## Key insight
 Compare two candidates of equal length digit by digit from the left: the first difference decides. So at each position we want the smallest digit we can afford. If the previous kept digit is larger than the incoming one, removing it makes the number strictly smaller at that position no matter what follows, so it is optimal to spend a scratch on it.

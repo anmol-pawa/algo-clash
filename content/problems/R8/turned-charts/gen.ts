@@ -53,7 +53,8 @@ export const gen: GenModule = {
     perf: [
       (r: Rng) => { const m = turned(r, 100000, -BIG, BIG); return t(m, mixed(r, m, 100000, -BIG, BIG)); },
       (r: Rng) => { const m = turned(r, 100000, -BIG, BIG, 0); return t(m, mixed(r, m, 100000, -BIG, BIG)); },
-      (r: Rng) => { const m = turned(r, 100000, -BIG, BIG, 1); return t(m, mixed(r, m, 100000, -BIG, BIG)); },
+      // Both sizes at their limits, and every query is among the last nine markers: the worst case for a scan.
+      (r: Rng) => t(Array.from({ length: 200000 }, (_, i) => ((i + 9) % 200000) + 1), r.ints(200000, 1, 9)),
     ],
   },
 };

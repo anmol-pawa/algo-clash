@@ -13,7 +13,7 @@ Return the value of the slip. A `-` can also be a **negation**: it is one when i
 
 ## Constraints
 
-- `1 <= slip.size() <= 100000`
+- `1 <= slip.size() <= 200000`
 - The slip is always well formed: balanced brackets, and every number is an integer in `[0, 1000000000]` written without a sign.
 - It contains only digits, `+`, `-`, `(`, `)` and spaces.
 - The value fits in a 64-bit signed integer, and so does every partial sum.

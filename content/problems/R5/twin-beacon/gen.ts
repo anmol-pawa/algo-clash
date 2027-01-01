@@ -52,7 +52,7 @@ export const gen: GenModule = {
       (r: Rng) => one(dupAtEnd(r, 1000)),
     ],
     perf: [
-      (r: Rng) => one(dupAtEnd(r, 100000)),
+      (r: Rng) => one(dupAtEnd(r, 200000)),
       (r: Rng) => one(build(r, 100000, 2)),
       (r: Rng) => one(build(r, 100000, 3)),
       (r: Rng) => one(build(r, 100000, 50000)),

@@ -2,7 +2,7 @@
 "Sorted, then cut and moved" with **distinct** values, and an `O(log n)` target, is a rotated sorted array. The array is not sorted, but it is two sorted runs, and binary search still works as long as each step can tell which side of `mid` is the sorted one, or where the drop is. Many queries on the same array suggest doing the expensive bit (finding the drop) only once.
 
 ## Brute force
-Scan the array for each query: O(n * q), up to `10^10` steps. Copying and sorting the array with original indices, then binary searching, is O(n log n + q log n) and passes; it is a reasonable fallback to mention, but it ignores the structure and uses O(n) extra memory.
+Scan the array for each query: O(n * q), up to `4 * 10^10` steps. Copying and sorting the array with original indices, then binary searching, is O(n log n + q log n) and passes; it is a reasonable fallback to mention, but it ignores the structure and uses O(n) extra memory.
 
 ## Key insight
 The minimum marker sits where the drop is. With `lo = 0`, `hi = n - 1`, compare `marks[mid]` against `marks[hi]`: if `marks[mid] > marks[hi]`, a drop lies strictly between them, so the minimum is in `(mid, hi]`; otherwise `[mid, hi]` is increasing and the minimum is in `[lo, mid]`. Once the rotation point `p` is known, `[0, p)` and `[p, n)` are both sorted, and every value in the first run is larger than every value in the second, so `marks[0]` decides which run to search.

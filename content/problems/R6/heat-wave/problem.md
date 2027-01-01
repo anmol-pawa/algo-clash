@@ -12,5 +12,5 @@ Given the array `temps`, return an array `wait` of the same length where `wait[i
 
 ## Constraints
 
-- `0 <= temps.length <= 100000`
+- `0 <= temps.length <= 200000`
 - `-1000000000 <= temps[i] <= 1000000000`

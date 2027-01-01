@@ -13,7 +13,7 @@ Given `shards` and the multiplier `k`, return the number of pairs that shatter. 
 
 ## Constraints
 
-- `1 <= shards.length <= 100000`
+- `1 <= shards.length <= 200000`
 - `-2^31 <= shards[i] <= 2^31 - 1`
 - `1 <= k <= 10^9`
 - `k * shards[j]` can be far outside the 32-bit range, and the answer can exceed `2^31 - 1`; return it as a 64-bit integer.

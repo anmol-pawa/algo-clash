@@ -2,7 +2,7 @@
 "For each day, how long until something bigger?" is the next greater element question with the distance as the answer. Anything left over at the end simply gets 0.
 
 ## Brute force
-From each day scan forward until a hotter reading appears. Correct, but a strictly falling year of 100000 readings makes about 5 billion comparisons: O(n²) time, O(1) extra space.
+From each day scan forward until a hotter reading appears. Correct, but a strictly falling run of 200000 readings makes about 20 billion comparisons: O(n²) time, O(1) extra space.
 
 ## Key insight
 Process days in order and remember only the days that are still waiting. They form a stack whose temperatures never increase from bottom to top, because a hotter day would already have resolved the colder one below it. A new day therefore resolves a suffix of the stack.

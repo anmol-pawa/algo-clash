@@ -49,7 +49,7 @@ export const gen: GenModule = {
       (r: Rng) => io(desc(r.ints(100000, MIN, MAX)), 2),
       (r: Rng) => io(r.ints(100000, MIN, MAX), 2),
       (r: Rng) => io(r.ints(100000, MIN, MAX), BILLION),
-      (r: Rng) => io(r.ints(100000, -5, 5), 1),
+      (r: Rng) => io(r.ints(200000, -5, 5), 1),
       (r: Rng) => io(asc(r.ints(100000, MIN, MAX)), 3),
     ],
   },

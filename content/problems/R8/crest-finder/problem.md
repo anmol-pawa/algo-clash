@@ -15,6 +15,6 @@ There are many queries. Answer each one in `O(log n)`.
 
 ## Constraints
 
-- `1 <= wave.size() <= 100000`; there is an index `p` with `wave[0] < ... < wave[p] > ... > wave[n-1]`
-- `0 <= queries.size() <= 100000`
+- `1 <= wave.size() <= 200000`; there is an index `p` with `wave[0] < ... < wave[p] > ... > wave[n-1]`
+- `0 <= queries.size() <= 200000`
 - `-10^9 <= wave[i], queries[j] <= 10^9`
