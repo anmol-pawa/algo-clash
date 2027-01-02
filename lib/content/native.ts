@@ -15,16 +15,22 @@ export interface CompileResult {
   diagnostics: string;
 }
 
+/**
+ * No vectorisation: the browser judge compiles to WebAssembly without SIMD, and newer g++ versions vectorise far more at
+ * -O2. Without this flag a quadratic max-scan ran about 2.5 times faster on CI's g++ than it can in the browser.
+ */
+const GXX_FLAGS = ["-std=c++20", "-O2", "-fno-tree-vectorize", "-fno-exceptions", "-Wall"];
+
 /** Compile the harness + code with g++; binaries are cached by hash of the full source. */
 export function compileNative(spec: DriverSpec, code: string, cacheDir = CACHE_DIR, opts: GenerateOptions = {}): CompileResult {
   const source = generateSource(spec, code, opts);
-  const key = createHash("sha256").update(source).update("g++20-O2-v1").digest("hex").slice(0, 24);
+  const key = createHash("sha256").update(source).update(GXX_FLAGS.join(" ")).digest("hex").slice(0, 24);
   mkdirSync(cacheDir, { recursive: true });
   const bin = join(cacheDir, key);
   if (existsSync(bin)) return { ok: true, bin, diagnostics: "" };
   const src = `${bin}.cpp`;
   writeFileSync(src, source);
-  const r = spawnSync("g++", ["-std=c++20", "-O2", "-fno-exceptions", "-Wall", src, "-o", bin], { encoding: "utf8", maxBuffer: 1 << 26 });
+  const r = spawnSync("g++", [...GXX_FLAGS, src, "-o", bin], { encoding: "utf8", maxBuffer: 1 << 26 });
   return { ok: r.status === 0, bin, diagnostics: r.stderr };
 }
 
