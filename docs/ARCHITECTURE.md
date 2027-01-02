@@ -57,7 +57,7 @@ Never fall back to a C++ *interpreter* that lacks real STL semantics; it would t
 
 ### 2.4 Native verification (tests and CI)
 `npm run content:verify` (and Vitest) does the following for every problem:
-1. Compiles `solution.cpp`, `brute.cpp` and `wrong/*.cpp` with `g++ -std=c++20 -O2 -Wall` using the same harness.
+1. Compiles `solution.cpp`, `brute.cpp` and `wrong/*.cpp` with `g++ -std=c++20 -O2 -fno-tree-vectorize -Wall` using the same harness. The browser judge compiles without SIMD, so native timings must not depend on how much the installed g++ vectorises.
 2. Regenerates `tests.json` from `gen.ts` (seeded) with outputs from the reference. Generated files are committed, and the test fails if they're stale.
 3. Stress-tests reference vs brute on 200 random small cases.
 4. Asserts every `wrong/*.cpp` fails at least one hidden test (WA, RE, or TLE). The time limit applies to each test on its own, as in the browser, so being slow only in total is not a rejection. CI runners can be over three times as fast as a routine machine, so a slow solution needs at least 3.4 times the limit on one test here (`npm run content:margins`). A solution with `tle` in its name must also agree with the reference on the small cases, so that it is rejected for its speed and not for a bug.
