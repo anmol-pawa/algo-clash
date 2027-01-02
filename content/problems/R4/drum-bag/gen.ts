@@ -30,14 +30,14 @@ const session = (r: Rng, n: number, universe: number, pInsert: number, pErase: n
   return enc(calls);
 };
 
-/** Large session using a Map index so generation stays fast at 200k operations. */
+/** Large session using a Map index so generation stays fast at 300k operations. */
 const bigSession = (r: Rng, n: number, universe: number, pInsert: number, pErase: number): string[] => {
   const calls: Call[] = [{ op: "DrumBag", args: [] }];
   const slots: number[] = [];
   const where = new Map<number, number>();
   for (let i = 0; i < n; ++i) {
     const x = r.next();
-    const v = universe > 1000 ? r.int(-1000000000, 1000000000) : r.int(-universe, universe);
+    const v = r.int(-universe, universe);
     if (x < pInsert) {
       calls.push({ op: "insert", args: [v] });
       if (!where.has(v)) { where.set(v, slots.length); slots.push(v); }
@@ -76,10 +76,11 @@ export const gen: GenModule = {
     ],
     adversarial: [(r) => session(r, 300, 10, 0.4, 0.3), (r) => session(r, 300, 1000000000, 0.5, 0.3), (r) => session(r, 300, 3, 0.35, 0.35)],
     perf: [
-      (r) => bigSession(r, 199999, 1000000000, 0.6, 0.15),
-      (r) => bigSession(r, 199999, 100000, 0.5, 0.3),
-      // Almost only new tickets: searching the row for each one costs about 2 * 10^10 steps.
-      (r) => bigSession(r, 199999, 1000000000, 0.97, 0.01),
+      (r) => bigSession(r, 100000, 1000000000, 0.6, 0.15),
+      // Few distinct tickets: many repeated inserts and erases of absent tickets.
+      (r) => bigSession(r, 100000, 20000, 0.5, 0.3),
+      // Almost only new tickets: searching the row for each one costs about 4 * 10^10 steps.
+      (r) => bigSession(r, 299999, 9999999, 0.97, 0.01),
     ],
   },
 };

@@ -2,7 +2,7 @@
 "O(1) insert, delete and access by position" asks for two structures that each cover the other's weakness: an array is fast by index but slow to search or delete in the middle; a hash map finds by value but has no order. Combine them and keep them in sync.
 
 ## Brute force
-A single vector with linear search for membership and removal. Insert and erase cost O(n) each, so 200,000 operations on a large drum is O(n²) in the worst case.
+A single vector with linear search for membership and removal. Insert and erase cost O(n) each, so 300,000 operations on a large drum is O(n²) in the worst case.
 
 ## Key insight
 Order among the slots does not matter for anything except determinism, so a delete can reorder: swap the victim with the last element and shrink the array. That is O(1) on a vector. The only price is bookkeeping, since one ticket changes slot and the map must follow.

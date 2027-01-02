@@ -65,6 +65,32 @@ namespace lch {
   std::abort();
 }
 
+// Next line of stdin without its newline; false at the end of the input. Reads 64 KiB blocks: libc++'s std::cin fetches
+// one character at a time even after sync_with_stdio(false), which took most of a test's time in the browser.
+inline bool readLine(std::string& line) {
+  static char buf[1 << 16];
+  static size_t at = 0, have = 0;
+  line.clear();
+  bool any = false;
+  for (;;) {
+    if (at == have) {
+      at = 0;
+      have = std::fread(buf, 1, sizeof buf, stdin);
+      if (have == 0) return any;
+    }
+    any = true;
+    const char* from = buf + at;
+    if (const void* hit = std::memchr(from, '\n', have - at)) {
+      const size_t n = static_cast<size_t>(static_cast<const char*>(hit) - from);
+      line.append(from, n);
+      at += n + 1;
+      return true;
+    }
+    line.append(from, have - at);
+    at = have;
+  }
+}
+
 // Cursor over one LC literal such as [1,2,null], [["a"],[]], "abc", true, -3, 1.5.
 struct Reader {
   const std::string& s;
