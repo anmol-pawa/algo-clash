@@ -96,7 +96,7 @@ const PRELUDE = `#include <bits/stdc++.h>\nusing namespace std;\n`;
 const READ_ARG = `
 template <class T> static void readArg(T& v) {
   std::string line;
-  if (!std::getline(std::cin, line)) lch::fail("missing input line");
+  if (!lch::readLine(line)) lch::fail("missing input line");
   lch::Reader r(line);
   lch::read(r, v);
 }
@@ -148,7 +148,7 @@ function interactiveMain(spec: InteractiveSpec): string {
 int main() {
   std::ios::sync_with_stdio(false);
   std::string header;
-  if (!std::getline(std::cin, header)) lch::fail("missing test count");
+  if (!lch::readLine(header)) lch::fail("missing test count");
   const int tests = std::atoi(header.c_str());
   for (int t = 0; t < tests; ++t) {
 ${readAll}    lch_judge::reset();
@@ -171,7 +171,7 @@ function functionMain(spec: FunctionSpec): string {
 int main() {
   std::ios::sync_with_stdio(false);
   std::string header;
-  if (!std::getline(std::cin, header)) lch::fail("missing test count");
+  if (!lch::readLine(header)) lch::fail("missing test count");
   const int tests = std::atoi(header.c_str());
   for (int t = 0; t < tests; ++t) {
 ${declare(spec.params, "    ", (p) => `readArg(${p.name});`)}    ${spec.className ?? "Solution"} sol;
@@ -201,13 +201,13 @@ function designMain(spec: DesignSpec): string {
 int main() {
   std::ios::sync_with_stdio(false);
   std::string header;
-  if (!std::getline(std::cin, header)) lch::fail("missing test count");
+  if (!lch::readLine(header)) lch::fail("missing test count");
   const int tests = std::atoi(header.c_str());
   for (int t = 0; t < tests; ++t) {
     std::vector<std::string> ops;
     readArg(ops);
     std::string argsLine;
-    if (!std::getline(std::cin, argsLine)) lch::fail("missing arguments line");
+    if (!lch::readLine(argsLine)) lch::fail("missing arguments line");
     lch::Reader args(argsLine);
     args.expect('[');
     std::unique_ptr<${spec.className}> obj;

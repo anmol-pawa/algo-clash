@@ -25,5 +25,5 @@ size()    -> 2
 
 ## Constraints
 
-- Up to `200000` operations in total.
+- Up to `300000` operations in total.
 - `-1000000000 <= val <= 1000000000`.

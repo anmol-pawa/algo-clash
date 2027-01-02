@@ -69,6 +69,25 @@ export function slowestTest(bin: string, tests: string[][], timeoutMs: number): 
   return worst;
 }
 
+/**
+ * Why a solution is rejected, or null when it passes every test. Each test has `timeoutMs` of its own, as in the browser
+ * (`judgeProblem`): one batch first, because a batch within one test's limit proves that every test was, and a slower
+ * batch is timed test by test. A batch that is merely slow in total is therefore not a rejection.
+ */
+export function findRejection(bin: string, tests: string[][], timeoutMs: number, accepts: (test: number, output: string) => boolean): string | null {
+  const batch = runNative(bin, tests, timeoutMs);
+  if (batch.status === "ok") {
+    const bad = batch.outputs.findIndex((o, i) => !accepts(i, o));
+    return bad < 0 ? null : `WA on test ${bad}`;
+  }
+  for (let i = tests.length - 1; i >= 0; --i) {
+    const r = runNative(bin, [tests[i]], timeoutMs);
+    if (r.status !== "ok") return `${r.status} on test ${i}: ${r.detail}`;
+    if (!accepts(i, r.outputs[0])) return `WA on test ${i}`;
+  }
+  return null;
+}
+
 /** Generator contract for `gen.ts`: each test is one stdin line per parameter. */
 export interface GenModule {
   /** Random small case for stress tests against the brute force. */

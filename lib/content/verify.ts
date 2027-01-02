@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkAnswer } from "../judge/checkers";
 import { outputsMatch } from "../judge/lc";
-import { CACHE_DIR, compileNative, runNative, type GenModule, type ProblemPackage } from "./native";
+import { CACHE_DIR, compileNative, findRejection, runNative, slowestTest, type GenModule, type ProblemPackage } from "./native";
 import { makeRng, seedFor } from "./rng";
 import { TEST_GROUPS, type HiddenTest, type TestGroup } from "./types";
 import { validateComplexityClaim, validateEditorial, validateHints, validateMeta, validateStatement, validateTests } from "./validate";
@@ -84,9 +84,14 @@ export function verifyPackage(pkg: ProblemPackage, opts: VerifyOptions = {}): Ve
 
   // 2. Generate hidden tests with reference outputs.
   const inputs = generateInputs(pkg.id, pkg.gen);
-  const refRun = runNative(ref.bin, inputs.map((t) => t.input), meta.timeLimitMs * 2);
+  const refRun = runNative(ref.bin, inputs.map((t) => t.input), meta.timeLimitMs * inputs.length);
   res.referenceMs = refRun.wallMs;
   if (refRun.status !== "ok") return (fail(`reference ${refRun.status} on hidden tests: ${refRun.detail}`), res);
+  // The limit is per test, as in the browser. A batch within it proves that every test is.
+  if (refRun.wallMs > meta.timeLimitMs) {
+    const slowest = slowestTest(ref.bin, inputs.map((t) => t.input), meta.timeLimitMs);
+    if (slowest.status !== "ok") fail(`reference ${slowest.status} on hidden test ${slowest.test}: ${slowest.detail}`);
+  }
   const tests: HiddenTest[] = inputs.map((t, i) => ({ input: t.input.join("\n"), expected: refRun.outputs[i], group: t.group }));
   res.tests = tests;
   if (checker) tests.forEach((t, i) => {
@@ -125,12 +130,11 @@ export function verifyPackage(pkg: ProblemPackage, opts: VerifyOptions = {}): Ve
     else if (bad >= 0) fail(`wrong/${w.name}.cpp is meant to be slow but correct, yet differs on small case ${bad}: input ${JSON.stringify(small[bad])} expected ${a.outputs[bad]} got ${r.outputs[bad]}`);
   }
 
-  // The brute must also agree with the reference on the hidden tests it can finish.
-  // 4. Every wrong solution must fail at least one hidden test (WA, RE, or TLE beyond the time limit).
+  // 4. Every wrong solution must fail at least one hidden test (WA, RE, or TLE beyond the time limit of a single test).
+  const lines = tests.map((t) => t.input.split("\n"));
   for (const w of wrongBins) {
-    const r = runNative(w.bin, tests.map((t) => t.input.split("\n")), meta.timeLimitMs);
-    if (r.status !== "ok") continue; // TLE or crash: rejected.
-    if (tests.every((t, i) => reject(t.input, t.expected, r.outputs[i]) === null)) fail(`wrong/${w.name}.cpp passes every hidden test (not rejected)`);
+    const why = findRejection(w.bin, lines, meta.timeLimitMs, (i, out) => reject(tests[i].input, tests[i].expected, out) === null);
+    if (why === null) fail(`wrong/${w.name}.cpp passes every hidden test (not rejected)`);
   }
   return res;
 }
